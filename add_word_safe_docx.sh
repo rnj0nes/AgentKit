@@ -44,6 +44,9 @@
 # are standing in. Note that this differs from migrate_project.sh, which takes a
 # project name plus an optional parent directory.
 #
+# Set AGENT_KIT in your shell, or edit the default below, if _AgentKit is
+# somewhere else.
+#
 # Examples:
 #   add_word_safe_docx.sh                                  # from inside the project
 #   add_word_safe_docx.sh MyProject                        # from the parent folder
@@ -53,7 +56,7 @@ set -eu
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
 
 # --- edit this one line if you move or rename _AgentKit ---
-AGENT_KIT="$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit"
+AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
 # ------------------------------------------------------------
 
 HELPER="$AGENT_KIT/templates/R/002-Word-safe-docx.R"

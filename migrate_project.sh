@@ -31,13 +31,24 @@
 #
 # Written in the portable subset so it behaves the same under zsh and bash.
 #
+# Data stay where they were. A project from before October 2026 keeps participant
+# data inside the project, in DATA/, R/RDATA/, or Stata/DTA/. This script copies
+# those folders back and lists them at the end, because only the analyst can
+# choose a safe place for them outside the project.
+#
 # Usage:
 #   migrate_project.sh <ProjectName> [parent-dir]
+#
+# Set AGENT_KIT in your shell, or edit the default below, if _AgentKit is
+# somewhere else.
 
 set -eu
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
 
-AGENT_KIT="$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit"
+# --- edit this one line if you move or rename _AgentKit ---
+AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
+# ------------------------------------------------------------
+export AGENT_KIT   # new_project.sh, called below, must use the same kit
 
 if [ $# -lt 1 ]; then
   echo "Usage: migrate_project.sh <ProjectName> [parent-dir]" >&2
@@ -45,6 +56,8 @@ if [ $# -lt 1 ]; then
 fi
 PROJECT_NAME="$1"
 PARENT_DIR="${2:-$PWD}"
+[ -d "$PARENT_DIR" ] || { echo "Error: $PARENT_DIR does not exist" >&2; exit 1; }
+PARENT_DIR="$(cd "$PARENT_DIR" && pwd)"   # absolute, because steps below change folder
 PROJECT_DIR="$PARENT_DIR/$PROJECT_NAME"
 BACKUP_FINAL="$PARENT_DIR/${PROJECT_NAME}_premigration"
 BACKUP_WIP="$PARENT_DIR/${PROJECT_NAME}_premigration_INCOMPLETE"
@@ -196,23 +209,41 @@ echo "Built the current structure in place"
 
 mkdir -p "$PROJECT_DIR/R/$ANALYSIS" "$PROJECT_DIR/Stata/$ANALYSIS"
 
-# Keep the R starters for this analysis; drop the template drivers so there
-# is no question which driver is yours once your own lands here.
-SEED="$PROJECT_DIR/R/Analysis1"
-if [ -d "$SEED" ] && [ "$ANALYSIS" != "Analysis1" ]; then
-  for f in "$SEED"/000-Libraries.R "$SEED"/001-Environment-settings.R \
-           "$SEED"/002-Word-safe-docx.R; do
-    [ -e "$f" ] && mv "$f" "$PROJECT_DIR/R/$ANALYSIS/"
+# Keep every starter for this analysis, whatever new_project.sh supplies, so a
+# starter added to the kit later is not lost here. Drop the template drivers and
+# control files so there is no question which driver is yours once your own lands
+# here.
+if [ "$ANALYSIS" != "Analysis1" ]; then
+  for lang in R Stata; do
+    SEED="$PROJECT_DIR/$lang/Analysis1"
+    [ -d "$SEED" ] || continue
+    for f in "$SEED"/*; do
+      [ -e "$f" ] || continue
+      mv "$f" "$PROJECT_DIR/$lang/$ANALYSIS/"
+    done
+    rmdir "$SEED"
   done
-  rm -rf "$SEED"
-  rmdir "$PROJECT_DIR/Stata/Analysis1" 2>/dev/null || true
 fi
+rm -f "$PROJECT_DIR/Stata/$ANALYSIS"/manuscript_Driver.do \
+      "$PROJECT_DIR/Stata/$ANALYSIS"/manuscript_Control.domd
 rm -f "$PROJECT_DIR/R/$ANALYSIS"/manuscript_Driver.R \
       "$PROJECT_DIR/R/$ANALYSIS"/manuscript_Control.qmd \
       "$PROJECT_DIR/R/$ANALYSIS"/slides_Driver.R \
       "$PROJECT_DIR/R/$ANALYSIS"/slides_Control.qmd
 
 # --- 6. copy content back into its new places --------------------------------
+
+# Starters your own older file of the same name is about to replace. Yours is
+# kept, because it may hold your package list and settings.
+KEPT_OLD=""
+for f in "$PROJECT_DIR/R/$ANALYSIS"/*.R; do
+  [ -e "$f" ] || continue
+  old="$BACKUP_WIP/R/$(basename "$f")"
+  if [ -f "$old" ] && ! cmp -s "$old" "$f"; then
+    KEPT_OLD="$KEPT_OLD    $(basename "$f")
+"
+  fi
+done
 
 : > "$HANDLED"
 mark () { echo "$1" >> "$HANDLED"; }
@@ -277,10 +308,6 @@ cd "$BACKUP_WIP"
 find . -type f | sed 's|^\./||' | while read -r rel; do
   grep -qxF "$rel" "$HANDLED" 2>/dev/null && continue
   is_superseded "$rel" && continue
-  case "$rel" in
-    R/*/*) ;;                             # nested under R/: never placed, so report it
-    R/[0-9]*|R/*.R|R/*.qmd) continue ;;   # already placed in the analysis folder
-  esac
   echo "$rel" >> "$STRAY_LIST"
 done
 cd - >/dev/null
@@ -288,7 +315,9 @@ cd - >/dev/null
 if [ -s "$STRAY_LIST" ]; then
   while read -r rel; do
     mkdir -p "$PROJECT_DIR/$(dirname "$rel")"
-    [ -e "$PROJECT_DIR/$rel" ] || cp "$BACKUP_WIP/$rel" "$PROJECT_DIR/$rel"
+    # Yours wins over a blank file of the same name from the scaffold, such as
+    # project.yml. The files the masters replace were skipped above.
+    cp "$BACKUP_WIP/$rel" "$PROJECT_DIR/$rel"
   done < "$STRAY_LIST"
   STRAYS="$(wc -l < "$STRAY_LIST" | tr -d ' ')"
 fi
@@ -300,6 +329,17 @@ mv "$BACKUP_WIP" "$BACKUP_FINAL"
 rm -f "$HANDLED"
 
 NEW_N="$(count_files "$PROJECT_DIR")"
+
+# Folders that held data in the old layout and still hold files.
+DATA_LEFT=""
+for d in DATA R/RDATA Stata/DTA; do
+  [ -d "$PROJECT_DIR/$d" ] || continue
+  n="$(count_files "$PROJECT_DIR/$d")"
+  if [ "$n" -gt 0 ]; then
+    DATA_LEFT="$DATA_LEFT    $d/ ($n files)
+"
+  fi
+done
 
 cat <<EOF
 
@@ -318,6 +358,28 @@ if [ "$STRAYS" -gt 0 ]; then
   sed 's/^/    /' "$STRAY_LIST"
 fi
 rm -f "$STRAY_LIST"
+
+if [ -n "$DATA_LEFT" ]; then
+  cat <<EOF
+
+DATA MAY STILL BE INSIDE THIS PROJECT, where agents work:
+$DATA_LEFT  Do not open the project with an agent until you have moved any participant
+  data to a location outside it. The backup holds a copy of the same files.
+EOF
+fi
+
+if [ -n "$KEPT_OLD" ]; then
+  cat <<EOF
+
+Your own version of these starters was kept in place of the current one:
+$KEPT_OLD  Compare each with $AGENT_KIT/templates/R/.
+EOF
+  case "$KEPT_OLD" in
+    *001-Environment-settings.R*)
+      echo "  The data safeguards do not load until 001-Environment-settings.R sources"
+      echo "  scripts 003 to 006, as the current one does." ;;
+  esac
+fi
 
 cat <<EOF
 
@@ -349,6 +411,12 @@ STILL TO DO BY HAND. The script moved files and changed no file contents.
    run. Check with:
      grep -l -- '--output-dir' R/$ANALYSIS/*_Driver.R
 
-6. Render once, confirm output in RENDER/ and a dated copy in REPORTS/, then
+6. Connect the data. Enter the location of each data folder in
+   ${AGENTKIT_DATA_PATHS:-~/.agentkit/data_paths}/$PROJECT_NAME.txt, list the participant ID
+   variables in DATA_DICTIONARY/ID_VARIABLES.txt, and name the variables this
+   analysis needs in R/$ANALYSIS/007-Extract-data.R. Scripts that read from
+   DATA/ need to use read_extract() instead.
+
+7. Render once, confirm output in RENDER/ and a dated copy in REPORTS/, then
    delete ${PROJECT_NAME}_premigration.
 EOF

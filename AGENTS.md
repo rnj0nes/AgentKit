@@ -35,6 +35,14 @@ that loads data, on their own machine.
   If one lists individual records, stop and treat it as data. Teaching
   materials built from `SHARE_DATA` are the exception.
 - If you cannot tell whether a file holds data, ask before opening it.
+- Data from the Health and Retirement Study (HRS) need a block that keeps you
+  from opening them. Look for signs of HRS data before any other work: HHIDPN, or
+  both HHID and PN, in `DATA_DICTIONARY/ID_VARIABLES.txt`, in any letter case, or
+  the study's name in `DATA_DICTIONARY/` or in the table in `DATA_KEYS.md` (the
+  text above that table is only an example). If you find one, read
+  `RULES_AND_LOGS/DATA_BLOCK.md` and follow HRS DATA in `AGENTS.md`. Until that
+  file shows a block for the program you run in, offer to help set one up, and
+  do nothing else in the project.
 <!-- PRIME-DIRECTIVE:END -->
 
 # AGENTS.md
@@ -276,6 +284,37 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
 - Results that reports draw on are written to `RESULTS/` through
   `save_estimates()` or `save_result()`, and no data file or data location appears in the project.
 
+## HRS DATA
+
+The Health and Retirement Study does not allow its data to be used with AI tools,
+and expects the data to be where such a tool cannot reach them
+(https://hrsdata.isr.umich.edu/data-products/ai-llm-use-policy). A rule that you
+follow is not enough. The program you run in must also refuse.
+
+`RULES_AND_LOGS/DATA_BLOCK.md` says whether that block is in place. Read it at the
+start of a session in any project with a sign of HRS data.
+
+- In Claude Code, go on only when it says `Block in Claude Code: in place`. If the
+  last line does not name Claude Code as tested, remind the analyst to test it.
+- In any other program, go on only when the last line names that program as
+  tested. The check cannot read other programs' settings.
+- If the file is missing or says something else, tell the analyst what is missing,
+  and offer to help. Do no other work in the project until it is settled.
+
+To help in Claude Code, ask the analyst to run this in a terminal of their own:
+`Rscript RULES_AND_LOGS/check_data_block.R --write`. Say first that it changes
+`~/.claude/settings.json`, which covers every project on the computer, and that it
+turns on the sandbox. Then read `DATA_BLOCK.md` again. In another program, point the
+analyst to its documentation on denied paths and to Chapter 4 of the AgentKit
+handbook, which describes the test.
+
+Do not run the script, read the paths file, or edit `DATA_BLOCK.md` or the settings
+yourself, and do not ask where the data are. Only the analyst tests the block, with
+a made-up file in a separate session. Never test it on data.
+
+HRS data can be in a project without any of the signs. If you learn that a project
+uses them, ask the analyst to write HRS in `DATA_DICTIONARY/STUDY_NOTES.md`.
+
 ## CODING RULE FILES
 
 Two rule files ship with every project and sit in `RULES_AND_LOGS/`. They are not
@@ -359,7 +398,7 @@ Artifacts available:
   citations)
 - `./REFERENCES/LLM_OUT/<basename>.txt` (plain text with `===== PAGE N =====`
   markers)
-- `./REFERENCES/LLM_OUT/<basename>.md` (pandoc markdown, secondary)
+- `./REFERENCES/LLM_OUT/<basename>.md` (a copy of the `.txt`, secondary)
 - `./REFERENCES/LLM_OUT/<basename>.meta.json` (provenance and OCR decision
   info)
 

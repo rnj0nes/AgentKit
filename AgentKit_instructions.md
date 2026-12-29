@@ -35,6 +35,14 @@ that loads data, on their own machine.
   If one lists individual records, stop and treat it as data. Teaching
   materials built from `SHARE_DATA` are the exception.
 - If you cannot tell whether a file holds data, ask before opening it.
+- Data from the Health and Retirement Study (HRS) need a block that keeps you
+  from opening them. Look for signs of HRS data before any other work: HHIDPN, or
+  both HHID and PN, in `DATA_DICTIONARY/ID_VARIABLES.txt`, in any letter case, or
+  the study's name in `DATA_DICTIONARY/` or in the table in `DATA_KEYS.md` (the
+  text above that table is only an example). If you find one, read
+  `RULES_AND_LOGS/DATA_BLOCK.md` and follow HRS DATA in `AGENTS.md`. Until that
+  file shows a block for the program you run in, offer to help set one up, and
+  do nothing else in the project.
 <!-- PRIME-DIRECTIVE:END -->
 
 # AgentKit: Instructions
@@ -79,7 +87,9 @@ workspace before continuing.
   the folder, builds the current structure inside it, copies content back, and
   names the backup `<Project>_premigration` only on success. A failure after
   the erase restores the contents in place. Moves files and never edits their
-  contents. This is not the `update_project.sh` rejected on 2 July: that would
+  contents. It gives the analysis folder every starter `new_project.sh` supplies,
+  lists old data folders that still hold files, and names any starter for which
+  it kept the project's own older version. This is not the `update_project.sh` rejected on 2 July: that would
   have re-synced masters continuously, and this runs once per project and then
   refuses.
 - `_AgentKit/update-existing-projects.md`: how to run the migration, what moves

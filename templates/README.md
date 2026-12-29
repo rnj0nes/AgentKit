@@ -53,7 +53,9 @@ forbids agents to read that file or the data.
   in `REFERENCES/LLM_OUT/` after you run `pdf2llm`.
 - `RULES_AND_LOGS/`: `R_Rules.md` covers R and Quarto conventions and
   `Mplus_Rules.md` covers Mplus, so read whichever the task calls for before
-  writing code. `DATA_MANIFEST.md` lists every kept dataset in the `DERIVED`
+  writing code. `check_data_block.R` is for projects with data from the Health
+  and Retirement Study: it sets up and checks the block that keeps Claude Code
+  from the data, and writes the result in `DATA_BLOCK.md`. `DATA_MANIFEST.md` lists every kept dataset in the `DERIVED`
   location. `SESSION_LOGS.md` is the main session log and starts with no
   entries. `DECISIONS.md` appears here the first time you say "log this
   session".

@@ -41,6 +41,9 @@ cd ~/Library/CloudStorage/Dropbox/Work
 ~/Library/CloudStorage/Dropbox/Work/_AgentKit/migrate_project.sh HCAP25
 ```
 
+If your copy of the kit is somewhere else, set `AGENT_KIT` to its folder first,
+as the README describes.
+
 It lists the control files it finds, proposes an analysis name from the first,
 and waits. Then it copies the project to a backup, reports the file count and
 byte total it matched, and asks before doing anything irreversible. Answering
@@ -52,6 +55,7 @@ What happens after you confirm:
 2. The current structure is built inside it.
 3. Your content is copied back from the backup into its new places.
 4. Anything unrecognized returns to its old relative path and is listed by name.
+   Your file replaces a blank one from the scaffold, such as `project.yml`.
 5. The backup is named `<Project>_premigration`, which only happens on success.
 
 If any step after the erase fails, the contents are restored from the backup in
@@ -80,6 +84,21 @@ replace them: `AGENTS.md`, `CLAUDE.md`, `README.md`,
 of their possible homes, `REFERENCES/` or `RULES_AND_LOGS/`. The backup still has
 them if you want to compare.
 
+## Data are still inside the project
+
+The old layout kept data in the project, in `DATA/`, `R/RDATA/`, and
+`Stata/DTA/`. The script copies those folders back and lists them when it
+finishes, because it cannot choose a safe place for them. Move any participant
+data to a location outside the project before you open the project with an agent.
+The backup, `<Project>_premigration`, holds the same files, so keep agents out of
+it too.
+
+The analysis folder receives every current starter, including the data helpers
+(003 to 007). If your project has its own `000-Libraries.R` or
+`001-Environment-settings.R`, the script keeps yours and says so. An older
+`001-Environment-settings.R` does not load the data helpers. Compare it with the
+one in `_AgentKit/templates/R/`, and add the lines that source 003 to 006.
+
 ## What it does not do
 
 It changes no file contents. Moving files is safe to automate and rewriting your
@@ -92,6 +111,10 @@ manuscript sources is not, so the script prints a checklist instead:
 3. Prefix root-level YAML paths with `../../`, covering `reference-doc` and
    `bibliography`. YAML cannot call `here::here()`, so these stay literal.
 4. Fix `{{< include >}}` paths, since child `.qmd` files are siblings now.
+5. Fill in the paths file, `~/.agentkit/data_paths/<Project>.txt`, and
+   `DATA_DICTIONARY/ID_VARIABLES.txt`.
+6. List the variables the analysis needs in `007-Extract-data.R`, and change
+   scripts that read from `DATA/` to use `read_extract()`.
 
 ## The `--output-dir` hazard
 

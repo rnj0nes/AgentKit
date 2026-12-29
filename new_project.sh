@@ -201,6 +201,10 @@ cp "$AGENT_KIT/AGENTS.md" "AGENTS.md"
 cp "$AGENT_KIT/RULES_AND_LOGS/R_Rules.md"     "RULES_AND_LOGS/R_Rules.md"
 cp "$AGENT_KIT/RULES_AND_LOGS/Mplus_Rules.md" "RULES_AND_LOGS/Mplus_Rules.md"
 
+# Checks, in a project with data from the Health and Retirement Study, that Claude
+# Code is blocked from the data. The analyst runs it; one copy serves every analysis.
+cp "$AGENT_KIT/templates/R/check_data_block.R" "RULES_AND_LOGS/check_data_block.R"
+
 # --- copy every typed reference doc into the project's TEMPLATES/ ---
 # These are working files, not shared constants. Each project restyles its own
 # copies, often more than once, which is why every project gets its own set.
@@ -295,6 +299,7 @@ echo "Created $PROJECT_DIR"
 echo "Wrote project.yml and RULES_AND_LOGS/SESSION_LOGS.md."
 echo "Copied AGENTS.md, .github/copilot-instructions.md, CLAUDE.md, README.md,"
 echo "RULES_AND_LOGS/R_Rules.md, RULES_AND_LOGS/Mplus_Rules.md,"
+echo "RULES_AND_LOGS/check_data_block.R, for projects with HRS data,"
 echo "the slide and manuscript templates and R starters into R/$ANALYSIS/,"
 echo "including 002-Word-safe-docx.R, which the manuscript driver sources,"
 echo "the data helpers 003-Data-paths.R, 004-Save-result.R,"
@@ -331,6 +336,8 @@ echo "     variables (or NONE) in DATA_DICTIONARY/ID_VARIABLES.txt, list any"
 echo "     factors whose category names are safe to show agents in"
 echo "     DATA_DICTIONARY/SHOW_LEVELS.txt, and put data in a"
 echo "     source location, never in the project."
+echo "     With HRS data, also run in a terminal, before using an AI agent:"
+echo "     Rscript RULES_AND_LOGS/check_data_block.R --write"
 echo "  4. Put references in REFERENCES/ and run pdf2llm on new PDFs."
 echo "  5. Ask your agent to build bibliography.bib from REFERENCES/."
 echo "  6. Fill in project.yml: ask your agent to use the project-yml skill,"
