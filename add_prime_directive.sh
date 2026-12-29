@@ -32,7 +32,9 @@
 # Folders it skips: .git, node_modules, *_premigration backups,
 # _test_scaffold, .Trash, and .dropbox.cache. It also skips
 # _AgentKit/templates/copilot-instructions-proposals.md, because
-# new_project.sh adds the block to that file when it copies it.
+# new_project.sh adds the block to that file when it copies it, and the
+# my-writing-style and grant-proposal-writing skills in _AgentKit/skills/,
+# because they are writing standards and install_skills.sh builds from them.
 #
 # Changing an instruction file in a folder shared through Dropbox changes it
 # for every collaborator who shares that folder.
@@ -44,7 +46,7 @@ ROOTS=()
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
-    -h|--help) sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown option: $arg" >&2; exit 2 ;;
     *) ROOTS+=("$arg") ;;
   esac
@@ -97,6 +99,8 @@ for root in "${ROOTS[@]}"; do
   while IFS= read -r -d '' f; do
     case "$f" in
       */_AgentKit/templates/copilot-instructions-proposals.md) continue ;;
+      */_AgentKit/skills/my-writing-style/SKILL.md) continue ;;
+      */_AgentKit/skills/grant-proposal-writing/SKILL.md) continue ;;
     esac
 
     has_begin=0; has_end=0

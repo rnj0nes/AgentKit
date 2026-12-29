@@ -1,0 +1,37 @@
+---
+title: "TITLE HERE"
+author: "AUTHOR HERE"
+date: "<<dd_display: strtrim(string(date(c(current_date), "DMY"), "%tdMonth_dd,_CCYY"))>>"
+---
+<<dd_version: 2>>
+
+<<dd_do: quietly>>
+* Read the numbers for the text from RESULTS here, and keep each one as a scalar.
+* import delimited "RESULTS/${analysis}_sample.csv", clear varnames(1)
+* scalar n_persons = persons[1]
+<</dd_do>>
+
+<!--
+This file lives in Stata/<Analysis>/ beside its driver. Stata fills in the tags
+in double angle brackets, and R/<Analysis>/050-Build-report.R makes the Word
+file. Paths start at the project root, because the driver works from there.
+
+  A number in the text     dd_display: n_persons
+  A table saved in MD/     dd_include: "MD/<Analysis>_fit.md"
+  A figure                 ![Figure 1. Caption.](FIGURES/<Analysis>-01-slug.png)
+  A citation               [@Key2026], with the entry in bibliography.bib
+
+Type the tag names between double angle brackets, as in the date line above.
+-->
+
+# Introduction
+
+Draft the introduction here.
+
+# Methods
+
+# Results
+
+# Discussion
+
+# References

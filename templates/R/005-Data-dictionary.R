@@ -1,8 +1,9 @@
 # =============================================================================
 # R/<Analysis>/005-Data-dictionary.R
-# Builds DATA_DICTIONARY/, which describes the data in SOURCE and DERIVED so
-# agents can write code against real file names, variable names, labels, and
-# distributions without ever reading the data.
+# Builds DATA_DICTIONARY/, which describes the data in the source locations
+# (SOURCE and any SOURCE_<NAME>) and DERIVED so agents can write code against
+# real file names, variable names, labels, and distributions without ever
+# reading the data.
 #
 # update_data_dictionary() runs at the top of each driver. It is cheap when
 # nothing has changed: it compares each data file's size and modification
@@ -11,26 +12,35 @@
 #
 # One entry per stub. A stub is a file's path inside its location without the
 # extension, so SOURCE/wave2/baseline.dta and SOURCE/wave2/baseline.sav share
-# the stub wave2/baseline and the entry SOURCE__wave2__baseline.md. The entry
-# is built from the first format present in this order: dta, sav, por,
-# sas7bdat, xpt, rds, rdata, rda, csv, tsv, xlsx, xls. It lists every format
-# present.
+# the stub wave2/baseline and the entry SOURCE__wave2__baseline.md. A
+# SOURCE_<NAME> key that names a single file gives one entry, such as
+# SOURCE_HRS__trk2020tr_r.md. The entry is built from the first format
+# present in this order: dta, sav, por, sas7bdat, xpt, rds, rdata, rda, csv,
+# tsv, xlsx, xls. It lists every format present.
 #
 # Each entry holds structure and distributions, never values from a record:
-#   - categorical variables: a count per value, with value labels
+#   - categorical variables (numeric codes with value labels, TRUE/FALSE): a
+#     count per code. A label is shown only when 11 or more records carry it,
+#     because Stata's encode turns names into value labels
 #   - numeric variables: n, mean, SD, and the 25th, 50th, and 75th
 #     percentiles, plus the 5th and 95th from 100 values up; never the
 #     minimum or maximum
 #   - missing codes: a count per code
 #   - dates: earliest and latest year only
-#   - text variables: number of distinct values and number missing only
+#   - text variables, including R factors and labelled strings: number of
+#     distinct values and number missing only, never the text itself. A factor
+#     or labelled string named in SHOW_LEVELS.txt, one variable per line, is
+#     shown as counts per level. List a variable there only after checking
+#     that no level identifies a person.
 # Counts from 1 to 10 show as "<11". When only one count in a variable is
 # suppressed, the next smallest is suppressed too, so the hidden count cannot
 # be worked out from the total. Numeric summaries are suppressed when fewer
 # than 11 values are present.
 #
 # Entries whose data file has gone are reported and left in place.
-# STUDY_NOTES.md and ID_VARIABLES.txt are written by hand and never touched.
+# STUDY_NOTES.md, ID_VARIABLES.txt, and SHOW_LEVELS.txt are written by hand
+# and never touched. An entry is also rebuilt when .dd_version or
+# SHOW_LEVELS.txt changes.
 #
 # Prereq: source 000-Libraries.R and 003-Data-paths.R first. Reading .dta,
 # .sav, .por, .sas7bdat, and .xpt files needs haven; .xlsx and .xls need
@@ -40,6 +50,9 @@
 .dd_formats <- c("dta", "sav", "por", "sas7bdat", "xpt", "rds", "rdata", "rda",
                  "csv", "tsv", "xlsx", "xls")
 .dd_min_cell <- 11
+# Raise this when the rules for what an entry may show change, so that entries
+# written under the old rules are replaced.
+.dd_version  <- 2
 
 .dd_read <- function(path, ext) {
   need <- function(pkg) {
@@ -83,6 +96,18 @@
 }
 
 .dd_fmt <- function(x) trimws(formatC(x, digits = 4, format = "g"))
+
+.dd_read_list <- function(file) {
+  f <- here::here("DATA_DICTIONARY", file)
+  if (!file.exists(f)) return(character(0))
+  z <- trimws(readLines(f, warn = FALSE))
+  z[nzchar(z) & !startsWith(z, "#")]
+}
+
+# Text held as a factor or a labelled string.
+.dd_is_level_text <- function(x) {
+  is.factor(x) || (inherits(x, "haven_labelled") && is.character(unclass(x)))
+}
 
 .dd_type <- function(x) {
   if (inherits(x, "Date") || inherits(x, "POSIXt")) return("date")
@@ -143,8 +168,16 @@
   list(counts = unlist(res), values = v)
 }
 
-.dd_describe_var <- function(x) {
+.dd_describe_var <- function(x, show_levels = FALSE) {
   type <- .dd_type(x)
+  if (.dd_is_level_text(x) && !show_levels) {
+    kind <- if (is.factor(x)) "text (factor)" else "text (labelled)"
+    v <- as.character(if (is.factor(x)) x else unclass(x))
+    blank <- is.na(v) | !nzchar(trimws(v))
+    return(list(type = kind, lines = sprintf(
+      "    distinct values %d, missing or blank %s; text not shown",
+      length(unique(v[!blank])), .dd_suppress(sum(blank)))))
+  }
   miss <- .dd_missing(x)
   v    <- miss$values
   labs <- attr(x, "labels", exact = TRUE)
@@ -169,6 +202,7 @@
     sup  <- .dd_suppress(allc)
     for (i in seq_along(keys)) {
       lab <- if (is.factor(v) || is.logical(v)) "" else label_of(type.convert(keys[i], as.is = TRUE))
+      if (nzchar(lab) && !show_levels && n[i] < .dd_min_cell) lab <- " (label not shown)"
       lines <- c(lines, sprintf("    %s%s: %s", keys[i], lab, sup[i]))
     }
     if (length(miss$counts)) {
@@ -207,8 +241,9 @@
     if (length(allc)) {
       sup <- .dd_suppress(allc)
       for (i in seq_along(coded)) {
-        lines <- c(lines, sprintf("    code %s%s: %s", coded[i],
-                                  label_of(as.numeric(coded[i])), sup[i]))
+        lab <- label_of(as.numeric(coded[i]))
+        if (nzchar(lab) && !show_levels && code_n[i] < .dd_min_cell) lab <- " (label not shown)"
+        lines <- c(lines, sprintf("    code %s%s: %s", coded[i], lab, sup[i]))
       }
       ms <- sup[-seq_along(coded)]
       if (!length(coded)) ms <- sup
@@ -234,7 +269,7 @@
   list(type = type, lines = lines)
 }
 
-.dd_describe_df <- function(df, id_vars) {
+.dd_describe_df <- function(df, id_vars, show_vars = character(0)) {
   out <- character(0)
   vars <- names(df)
   out <- c(out, sprintf("Rows: %d. Columns: %d.", nrow(df), ncol(df)), "")
@@ -259,7 +294,9 @@
   out <- c(out, "", "## Variables", "",
            "| Variable | Type | Label | Format |", "|---|---|---|---|")
   descs <- lapply(vars, function(v) {
-    if (v %in% idp) list(type = .dd_type(df[[v]]), lines = character(0)) else .dd_describe_var(df[[v]])
+    if (v %in% idp) list(type = .dd_type(df[[v]]), lines = character(0)) else {
+      .dd_describe_var(df[[v]], tolower(v) %in% tolower(show_vars))
+    }
   })
   rows  <- data.frame(variable = vars,
                       type   = vapply(descs, `[[`, "", "type"),
@@ -275,17 +312,21 @@
   list(md = out, vars = rows)
 }
 
-.dd_stamp <- function(info) {
-  sprintf("<!-- agentkit-dict file=%s size=%.0f mtime=%s formats=%s -->",
-          basename(info$path), info$size, format(info$mtime, "%Y-%m-%dT%H:%M:%S"),
-          paste(info$formats, collapse = ","))
+.dd_stamp <- function(info, show_vars = character(0)) {
+  sprintf("<!-- agentkit-dict version=%s file=%s size=%.0f mtime=%s formats=%s show=%s -->",
+          .dd_version, basename(info$path), info$size,
+          format(info$mtime, "%Y-%m-%dT%H:%M:%S"), paste(info$formats, collapse = ","),
+          paste(sort(tolower(show_vars)), collapse = ","))
 }
 
-update_data_dictionary <- function(keys = c("SOURCE", "DERIVED")) {
+update_data_dictionary <- function(keys = NULL) {
   if (is.null(.agentkit_paths)) {
     cat("Data dictionary: no data locations set yet; skipped\n")
     return(invisible(character(0)))
   }
+  # By default, every source key filled in (SOURCE and each SOURCE_<NAME>)
+  # and DERIVED.
+  if (is.null(keys)) keys <- c(.agentkit_source_keys(), "DERIVED")
   dict_dir <- here::here("DATA_DICTIONARY")
   dir.create(dict_dir, showWarnings = FALSE)
   id_vars <- if (exists(".agentkit_id_vars")) .agentkit_id_vars() else {
@@ -293,11 +334,18 @@ update_data_dictionary <- function(keys = c("SOURCE", "DERIVED")) {
     if (file.exists(f)) { z <- trimws(readLines(f, warn = FALSE)); z[nzchar(z) & !startsWith(z, "#")] } else character(0)
   }
 
+  show_vars <- .dd_read_list("SHOW_LEVELS.txt")
+
   wanted <- character(0)
   built <- 0L
   for (key in keys) {
-    root <- data_path(key)
-    files <- list.files(root, recursive = TRUE, all.files = FALSE)
+    root <- .agentkit_unlock(data_path(key))   # source keys are locked elsewhere
+    # A SOURCE_<NAME> key may name a single file. Its stub is the file name.
+    if (.agentkit_kind(key) == "file") {
+      files <- basename(root); root <- dirname(root)
+    } else {
+      files <- list.files(root, recursive = TRUE, all.files = FALSE)
+    }
     ext   <- tolower(tools::file_ext(files))
     keep  <- ext %in% .dd_formats
     files <- files[keep]; ext <- ext[keep]
@@ -313,7 +361,7 @@ update_data_dictionary <- function(keys = c("SOURCE", "DERIVED")) {
       entry <- paste0(key, "__", gsub("/", "__", s))
       wanted <- c(wanted, entry)
       md_file <- file.path(dict_dir, paste0(entry, ".md"))
-      stamp <- .dd_stamp(info)
+      stamp <- .dd_stamp(info, show_vars)
       if (file.exists(md_file) && identical(readLines(md_file, n = 1, warn = FALSE), stamp)) next
 
       objs <- tryCatch(.dd_read(path, fm[1]), error = function(e) e)
@@ -324,13 +372,19 @@ update_data_dictionary <- function(keys = c("SOURCE", "DERIVED")) {
                       format(fi$mtime, "%Y-%m-%d")), "")
       vars_all <- NULL
       if (inherits(objs, "error")) {
-        md <- c(md, sprintf("Not described: %s.", conditionMessage(objs)))
+        # A reader's own error text can hold the full path, so it is not copied.
+        # Messages from .dd_read() about a missing package hold no path.
+        why <- conditionMessage(objs)
+        if (!grepl("^package [A-Za-z0-9]+ is needed to read", why)) {
+          why <- paste0("the file could not be read as .", fm[1])
+        }
+        md <- c(md, sprintf("Not described: %s.", why))
       } else {
         for (nm in names(objs)) {
           o <- objs[[nm]]
           if (length(objs) > 1) md <- c(md, sprintf("# Object or sheet: %s", nm), "")
           if (is.data.frame(o)) {
-            d <- .dd_describe_df(as.data.frame(o), id_vars)
+            d <- .dd_describe_df(as.data.frame(o), id_vars, show_vars)
             md <- c(md, d$md, "")
             d$vars$entry <- entry; d$vars$object <- nm
             vars_all <- rbind(vars_all, d$vars)

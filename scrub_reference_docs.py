@@ -15,14 +15,20 @@ Usage:
     scrub_reference_docs.py <in.docx> <out.docx>
 
 Paragraph and run structure is preserved, so every style still appears in the
-output and still demonstrates its own formatting. Field codes, page numbers,
-and footers are left alone.
+output and still demonstrates its own formatting. Page numbers and
+footers are left alone. Pictures become blank ones of the same size, equations
+become "x", and picture names and descriptions are cleared. Only PNG pictures
+can be blanked. The script names any other kind, so you can remove it by hand.
+
+The script stops if a part it wrote cannot be read as XML.
 """
 
 import re
-import shutil
+import struct
 import sys
+import xml.dom.minidom
 import zipfile
+import zlib
 
 LOREM = (
     "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod "
@@ -77,16 +83,18 @@ class Lorem:
 def scrub_document_xml(xml, lorem):
     """Replace visible text and the identifiers that carry real names.
 
-    Three passes, because text is not the only place content hides:
+    Four passes, because text is not the only place content hides:
 
-    1. <w:t> run content. Entities such as &gt; are decoded before measuring
-       and the replacement is plain lorem, so no escaping is needed. An
+    1. <w:t> run content. Entities such as &gt; are decoded before
+       measuring. A very short run is kept as it was, so the result is escaped
+       again; otherwise a run holding only "<-" breaks the file. An
        earlier version skipped any run containing an entity, which silently
        left whole sentences in place.
     2. Bookmark names and the hyperlink anchors that point at them. Citation
        cross-references appear here as keys like ref-Cohen1988. Both sides are
        renamed through one mapping so the links still resolve.
     3. Field instruction text, which can carry file paths and citation keys.
+    4. Equations, and the names and descriptions of pictures.
     """
     # 1. run text
     def repl_text(m):
@@ -94,7 +102,9 @@ def scrub_document_xml(xml, lorem):
         plain = (body.replace("&amp;", "&").replace("&lt;", "<")
                      .replace("&gt;", ">").replace("&quot;", '"')
                      .replace("&apos;", "'"))
-        return open_tag + lorem.like(plain) + close
+        new = (lorem.like(plain).replace("&", "&amp;").replace("<", "&lt;")
+                                .replace(">", "&gt;"))
+        return open_tag + new + close
 
     xml = re.sub(r"(<w:t(?:\s[^>]*)?>)([^<]*)(</w:t>)", repl_text, xml)
 
@@ -117,7 +127,30 @@ def scrub_document_xml(xml, lorem):
         lambda m: m.group(1) + " PAGE " + m.group(3),
         xml,
     )
-    return xml
+
+    # 4. equations, then picture names and descriptions
+    xml = re.sub(r"(<m:t(?:\s[^>]*)?>)[^<]+(</m:t>)", r"\1x\2", xml)
+
+    def clear_picture(m):
+        tag = re.sub(r'\s(?:descr|title)="[^"]*"', "", m.group(0))
+        return re.sub(r'\sname="[^"]*"', ' name="Picture"', tag)
+
+    return re.sub(r"<(?:wp:docPr|pic:cNvPr)\b[^>]*>", clear_picture, xml)
+
+
+def blank_png(data):
+    """A plain gray PNG with the width and height of the original."""
+    width, height = struct.unpack(">II", data[16:24])
+
+    def chunk(kind, body):
+        return (struct.pack(">I", len(body)) + kind + body
+                + struct.pack(">I", zlib.crc32(kind + body)))
+
+    rows = (b"\0" + b"\xe6" * width) * height
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows))
+            + chunk(b"IEND", b""))
 
 
 def scrub_core(xml, label):
@@ -166,6 +199,7 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     label = "Pandoc reference document"
     lorem = Lorem()
+    kept = []
 
     zin = zipfile.ZipFile(src)
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -176,7 +210,7 @@ def main():
             if name in PRESERVE:
                 pass
             elif name == "word/document.xml" or re.match(
-                r"word/(header|footnotes|endnotes)\d*\.xml$", name
+                r"word/(header|footnotes|endnotes|comments)\d*\.xml$", name
             ):
                 data = scrub_document_xml(data.decode("utf8"), lorem).encode("utf8")
             elif name == "docProps/core.xml":
@@ -188,8 +222,19 @@ def main():
             elif name.endswith(".rels"):
                 data = scrub_rels(data.decode("utf8")).encode("utf8")
 
+            elif name.startswith("word/media/"):
+                if data.startswith(b"\x89PNG\r\n\x1a\n"):
+                    data = blank_png(data)
+                else:
+                    kept.append(name)
+
+            if name.endswith((".xml", ".rels")):
+                xml.dom.minidom.parseString(data)
+
             zout.writestr(item, data)
     zin.close()
+    if kept:
+        print("Not blanked, so check before sharing: " + ", ".join(kept))
     return 0
 
 

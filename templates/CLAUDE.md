@@ -6,20 +6,25 @@ in any file this file points to.
 
 Participant-level data never goes to an AI model or a cloud service. For an AI
 agent, reading a file sends its contents to the model, so reading a data file
-breaks this rule. Rich runs all code that loads data on his own machine.
+breaks this rule. The analyst, the person whose project this is, runs all code
+that loads data, on their own machine.
 
-- Participant data lives outside the project, in locations listed in
+- Participant data lives outside the project. Each location has a key, such
+  as `SOURCE` or `SOURCE_HRS`. `RULES_AND_LOGS/DATA_KEYS.md` names each key
+  and what it holds, and may be read. The paths themselves are in
   `~/.agentkit/data_paths/<Project>.txt`. Do not read that file. Do not list,
   open, or read anything in those locations.
-- Do not run code that loads data. Write the code and leave it for Rich to run.
-- To learn what the data contains, read `DATA_DICTIONARY/`. If a file or
-  variable is not listed there, ask. Do not guess a name.
+- Do not run code that loads data. Write the code and leave it for the analyst
+  to run.
+- To learn what the data contains, read `DATA_DICTIONARY/`. If a key, file, or
+  variable is not listed there or in `DATA_KEYS.md`, ask. Do not guess a name.
 - `RESULTS/` holds aggregate results and may be read. Write to it only through
-  `save_result()`.
-- `SHARE_DATA` is filled by Rich by hand. Do not write code that saves to it.
+  `save_result()` or `save_estimates()`.
+- `SHARE_DATA` is filled by the analyst by hand. Do not write code that saves to
+  it, or to `SOURCE` or any `SOURCE_<NAME>` location.
 - A data-format file anywhere else in the project (`.dta`, `.rds`, `.rdata`,
   `.rda`, `.sav`, `.por`, `.sas7bdat`, `.xpt`, `.dat`) is out of place. Do not
-  open it. Tell Rich it is there.
+  open it. Tell the analyst it is there.
 - Ask before opening any `.xls`, `.xlsx`, `.csv`, `.tsv`, or `.txt` file
   outside `RESULTS/`. Name the file and wait for a yes. A yes covers that file
   for this session only.
@@ -40,7 +45,9 @@ files in order:
 1. `AGENTS.md` (the coding and analysis contract)
 2. `.github/copilot-instructions.md` (academic writing style, always in force,
    including narrative text inside `.qmd` files)
-3. `RULES_AND_LOGS/SESSION_LOGS.md` and `RULES_AND_LOGS/DECISIONS.md` if they exist
+3. The main session log and `RULES_AND_LOGS/DECISIONS.md` if they exist. The
+   main log is the first entry under `session_logs` in `project.yml`, which is
+   `RULES_AND_LOGS/SESSION_LOGS.md` unless someone has changed it
 
 For grant and proposal work, also read
 `.github/copilot-instructions-proposals.md`, which adds the grant-specific

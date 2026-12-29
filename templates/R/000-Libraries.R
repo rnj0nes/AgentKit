@@ -28,7 +28,9 @@ library(knitr)       # dynamic report generation
 library(kableExtra)  # tables
 
 # ---- Analysis packages (uncomment when the analysis phase begins) ----
+# broom.mixed is needed by save_estimates() for lme4 models.
 # for (pkg in c("haven", "lavaan", "mirt", "MplusAutomation", "skimr",
+#               "lme4", "broom.mixed", "MASS", "survival",
 #               "ragg", "ggplot2", "geomtextpath", "latex2exp")) {
 #   install_if_missing(pkg)
 # }

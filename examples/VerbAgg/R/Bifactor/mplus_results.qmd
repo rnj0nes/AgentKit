@@ -1,0 +1,32 @@
+```{r}
+#| include: false
+fit_mplus <- result("fit_mplus")
+both <- merge(loadings, result("loadings_mplus"), by = c("item", "factor"),
+              suffixes = c("_lavaan", "_mplus"))
+stopifnot(nrow(both) == nrow(loadings))
+largest_gap <- max(abs(both$loading_lavaan - both$loading_mplus))
+both <- merge(both, result("standard_errors"), by = c("item", "factor"))
+want_curse  <- both[both$factor == "curse" & grepl("^s[1-4]w", both$item), ]
+gap_expected <- max(abs(both$se_expected - both$se_mplus))
+se_span <- function(x) paste(dec(min(x), 2), "to", dec(max(x), 2))
+```
+
+## Mplus check
+
+```{r}
+#| label: tbl-mplus
+#| tbl-cap: "Fit of Model 3 in the 2 programs"
+#| echo: false
+report_table(data.frame(
+  Program = c("lavaan", fit_mplus$program),
+  `Chi-square` = num(c(m3$chisq, fit_mplus$chisq), 1), df = c(m3$df, fit_mplus$df),
+  CFI = dec(c(m3$cfi, fit_mplus$cfi)), RMSEA = dec(c(m3$rmsea, fit_mplus$rmsea)),
+  SRMR = dec(c(m3$srmr, fit_mplus$srmr)), check.names = FALSE
+))
+```
+
+Mplus gives nearly the same fit (@tbl-mplus) and the same loadings: the largest difference between the programs is `r if (largest_gap < .001) "less than .001" else dec(largest_gap)`.
+
+The standard errors differ, because the programs use different formulas by default. For the 4 want-to-curse loadings on the curse factor, they are `r se_span(want_curse$se_observed)` in lavaan and `r se_span(want_curse$se_mplus)` in Mplus. The older formula treats the model as if it fits the data. Since version 0.7-3, lavaan uses a formula for WLSMV that does not rely on this. When we set lavaan to the older formula (`information_bread = "expected"`), its standard errors matched those from Mplus, with a largest difference of `r if (gap_expected < .001) "less than .001" else dec(gap_expected)` across all loadings.
+
+The choice matters here because the model fits poorly. When a model fits well, the 2 formulas give nearly the same result. In a separate check with 200 bootstrap samples, which is not part of the scripts, the spread of the want-to-curse loadings was close to the lavaan default. We therefore use the lavaan default in @fig-loadings. With the Mplus standard errors, these loadings would look more precise than they are.

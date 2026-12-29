@@ -6,20 +6,25 @@ in any file this file points to.
 
 Participant-level data never goes to an AI model or a cloud service. For an AI
 agent, reading a file sends its contents to the model, so reading a data file
-breaks this rule. Rich runs all code that loads data on his own machine.
+breaks this rule. The analyst, the person whose project this is, runs all code
+that loads data, on their own machine.
 
-- Participant data lives outside the project, in locations listed in
+- Participant data lives outside the project. Each location has a key, such
+  as `SOURCE` or `SOURCE_HRS`. `RULES_AND_LOGS/DATA_KEYS.md` names each key
+  and what it holds, and may be read. The paths themselves are in
   `~/.agentkit/data_paths/<Project>.txt`. Do not read that file. Do not list,
   open, or read anything in those locations.
-- Do not run code that loads data. Write the code and leave it for Rich to run.
-- To learn what the data contains, read `DATA_DICTIONARY/`. If a file or
-  variable is not listed there, ask. Do not guess a name.
+- Do not run code that loads data. Write the code and leave it for the analyst
+  to run.
+- To learn what the data contains, read `DATA_DICTIONARY/`. If a key, file, or
+  variable is not listed there or in `DATA_KEYS.md`, ask. Do not guess a name.
 - `RESULTS/` holds aggregate results and may be read. Write to it only through
-  `save_result()`.
-- `SHARE_DATA` is filled by Rich by hand. Do not write code that saves to it.
+  `save_result()` or `save_estimates()`.
+- `SHARE_DATA` is filled by the analyst by hand. Do not write code that saves to
+  it, or to `SOURCE` or any `SOURCE_<NAME>` location.
 - A data-format file anywhere else in the project (`.dta`, `.rds`, `.rdata`,
   `.rda`, `.sav`, `.por`, `.sas7bdat`, `.xpt`, `.dat`) is out of place. Do not
-  open it. Tell Rich it is there.
+  open it. Tell the analyst it is there.
 - Ask before opening any `.xls`, `.xlsx`, `.csv`, `.tsv`, or `.txt` file
   outside `RESULTS/`. Name the file and wait for a yes. A yes covers that file
   for this session only.
@@ -39,13 +44,13 @@ already. This file is the operational half; that one is the background.
 
 ## Scope
 
-This project is for defining and editing the AgentKit documents:
-`AGENTS.md`, `academic-writing-style.md`, the typed `templates/reference_*.docx`
-files, the `templates/` starters, and the scripts. Treat all of it as text to
-maintain, not as a tool to run against a real study. Do not create or modify a study's
-project folder from here, and do not do statistical, psychometric, or
-manuscript work on an actual dataset from here. If a task drifts toward
-either of those, say so and ask whether it belongs in a different
+This project is for defining and editing the AgentKit documents: `AGENTS.md`,
+`academic-writing-style.md`, the typed `templates/reference_*.docx` files, the
+`templates/` starters, the skills in `skills/`, and the scripts. Treat all of
+it as text to maintain, not as a tool to run against a real study. Do not
+create or modify a study's project folder from here, and do not do statistical,
+psychometric, or manuscript work on an actual dataset from here. If a task
+drifts toward either of those, say so and ask whether it belongs in a different
 workspace before continuing.
 
 ## Where things live
@@ -101,31 +106,65 @@ workspace before continuing.
   private by default, so put new reference material elsewhere if it should be
   public.
 - `_AgentKit/academic-writing-style.md`: the writing style standard, and the
-  single master for it. Three generated copies exist and are overwritten from
-  it, never edited in place: the Codex skill's `references/style-profile.md`,
-  the `my-writing-style` Claude skill, and each project's
-  `.github/copilot-instructions.md`.
+  single master for it. Two generated copies exist and are never edited in
+  place: the `my-writing-style` skill, built by `install_skills.sh`, and each
+  project's `.github/copilot-instructions.md`, made by `new_project.sh` and
+  frozen. Where they differ, the skill tells agents to follow the skill. Keep
+  the line `<!-- SKILL-BODY:BEGIN -->`, because the build starts from it.
 
-  Grant and proposal writing has its own standard in the
-  `grant-proposal-writing` skill, which cites part numbers from this file. Add
+  Grant and proposal writing has its own standard, mastered in
+  `skills/grant-proposal-writing/SKILL.md`, which cites part numbers from this file. Add
   parts at the end rather than renumbering existing ones.
 - `_AgentKit/templates/reference_*.docx`: typed pandoc reference docs, copied
   into each project's `TEMPLATES/` folder.
 - `_AgentKit/templates/copilot-instructions-proposals.md`: the grant adjunct,
-  generated from the `grant-proposal-writing` skill and copied into each
-  project's `.github/`. Regenerate it from the skill when that skill changes.
+  built from `skills/grant-proposal-writing/SKILL.md` by `install_skills.sh` and
+  copied into each project's `.github/`. Never edit it in place. The build
+  starts from the skill's heading "What this adjunct does and does not change".
+- `_AgentKit/templates/generated_headers/`: the opening text of the two built
+  files. `my-writing-style-header.md` holds the skill's name and description.
 - `_AgentKit/templates/`: starter files copied into each new project (slide
   deck, manuscript, R starters, `CLAUDE.md`, project `README.md`).
 - `_AgentKit/templates/R/003-Data-paths.R`, `004-Save-result.R`, and
   `005-Data-dictionary.R`, with `templates/Stata/003-Data-paths.do`: the data
   helpers. Participant data lives outside each project, in locations named in
-  `~/.agentkit/data_paths/<Project>.txt`. `003` reads that file and provides
-  `data_path()`. `004` provides `save_result()`, the only way code writes to
-  `RESULTS/`, and refuses model objects and tables holding a participant ID
-  variable. `005` builds `DATA_DICTIONARY/` with structure and suppressed
-  distributions, never values. `001-Environment-settings.R` sources all three.
+  `~/.agentkit/data_paths/<Project>.txt`, which agents never read. Each
+  project's `RULES_AND_LOGS/DATA_KEYS.md` declares the keys without paths.
+  `003` reads the paths file, accepts the five core keys and any
+  `SOURCE_<NAME>` key (read-only, and allowed to name a single file), checks
+  the keys against `DATA_KEYS.md`, and provides `data_path()`. It also provides
+  `mplus_return_out()`, which copies Mplus `.out` files into the project and
+  hides counts under 11 in them when `DATA_KEYS.md` says so. That is off by
+  default, and `Mplus_Rules.md` section 1 gives its limits. The Stata
+  helper accepts the same keys but does not check `DATA_KEYS.md`. `004` provides the only
+  two ways code writes to `RESULTS/`. `save_estimates()` saves the estimates, fit
+  statistics, and covariance matrix from supported model types. `save_result()`
+  saves other tables, and refuses model objects and tables holding a participant ID
+  variable listed in `ID_VARIABLES.txt`; an empty list gives a warning, not a
+  stop. `005` builds `DATA_DICTIONARY/` with structure and suppressed
+  distributions, never text values. Factor and labelled-string text appears only
+  for variables listed in `SHOW_LEVELS.txt`. `001-Environment-settings.R` sources all three, and `006`.
   The R files were tested on synthetic data in a scratch folder. The Stata file
-  has not been run.
+  was run in Stata 19.5 on a Mac on 2026-12-29.
+- `_AgentKit/templates/R/006-Source-extract.R` and `007-Extract-data.R`: the
+  extract. `007` lists the variables an analysis needs, by hand, with a reason
+  for each. `extract_source()` in `006` reads only those, replaces participant
+  IDs with study IDs (or keeps them, with `keep_source_id`), saves
+  `<Analysis>_extract` in `DERIVED`, and writes
+  `RULES_AND_LOGS/EXTRACT__<Analysis>.md`. `data_path()` stops when any other
+  script asks for a source key. `LINK` is an optional key for the link between
+  original and study IDs. For Stata, `templates/Stata/006-Source-extract.do`
+  runs `templates/R/006-Run-from-Stata.R` through `Rscript`. The do-file was
+  run in Stata 19.5 on the same date, including a failed build. Neither has been
+  run in Stata 16 to 18 or on Windows.
+- `_AgentKit/templates/Stata/manuscript_Driver.do` and `manuscript_Control.domd`:
+  the Stata report. The driver fills in the `.domd` file with Stata's own
+  `dyntext` command, then `001-Run-R.do` runs `templates/R/050-Build-report.R`,
+  which makes the Word file with the pandoc inside Quarto. Stata writes summary
+  tables to `WORK`, and `templates/R/030-Save-results.R` copies them to `RESULTS/`
+  with `save_result()`. `examples/VerbAgg/Stata/ItemModel/` is a finished example.
+  `001-Run-R.do` and `050-Build-report.R` are the same there apart from comments,
+  so change both copies together.
 - `_AgentKit/templates/R/002-Word-safe-docx.R`: re-saves a rendered DOCX
   through LibreOffice. Word reports Quarto's DOCX output as damaged whenever
   the document holds flextable tables, and opens the recovered copy under the
@@ -144,9 +183,48 @@ workspace before continuing.
   report names. It runs under `Rscript` on macOS, Windows, and Ubuntu with
   base R only. Existing projects get it by hand copy, not by a script.
 - `_AgentKit/new_project.sh`: the scaffolding script, maintained here as
-  source code, not run here against a real project.
+  source code, not run here against a real project. Besides copying the
+  masters, it writes `project.yml` at the project root and an empty
+  `RULES_AND_LOGS/SESSION_LOGS.md`. `project.yml` uses a simple form of YAML
+  that the project index reads with Python's standard library: one
+  `key: value` per line, lists inline or as `- item` lines indented two
+  spaces, only `links` nested, and `name` and `summary` in double quotes. Keep
+  that form if the template changes. The script refuses a project name holding
+  a double quote or a backslash, because either would break the quoted `name`.
+  The `links` keys are `claude`, `chatgpt`, `github`, and `vscode`. A blank
+  `vscode` means the project is not a VS Code project.
+- `_AgentKit/new_data.sh`: scaffolds a folder for one data set, outside any
+  project. Rich runs it from the folder that holds his data sets, such as
+  `~/DWork/DATA`. It makes `SOURCE`, `DERIVED`, `WORK`, `SHARE_DATA`, and
+  `MPLUS`, and a `README.md` with headings to fill in. It asks whether the
+  folder needs a `project.yml`. On a yes, it writes one in the same form as
+  `new_project.sh`, with a `session_logs.md` beside it. It places no data and
+  copies nothing from `_AgentKit`. `~/bin/new_data.sh` forwards to it.
+- `_AgentKit/skills/<name>/SKILL.md`: the master of each skill, except
+  `skills/my-writing-style/SKILL.md`, which is built from
+  `academic-writing-style.md`. The copies in
+  `~/.claude/skills/`, `~/.codex/skills/`, and `~/.copilot/skills/` are
+  generated by `install_skills.sh` and never edited in place. The claude.ai copy
+  is an upload of the same master. `skills/project-yml/` creates or fills in a
+  project's `project.yml`. Its format rules must agree with the template in
+  `new_project.sh` and the reader in `project_index/project_index.py`.
+- `_AgentKit/project_index/`: the project index. `project_index.py` scans
+  project folders and tool records and writes the `_ProjectIndex` notes in the
+  QSP vault. `project_index.sh` runs it with Apple's Python, and
+  `~/bin/project_index.sh` forwards to it so the command works from any folder.
+  `update_session_logging.py` brings older projects' SESSION LOGGING section
+  up to date. `README.md` there covers commands, sources, and settings.
+- `_AgentKit/install_skills.sh`: builds `skills/my-writing-style/SKILL.md` and
+  `templates/copilot-instructions-proposals.md` from their masters, then copies
+  each skill to the installed folders. Without `--apply` it lists what is out of
+  date and writes nothing. It stops if a master lacks the line its build starts
+  from.
 
 ## Standing rules
+
+Do not commit or push to GitHub. The repository is public, and only Rich
+publishes changes. Do not put a private path, project name, or link in any file
+that `.gitignore` does not keep out.
 
 Edit the master files here directly. There is no separate draft copy to merge
 back later. Note the change in model: projects now hold physical copies made at
@@ -184,6 +262,15 @@ Change the prime directive: edit `PRIME_DIRECTIVE.md`, then copy its block into
 on `_AgentKit`. Existing projects pick up the new text the same way, by running
 the script on the folder that holds them.
 
+Change a skill: edit `skills/<name>/SKILL.md`, run `install_skills.sh
+--apply`, and upload the changed skill to claude.ai. For `my-writing-style`,
+edit `academic-writing-style.md` instead.
+
+Change the `project.yml` format: change the templates in `new_project.sh` and
+`new_data.sh`, the `project-yml` skill, and the reader in `project_index/project_index.py`
+together, and check a sample file with the reader before treating the change as
+done.
+
 Add a new reference doc type: create `reference_<type>.docx` in
 `_AgentKit/templates/`. No other file needs to change; `new_project.sh` globs for
 `reference_*.docx` rather than naming them individually.
@@ -192,16 +279,17 @@ Update the coding contract: edit `AGENTS.md` in place. This changes the master
 only. Projects created earlier keep their own copy, so mention the change out
 loud and note that existing projects need a manual re-copy to pick it up.
 
-Update the writing style: edit `academic-writing-style.md` in place. The same
-copy note applies. Then regenerate all three copies: the Codex skill's
-`references/style-profile.md`, and the `my-writing-style` Claude skill, both of
-which hold nothing of their own, and any project you want current. Missing the
-`my-writing-style` skill is the easy mistake, because the
-`grant-proposal-writing` skill loads it as the base standard, so a stale copy
-silently degrades every grant drafting session.
+Update the writing style: edit `academic-writing-style.md` in place, run
+`install_skills.sh --apply`, and upload `my-writing-style` to claude.ai. The
+same copy note applies to existing projects. The upload is the step that is
+easy to miss, and the `grant-proposal-writing` skill loads `my-writing-style` as
+its base standard, so a stale copy degrades every grant drafting session.
 
 Revise `new_project.sh`: edit the script, then verify the change using the
 scratch-folder process above before treating the task as finished.
+
+Revise `new_data.sh`: edit the script, then run it in a scratch folder, never in
+a folder that holds data. Test both answers to the `project.yml` question.
 
 Add the DOCX re-save to an existing project: run `add_word_safe_docx.sh` from
 that project's own session, not from here. Its argument is a path and defaults
@@ -216,11 +304,8 @@ it should, that `new_project.sh` is executable, and that `templates/` holds the
 current starter files. Since the model is copies rather than symlinks, there is
 no link to resolve.
 
-For writing style, check that the Codex skill's `references/style-profile.md`
-and the `my-writing-style` Claude skill both match `academic-writing-style.md`.
-Both are generated copies, so any difference means the master changed and the
-copy was not refreshed. Regenerate rather than merging the two.
+For skills and writing style, run `install_skills.sh` with no argument. It lists
+every built file and installed skill that is out of date. It cannot see
+claude.ai, so compare the uploaded skills with `skills/` by hand.
 
-Also check that `templates/copilot-instructions-proposals.md` still matches the
-`grant-proposal-writing` skill it was generated from, and that the base part
-numbers the grant skill cites still resolve in `academic-writing-style.md`.
+Also check that the base part numbers the grant skill cites still resolve in `academic-writing-style.md`.

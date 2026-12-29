@@ -19,9 +19,11 @@ built   <- file.path(src_dir, paste0(stem, "_Control.", ext))
 # Do not pass --output-dir. Quarto empties whatever directory it is given
 # before writing, and RENDER/ is flat and shared by every analysis in this
 # project, so pointing it there would destroy the other analyses' output.
+#
+# Do not pass output_file either. Older versions of the quarto package (1.4.4)
+# then leave the report in the folder R was started from.
 quarto::quarto_render(
-  input       = file.path(src_dir, paste0(stem, "_Control.qmd")),
-  output_file = basename(built)
+  file.path(src_dir, paste0(stem, "_Control.qmd"))
 )
 
 # Move the build into the flat RENDER/, prefixed by the analysis so two
@@ -29,7 +31,7 @@ quarto::quarto_render(
 render_dir <- here::here("RENDER")
 if (!dir.exists(render_dir)) dir.create(render_dir)
 flat <- file.path(render_dir, sprintf("%s_%s.%s", analysis, stem, ext))
-file.rename(built, flat)
+if (!file.rename(built, flat)) stop("The report was not built: ", basename(built))
 
 # Write into REPORTS/ with the render date, through LibreOffice. A same-day
 # rerun replaces that day's file and leaves earlier dates alone.

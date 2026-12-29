@@ -1,8 +1,8 @@
 # Proposal writing style (adjunct to the academic writing style)
 
-This file is a generated copy. The master is the `grant-proposal-writing` Claude
-skill, where changes are made. Regenerate this copy from the skill rather than
-editing it here.
+This file is generated from `skills/grant-proposal-writing/SKILL.md` in
+`_AgentKit`. Edit that file, then run `install_skills.sh --apply`. Changes made
+here are overwritten.
 
 Deployment: this is the grant adjunct to `.github/copilot-instructions.md`.
 GitHub Copilot auto-loads only `copilot-instructions.md` and `AGENTS.md`, so

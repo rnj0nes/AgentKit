@@ -13,6 +13,7 @@ Dropbox/Work/_AgentKit/
 ├── AGENTS.md                    <- coding/analysis contract (was REFERENCES/instructions.md)
 ├── academic-writing-style.md    <- writing style skill and profile, always in force
 ├── new_project.sh               <- scaffolding script (copies these files into a new project)
+├── new_data.sh                  <- scaffolding script for one data set's folder, outside any project
 ├── RULES_AND_LOGS/              <- coding rules and the kit's own working history
 │   ├── R_Rules.md               <- R and Quarto rules, copied into each project
 │   ├── Mplus_Rules.md           <- Mplus rules, copied into each project
@@ -70,6 +71,7 @@ exchange for each project being self-contained and portable.
 ├── DATA_DICTIONARY               (describes the data; holds none)
 │   ├── SOURCE__<stub>.md         (generated; one per data file stub)
 │   ├── ID_VARIABLES.txt          (written by hand)
+│   ├── SHOW_LEVELS.txt           (written by hand)
 │   └── STUDY_NOTES.md            (written by hand)
 ├── EXCALIDRAW
 │   └── figure-1.excalidraw.svg
@@ -90,6 +92,8 @@ exchange for each project being self-contained and portable.
 │   │   ├── 003-Data-paths.R
 │   │   ├── 004-Save-result.R
 │   │   ├── 005-Data-dictionary.R
+│   │   ├── 006-Source-extract.R
+│   │   ├── 007-Extract-data.R    (the variables this analysis needs, with reasons)
 │   │   ├── 030-call-data.R
 │   │   ├── 040-Table-1.R
 │   │   └── 031-content-slides.qmd
@@ -167,6 +171,12 @@ explicitly, since there is no equivalent.
 
 #### 1.3 Example: Stata driver for `.domd` workflow
 
+New projects come with a driver, `Stata/<Analysis>/manuscript_Driver.do`, and a
+report source, `manuscript_Control.domd`. They use Stata's own `dyntext` command
+and need no added Stata package. The example below is the older pattern, for a
+`.domd` file written for `markstat`. The two use different tags, so a file written
+for one does not run in the other.
+
 Use this pattern when your report source is `<analysis>_Control.domd` and
 you need `pandoc` for DOCX reference formatting.
 
@@ -227,8 +237,7 @@ stem     <- "manuscript"
 src_dir  <- here::here("R", analysis)
 
 quarto::quarto_render(
-  input       = file.path(src_dir, paste0(stem, "_Control.qmd")),
-  output_file = paste0(stem, "_Control.docx")
+  file.path(src_dir, paste0(stem, "_Control.qmd"))
 )
 ```
 
@@ -292,18 +301,47 @@ and keeps, built only from `SOURCE` or `DERIVED` files, each listed in
 `RULES_AND_LOGS/DATA_MANIFEST.md`. `WORK` holds interim files that any rerun
 may replace. `SHARE_DATA` holds data you have approved for sharing, and only
 you put files there. `MPLUS` holds Mplus run folders, because their `.dat`
-files are participant data. Code reaches these locations through `data_path()`
-in R and the globals `$SOURCE`, `$DERIVED`, `$WORK`, `$SHARE_DATA`, and `$MPLUS`
-in Stata. For example, `haven::read_dta(data_path("SOURCE", "hcap.dta"))` runs
+files are participant data. Their `.out` files are copied into the project, and
+a line in `RULES_AND_LOGS/DATA_KEYS.md`, off by default, hides counts under 11
+in the copies. Code reaches these locations through `data_path()`
+in R and the globals `$DERIVED`, `$WORK`, `$SHARE_DATA`, and `$MPLUS`
+in Stata. For example, `readRDS(data_path("DERIVED", "scores.rds"))` runs
 on a collaborator's machine with their own paths file. An agent working in the
 project folder cannot reach the data at all.
 
+Each analysis reads source data once. You list the variables it needs in
+`007-Extract-data.R`, with a reason for each, or an agent drafts the list from
+your analysis plan and the data dictionary and you review it. Rendering the
+report runs the script. It saves those variables in `DERIVED` as
+`<Analysis>_extract.rds`, with new study IDs in place of participant IDs, and
+later scripts start from `read_extract()`. Any other script that calls
+`data_path("SOURCE")` stops with an error. In Stata, run
+`006-Source-extract.do`, which runs the same R script and builds a `.dta` file.
+`RULES_AND_LOGS/EXTRACT__<Analysis>.md` lists what was kept and why. The extract
+is still participant data, so treat it like the source.
+
+To set up the five folders for a new data set, run `new_data.sh` from the folder
+that holds your data sets:
+
+```{zsh}
+cd ~/DWork/DATA
+new_data.sh VerbAgg
+```
+
+It creates the folders and a `README.md` to fill in, and asks whether the folder
+needs a `project.yml`. Put the data in `SOURCE` yourself, then enter the folder
+paths in the project's paths file.
+
 `RESULTS/` sits inside the project and holds aggregate results: estimates,
 summary tables, simulation summaries. Agents read it, so code writes to it only
-through `save_result()`, which refuses fitted model objects and any table
-holding a participant ID variable. A saved `lm` object carries a copy of its
-data, which is why the helper asks for `broom::tidy(fit)` instead. Report text
-pulls each number from these files.
+through `save_result()` and `save_estimates()`. `save_result()` refuses fitted
+model objects and any table holding a participant ID variable. A saved `lm`
+object carries a copy of its data, so `save_estimates(fit, name)` saves only the
+estimates, fit statistics, and covariance matrix of the estimates. It supports
+`lm`, `glm`, negative binomial, `lme4`, Cox, and `lavaan` models, and stops on
+any other type. Neither function checks for one row per participant. Keep fitted
+models, including Bayesian fits and `MplusAutomation` objects, in `WORK`. Report
+text pulls each number from the files in `RESULTS/`.
 
 `DATA_DICTIONARY/` tells an agent what the data holds without holding any.
 `005-Data-dictionary.R` runs each time `001-Environment-settings.R` is sourced.
@@ -311,9 +349,13 @@ It writes one entry per data file stub in `SOURCE` and `DERIVED`, covering
 structure, variable names, types, labels, formats, missing codes, and
 distributions, with counts under 11 suppressed and no minimum or maximum. It
 reads a data file only when its entry is missing or the file has changed. You
-write two files there by hand: `ID_VARIABLES.txt`, which names the participant
-ID variables, and `STUDY_NOTES.md`, which holds design facts no script can
-find, such as which variables are outcomes.
+write three files there by hand. `ID_VARIABLES.txt` names the participant ID
+variables, or says `NONE`; while it is empty, `save_result()` warns that it
+cannot check for IDs, and still saves. `SHOW_LEVELS.txt` names the factors and
+labelled strings whose category names agents may see; the text of any other is
+hidden. `STUDY_NOTES.md` holds design facts no script can find, such as which
+variables are outcomes. A value label on a numeric code is shown only when 11
+or more records carry it.
 
 ### 1.6 ADMIN
 
@@ -375,12 +417,11 @@ let `new_project.sh` do it for you. Copilot Chat reads
 `.github/copilot-instructions.md` automatically on every chat request in that
 workspace, for whichever model you have selected in the model picker.
 
-`AGENTS.md` is a separate case and needs a one-time setting. VS Code reads it
-only when `chat.useAgentsMdFile` is true, since that support is experimental and
-off by default. Turn it on in Settings, or the coding contract will not load and
-you will get the writing style alone without any sign that half the instruction
-set is missing. Right-click in the Chat view and choose Diagnostics to see which
-instruction files actually loaded.
+VS Code also reads `AGENTS.md`. In local sessions the `chat.useAgentsMdFile`
+setting controls this, and it is on by default. Check it in Settings once: if it
+is off, the coding contract does not load, and nothing tells you that half the
+instruction set is missing. Right-click in the Chat view and choose Diagnostics
+to see which instruction files actually loaded.
 
 With that setting on there is no prompt to paste and no reload step at the start
 of a session.
@@ -467,8 +508,8 @@ moving part; it is not included here since the loop above is one line.
 ### Appendix 4: Academic writing style integration
 
 `.github/copilot-instructions.md` in each project is a physical copy of
-`_AgentKit/academic-writing-style.md`, which holds the same content as the
-Codex skill at `~/.codex/skills/rich-jones-academic-writing/`. Copilot Chat
+`_AgentKit/academic-writing-style.md`, which is also the source of the
+`my-writing-style` skill. Copilot Chat
 combines this with `AGENTS.md` automatically and applies it to every chat
 request in the project, including narrative prose inside `.qmd` and `.domd`
 files, regardless of which model is selected in the picker.
@@ -479,26 +520,18 @@ exists for rules that should apply only to certain file types. Since the
 writing style applies everywhere, the simpler, always-on
 `copilot-instructions.md` format is the right fit.
 
-`references/style-profile.md` in the Codex skill is a copy of
-`academic-writing-style.md` in `_AgentKit`. Under the copy model these two can
-drift, so re-copy the master into the Codex skill whenever the style changes:
+The `my-writing-style` skill is built from `academic-writing-style.md` in
+`_AgentKit` and installed for Copilot, Claude Code, and Codex. Run this whenever
+the style changes:
 
 ```{zsh}
-cp ~/Library/CloudStorage/Dropbox/Work/_AgentKit/academic-writing-style.md \
-  ~/.codex/skills/rich-jones-academic-writing/references/style-profile.md
+~/Library/CloudStorage/Dropbox/Work/_AgentKit/install_skills.sh --apply
 ```
 
-`~/.codex` sits outside Dropbox, so nothing syncs it for you. After the move to
-Ubuntu, run this same copy with whatever paths are correct there. The master
-itself travels safely as part of the Dropbox folder.
-
-`SKILL.md` itself still has one line worth trimming, the one telling Codex
-to "use the full style profile in references/style-profile.md when the
-task involves substantial drafting...". That instruction made sense when
-the profile was a separate, more detailed file Codex would consult only for
-heavier tasks. Now that the profile is this same always-loaded file, the
-line is circular rather than wrong, harmless to leave, but worth cutting if
-you are in there anyway.
+The installed copies sit outside Dropbox, so nothing syncs them for you. Run the
+same command on each machine. The master itself travels as part of the Dropbox
+folder. The project's copy is frozen when the project is created, so the skill
+tells the agent to follow the skill where the two differ.
 
 ---
 

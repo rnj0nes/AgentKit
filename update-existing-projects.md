@@ -126,3 +126,12 @@ version history if one is missing.
 Render once. Confirm output appears in `RENDER/` and a dated copy in `REPORTS/`.
 Then delete `<Project>_premigration` yourself. Until you do, two copies of the
 project exist, which is the point.
+
+## Projects made before project.yml (12 December 2026)
+
+Projects made before this date have no `project.yml`. Their `AGENTS.md` still
+carries the old SESSION LOGGING rule, with no `### Status` block at the end of
+each entry, and keeps it until you copy the current `AGENTS.md` in by hand.
+There is no migration script for this change. The project index setup writes a
+first `project.yml` for each existing project for you to check. A project run
+through `migrate_project.sh` keeps any `project.yml` it already has.

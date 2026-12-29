@@ -59,8 +59,10 @@ Example: `R/show_out_section.R` extracts and formats sections from Mplus `.out` 
 - Do not hardcode absolute paths. Build every project path with `here::here()` and every data path with `data_path()` from `003-Data-paths.R`.
 - Save generated figures only to `FIGURES/`, which is flat and shared. Section 4 naming keeps analyses from colliding there.
 - Save generated markdown/tables only to `MD/` when intended for inclusion. Also flat and shared.
-- Never write a data file anywhere inside the project. Write interim data to `data_path("WORK", ...)`. Write kept datasets to `data_path("DERIVED", ...)` only as the data rules in `AGENTS.md` allow. Never write to `SOURCE` or `SHARE_DATA`.
-- Write every result that a report or its inline text draws on to `RESULTS/` with `save_result()`, then read it back in the control file. Report text pulls each number from these files rather than typing it in. Save tables of estimates, such as `broom::tidy(fit)`, never fitted model objects. `save_result()` refuses model objects and any table holding a variable listed in `DATA_DICTIONARY/ID_VARIABLES.txt`.
+- Read source data only in `007-Extract-data.R`, through `extract_source()`. Start every other script from `read_extract()`.
+- Never write a data file anywhere inside the project. Write interim data to `data_path("WORK", ...)`. Write kept datasets to `data_path("DERIVED", ...)` only as the data rules in `AGENTS.md` allow. Never write to `SOURCE`, any `SOURCE_<NAME>` location, or `SHARE_DATA`.
+- Write every result that a report or its inline text draws on to `RESULTS/` with `save_estimates()` or `save_result()`, then read it back in the control file. Report text pulls each number from these files rather than typing it in. For a fitted model, call `save_estimates(fit, name)`, which writes `<name>_estimates.csv`, `<name>_fit.csv`, and `<name>_vcov.csv`. It supports `lm`, `glm`, `MASS::glm.nb`, `lme4` (`lmer`, `glmer`, `glmer.nb`), `survival::coxph` without frailty terms, and `lavaan`, and stops on any other type. Do not work around a stop by saving what `tidy()` returns, because some tidiers return a row per participant. `save_result()` refuses model objects and any table holding a variable listed in `DATA_DICTIONARY/ID_VARIABLES.txt`.
+- Save a fitted model object only to `data_path("WORK", ...)`, never in the project. The same holds for Bayesian fits, posterior draws or summaries of person-level quantities (factor scores, class probabilities, person-level random effects), residuals, and predictions. `RESULTS/` may hold posterior summaries of model parameters.
 - Before writing code that reads a data file, check its entry in `DATA_DICTIONARY/` for the file name, variable names, types, and value labels. Do not guess a name that is not listed there.
 - `TEMPLATES/` holds this project's pandoc reference documents, referenced from control-file YAML as `../../TEMPLATES/reference_<type>.docx`. They are working files and get restyled per project.
 - `RENDER/` holds driver output only. Do not write to it yourself and do not read from it as a stable location, because a rerun replaces what is there.
@@ -195,7 +197,7 @@ output.
 
 Use this pattern for downloadable model files in self-contained revealjs HTML. This pattern is for teaching materials.
 
-Data payloads come only from `SHARE_DATA`, through `data_path("SHARE_DATA", ...)`. Rich places files there by hand after deciding they may be shared, so a deck may embed them and the rendered HTML may be read and shared. Never embed a file from `SOURCE`, `DERIVED`, `WORK`, or `MPLUS`, and never write code that copies a file into `SHARE_DATA`.
+Data payloads come only from `SHARE_DATA`, through `data_path("SHARE_DATA", ...)`. The analyst places files there by hand after deciding they may be shared, so a deck may embed them and the rendered HTML may be read and shared. Never embed a file from `SOURCE`, any `SOURCE_<NAME>` location, `DERIVED`, `WORK`, or `MPLUS`, and never write code that copies a file into `SHARE_DATA`.
 
 - Base64-encode file payloads into data URIs.
 - For `.inp` downloads, sanitize `FILE = "...dat";` statements to basename only.
@@ -205,7 +207,7 @@ Data payloads come only from `SHARE_DATA`, through `data_path("SHARE_DATA", ...)
 Important robustness rule:
 
 - Do not hardcode hashed `.dat` filenames when possible.
-- To offer a model's `.dat` file, Rich copies it into `SHARE_DATA` first. Discover it there at runtime with `list.files()`, matching the input stem.
+- To offer a model's `.dat` file, the analyst copies it into `SHARE_DATA` first. Discover it there at runtime with `list.files()`, matching the input stem.
 
 ## 10. Driver file: rendering into RENDER/ and REPORTS/
 
@@ -227,9 +229,8 @@ built   <- file.path(src_dir, paste0(stem, "_Control.", ext))
 
 # 1. Build next to the control file. No flag, nothing deleted.
 quarto::quarto_render(
-  input         = file.path(src_dir, paste0(stem, "_Control.qmd")),
-  output_format = "revealjs",
-  output_file   = basename(built)
+  file.path(src_dir, paste0(stem, "_Control.qmd")),
+  output_format = "revealjs"
 )
 
 # 2. Move into the flat RENDER/, prefixed by the analysis so two subfolders
@@ -237,7 +238,7 @@ quarto::quarto_render(
 render_dir <- here::here("RENDER")
 if (!dir.exists(render_dir)) dir.create(render_dir)
 flat <- file.path(render_dir, sprintf("%s_%s.%s", analysis, stem, ext))
-file.rename(built, flat)
+if (!file.rename(built, flat)) stop("The report was not built: ", basename(built))
 
 # 3. Copy into REPORTS/ with the render date appended.
 reports_dir <- here::here("REPORTS")
@@ -278,7 +279,7 @@ cat("Built", basename(flat), "in RENDER/,",
 
 A same-day rerun replaces that day's file in `REPORTS/` and leaves earlier dates alone.
 
-Note: `--output REPORTS/filename.html` (path form) is rejected by Quarto 1.7 with *"--output option cannot specify a relative or absolute path"*, so `output_file` takes a bare filename and the move step does the rest.
+Note: do not pass `output_file` to `quarto_render()`. Version 1.4.4 of the `quarto` package then writes the report to the folder R was started from, and the move step finds nothing. Without it, Quarto names the report after the control file. The move step stops when that file is missing, so an old report in `RENDER/` is never passed off as a new one.
 
 ## 11. LaTeX math display conventions (slides)
 

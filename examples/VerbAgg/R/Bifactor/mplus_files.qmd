@@ -1,0 +1,14 @@
+Mplus cannot use data that is open in R. It reads a text file, here `verbagg_bifactor.dat`, which has 1 row for each student. That file is participant data, although a script made it, so it needs the same protection as the original. The script writes it to the `MPLUS` location in the data folder:
+
+```{r}
+#| eval: false
+#| echo: true
+run_dir  <- data_path("MPLUS", "Bifactor")
+dat_file <- file.path(run_dir, "verbagg_bifactor.dat")
+```
+
+If the file were written to the project folder instead, it would be within reach of any AI agent working there, and of any service that copies the folder, such as Dropbox or GitHub.
+
+The output file (`.out`) holds estimates and no individual responses, so it can come back. After each run, `mplus_return_out()` copies it into the project and replaces the path of the data folder with the label `<MPLUS>`. An agent can then read the output to check a result or explain an error, without seeing the data or where they are stored.
+
+The verbal aggression data are public, so a copy in the project would do no harm here. We follow the same steps because they are the ones to use with data that are not public.

@@ -14,3 +14,13 @@ _test_scaffold/
 # Backups written by add_prime_directive.sh and add_word_safe_docx.sh.
 *.bak
 *.bak.*
+
+# Kept on Rich's Mac and out of the public repository. They hold project names,
+# private links, and folder paths. SESSION_LOGS.md was tracked until 2026-12-28.
+/project_index/
+/project.yml
+/EXCALIDRAW/
+/RULES_AND_LOGS/SESSION_LOGS.md
+
+# Python
+__pycache__/

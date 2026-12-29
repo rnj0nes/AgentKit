@@ -18,14 +18,18 @@ path_mplus_out  <- here::here("R", "MPLUS_OUTPUT")
 
 # ---- Data locations ----
 # Participant data lives outside the project. 003-Data-paths.R reads this
-# project's locations from ~/.agentkit/data_paths/<Project>.txt and provides
-# data_path(). 004-Save-result.R provides save_result(), the only way code
-# writes to RESULTS/. 005-Data-dictionary.R keeps DATA_DICTIONARY/ current and
+# project's locations from ~/.agentkit/data_paths/<Project>.txt, checks them
+# against the keys declared in RULES_AND_LOGS/DATA_KEYS.md, and provides
+# data_path(). 004-Save-result.R provides save_result() and
+# save_estimates(), the only ways code writes to RESULTS/. 005-Data-dictionary.R keeps DATA_DICTIONARY/ current and
 # reads a data file only when its entry is missing or out of date.
+# 006-Source-extract.R provides extract_source() and read_extract().
 # Examples:
-#   d <- haven::read_dta(data_path("SOURCE", "analytic.dta"))
+#   d <- read_extract()   # built by 007-Extract-data.R; source data are locked
 #   saveRDS(d_clean, data_path("WORK", "analytic_clean.rds"))
-#   save_result(broom::tidy(fit), paste0(analysis, "_model1"))
+#   save_estimates(fit, paste0(analysis, "_model1"))
+#   save_result(table1, paste0(analysis, "_table1"))
+#   saveRDS(fit, data_path("WORK", "model1_fit.rds"))   # never in the project
 if (!exists("analysis")) {
   stop("Set `analysis` to this folder's name before sourcing ",
        "001-Environment-settings.R.", call. = FALSE)
@@ -33,6 +37,7 @@ if (!exists("analysis")) {
 source(here::here("R", analysis, "003-Data-paths.R"))
 source(here::here("R", analysis, "004-Save-result.R"))
 source(here::here("R", analysis, "005-Data-dictionary.R"))
+source(here::here("R", analysis, "006-Source-extract.R"))
 update_data_dictionary()
 
 # ---- Color palette (project branding) ----

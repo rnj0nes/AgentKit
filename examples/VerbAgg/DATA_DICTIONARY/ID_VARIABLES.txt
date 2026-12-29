@@ -1,0 +1,6 @@
+# Participant ID variables, one name per line. save_result() refuses any table
+# holding one of these, and the data dictionary reports how each identifies
+# rows. Lines starting with # are comments. If the data hold no ID variable,
+# write NONE on its own line. While this list is empty, save_result() warns
+# that it cannot check for participant IDs, and still saves.
+id

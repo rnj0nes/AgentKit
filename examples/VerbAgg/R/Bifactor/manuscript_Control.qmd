@@ -1,0 +1,154 @@
+---
+title: "A bifactor model of the verbal aggression items"
+author: "Rich Jones"
+date: today
+format:
+  docx:
+    reference-doc: "../../TEMPLATES/reference_manuscript.docx"
+    toc: false
+    toc-title: "Contents"
+bibliography: ../../bibliography.bib
+csl: ../../TEMPLATES/apa.csl
+link-citations: true
+editor: source
+---
+
+```{r setup}
+#| include: false
+analysis <- "Bifactor"
+source(here::here("R", analysis, "000-Libraries.R"))
+source(here::here("R", analysis, "001-Environment-settings.R"))
+source(here::here("R", analysis, "007-Extract-data.R"))
+source(here::here("R", analysis, "010-Prepare-data.R"))
+source(here::here("R", analysis, "020-Fit-lavaan.R"))
+source(here::here("R", analysis, "030-Fit-mplus.R"))
+source(here::here("R", analysis, "040-Figure.R"))
+
+# Every number below is read back from RESULTS/, which holds no data.
+result <- function(name) read.csv(here::here("RESULTS", paste0(analysis, "_", name, ".csv")))
+sample_info <- result("sample")
+responses   <- result("responses")
+model_fit   <- result("model_fit")
+loadings    <- result("loadings_lavaan")
+
+num <- function(x, digits = 3) formatC(x, format = "f", digits = digits)   # 0.837
+dec <- function(x, digits = 3) sub("^(-?)0\\.", "\\1.", num(x, digits))   # .837
+pct <- function(x) paste0(round(100 * x), "%")
+fit_of <- function(m) model_fit[model_fit$model == m, ]
+m1 <- fit_of("m1_one_factor"); m2 <- fit_of("m2_all_behaviors"); m3 <- fit_of("m3_curse_shout")
+
+# Range of loadings for a set of items on one factor, as "low to high".
+span <- function(f, pattern) {
+  x <- loadings$loading[loadings$factor == f & grepl(pattern, loadings$item)]
+  paste(dec(min(x), 2), "to", dec(max(x), 2))
+}
+report_table <- function(x) {
+  flextable(x) |> theme_booktabs() |> fontsize(size = 9, part = "all") |>
+    padding(padding = 2, part = "all") |> align(j = -1, align = "right", part = "all") |>
+    set_table_properties(layout = "autofit", width = 1)
+}
+```
+
+# Introduction
+
+A bifactor model describes a set of items with 1 general factor, which every item measures, and specific factors, which smaller groups of items share [@Reise2012]. We fitted bifactor models to 24 items about verbal aggression, to separate a general tendency toward verbal aggression from tendencies toward particular behaviors.
+
+This report is also the worked example for the AgentKit handbook. It shows where AgentKit keeps each kind of file, including the data file that a second program needs.
+
+# Methods
+
+## Data
+
+The data come from a study by @Vansteelandt2000 and are used throughout the book edited by @DeBoeck2004. The sample is `r sample_info$persons` first-year psychology students. Each student read about 4 frustrating situations and answered No, Perhaps, or Yes to 6 statements about each one. The statements combine 3 behaviors (curse, scold, shout) with 2 modes (want to do it, would do it), which gives `r sample_info$items` items. `r if (sample_info$missing == 0) "No responses are missing." else paste(sample_info$missing, "responses are missing.")` We kept all 3 response categories.
+
+## Models
+
+We compared 3 models:
+
+1. One factor. All 24 items measure a general factor.
+2. All behaviors. The general factor is joined by specific factors for curse, scold, and shout, with 8 items each.
+3. Curse and shout. The scold factor is removed, so the scold items measure the general factor only.
+
+Model 3 follows the approach of @Eid2017, who leave out 1 specific factor because models with all of them often give anomalous results. The group without a specific factor is the reference. In Model 3 the general factor is therefore defined by the scold items, and the curse and shout factors describe what those items share beyond it.
+
+In every model the factors are uncorrelated and have a variance of 1. The items are ordered categories, so we used weighted least squares with a mean- and variance-adjusted test statistic (WLSMV). We fitted the models in R with lavaan version `r packageDescription("lavaan")$Version` [@Rosseel2012].`r if (has_mplus) " We then fitted Model 3 again in Mplus, which we ran from R with MplusAutomation [@Hallquist2018]."`
+
+We judged fit against the cutoffs proposed by @Hu1999: a comparative fit index (CFI) near .95 or higher, a root mean square error of approximation (RMSEA) near .06 or lower, and a standardized root mean square residual (SRMR) near .08 or lower. The CFI, RMSEA, and chi-square values reported here are the adjusted versions.
+
+## Where the files are kept
+
+The data are stored outside the project folder. The scripts refer to each data location by a key, such as `SOURCE`, and the paths are in a separate file on the analyst's computer. Only the first script reads the source file. It saves the 24 items, with a new study ID for each person, as an extract, and every later step uses the extract. @tbl-files lists what this analysis reads and writes.
+
+```{r}
+#| label: tbl-files
+#| tbl-cap: "Files read and written by this analysis"
+#| echo: false
+files <- data.frame(
+  File = c("Source data file", "Extract with the 24 items",
+           "Fitted lavaan models", "Mplus data file (.dat)",
+           "Mplus input (.inp)", "Mplus output (.out)", "Estimates and fit statistics"),
+  Location = c("SOURCE", "DERIVED", "WORK", "MPLUS", "MPLUS", "MPLUS, with a copy in R/MPLUS_OUTPUT",
+               "RESULTS"),
+  `In the project?` = c("No", "No", "No", "No", "No", "Copy only", "Yes"),
+  `One row per person?` = c("Yes", "Yes", "Contains a copy of the data", "Yes", "No", "No", "No"),
+  check.names = FALSE
+)
+if (!has_mplus) files <- files[!grepl("Mplus", files$File), ]
+report_table(files) |> align(align = "left", part = "all")
+```
+
+```{r}
+#| child: !expr "if (has_mplus) \"mplus_files.qmd\""
+```
+
+# Results
+
+Shouting was the least endorsed behavior: `r pct(responses$No[responses$behavior == "shout"])` of responses to the shout items were No, compared with `r pct(responses$No[responses$behavior == "scold"])` for scold and `r pct(responses$No[responses$behavior == "curse"])` for curse.
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Fit of the 3 models"
+#| echo: false
+fit_table <- with(model_fit, data.frame(
+  Model = c("1. One factor", "2. All behaviors", "3. Curse and shout"),
+  `Chi-square` = num(chisq, 1), df = df, CFI = dec(cfi),
+  RMSEA = dec(rmsea), `90% CI` = paste0(dec(rmsea_lower), ", ", dec(rmsea_upper)),
+  SRMR = dec(srmr), `Lowest residual` = dec(lowest_residual),
+  check.names = FALSE
+))
+writeLines(knitr::kable(fit_table, format = "pipe"),
+           here::here("MD", paste0(analysis, "_fit.md")))
+report_table(fit_table) |> width(j = 1, width = 1.4) |> width(j = 2:8, width = c(.8, .5, .6, .7, .9, .6, .9)) |>
+  set_table_properties(layout = "fixed")
+```
+
+CI is the confidence interval for RMSEA. The last column is the lowest residual variance of any item.
+
+None of the models meets the cutoffs (@tbl-fit). Both models with specific factors fit better than the one-factor model. Model 2 has the best fit indices, but it gives a residual variance of `r dec(m2$lowest_residual)` for item `r m2$lowest_item`. A variance cannot be negative, so we did not interpret Model 2.
+
+Model 3 has no negative residual variance, and its fit is close to that of Model 2 (CFI `r dec(m3$cfi)` compared with `r dec(m2$cfi)`). We interpret Model 3 with its poor fit in mind.
+
+```{r}
+#| label: fig-loadings
+#| fig-cap: "Standardized loadings in Model 3, estimated with lavaan. Each row is a situation and a mode. Scold items have no specific factor."
+#| fig-alt: "Dot plot of standardized loadings in three panels, for curse, scold, and shout. All items load on the general factor. Shout items also load on their specific factor. Curse items load on theirs mainly in the do mode."
+#| out-width: 100%
+#| echo: false
+knitr::include_graphics(here::here("FIGURES", paste0(analysis, "-01-loadings.png")))
+```
+
+All items load on the general factor (@fig-loadings). The loadings range from `r span("general", "scold$")` for scold, `r span("general", "curse$")` for curse, and `r span("general", "shout$")` for shout.
+
+The shout factor is measured by all 8 of its items (`r span("shout", ".")`). The curse factor is measured mainly by the 4 items about what a person would do (`r span("curse", "^s[1-4]d")`). The items about wanting to curse have lower loadings on it (`r span("curse", "^s[1-4]w")`), with wide confidence intervals. This factor is therefore better described as saying one would curse than as cursing in general.
+
+```{r}
+#| child: !expr "if (has_mplus) \"mplus_results.qmd\""
+```
+
+# Discussion
+
+The items measure a general tendency toward verbal aggression, and the shout items share something more. The evidence for a separate curse factor is weaker, because it rests on half of the curse items.
+
+The poor fit limits these conclusions. Model 3 leaves out 2 parts of the design that may also link responses: the situation, and the pairing of each want item with a do item. A model with factors for both behaviors and situations could represent more of the design, but it is not a bifactor model, because each item would then have 2 specific factors. The sample is also limited to psychology students at 1 university, so the results may not hold for other groups.
+
+# References

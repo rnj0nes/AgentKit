@@ -1,6 +1,6 @@
 ---
 title: "TITLE HERE"
-author: "Rich Jones"
+author: "AUTHOR HERE"
 date: today
 format:
   docx:
@@ -17,6 +17,7 @@ editor: source
 analysis <- "Analysis1"   # rename to this folder's name, same as in the driver
 source(here::here("R", analysis, "000-Libraries.R"))
 source(here::here("R", analysis, "001-Environment-settings.R"))
+source(here::here("R", analysis, "007-Extract-data.R"))
 ```
 
 <!--

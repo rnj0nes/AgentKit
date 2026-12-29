@@ -4,6 +4,8 @@ This file is the master. Edit it here. Every other copy is generated from it,
 including each project's `.github/copilot-instructions.md`, which is made at
 creation and does not update on its own. Copy it in again by hand.
 
+<!-- SKILL-BODY:BEGIN -->
+
 Never resolve a difference between two style files by copying one over the
 other. Check what the other file is first.
 
@@ -94,6 +96,13 @@ Name the mechanism instead of an image of it. "Probability fills this opening" b
 Prefer more words to a vague image. Plain is not simplified: keep a technical term that carries exact meaning, and define it in plain words on first use where the audience is mixed.
 
 Concision governs decoration. Mechanism gets the words it needs.
+
+Reserve "rate" for its strict epidemiologic meaning of an incidence rate.
+For cognitive aging or decline, use "faster", "slower", "pace", or another
+precise description as the context requires. Prefer "faster cognitive decline"
+to "increased cognitive decline". "Increasing" connotes gaining size, mass,
+or volume; do not use it for a change in pace when "faster" states the meaning.
+
 
 ## 2.3 Sentences
 
@@ -425,7 +434,7 @@ Do not report a detector score as evidence a draft succeeded. Do not imply the o
 
 When Rich rewrites a draft or corrects a phrasing, treat it as evidence this file is missing something, and offer in one line to record it here. Do not treat a factual correction, or a choice he flags as specific to the document at hand, as a change to the standard.
 
-Three generated copies exist: each project's `.github/copilot-instructions.md`, the Codex skill's `references/style-profile.md`, and the `my-writing-style` Claude skill. All are overwritten from this file and hold nothing of their own. Regenerate all three when this file changes, or the `grant-proposal-writing` skill will point a drafting session at a stale base standard.
+Two generated copies of the standard exist: the `my-writing-style` skill and each project's `.github/copilot-instructions.md`. Both are made from `_AgentKit/academic-writing-style.md` and hold nothing of their own. When that file changes, run `install_skills.sh --apply` and upload the skill to claude.ai, or the `grant-proposal-writing` skill will point a drafting session at a stale base standard.
 
 The `grant-proposal-writing` skill cites part numbers from this file, so add parts at the end rather than renumbering existing ones.
 

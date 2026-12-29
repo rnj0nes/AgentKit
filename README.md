@@ -19,13 +19,21 @@ _AgentKit/
 ├── VS-Code-workflow.md              day-to-day workflow, long form
 ├── update-existing-projects.md      how to run migrate_project.sh, and what it moves where
 ├── new_project.sh                   scaffolds a new project from the files below
+├── new_data.sh                      scaffolds a folder for one data set, outside any project
+├── examples/VerbAgg/                worked example used by the handbook; copy it into a project named VerbAgg (the bifactor example needs Mplus, and the optional ItemModel example needs Stata)
 ├── migrate_project.sh               rebuilds a pre-August-2026 project onto the current layout
 ├── scrub_reference_docs.py          replaces a reference .docx's text with Lorem Ipsum
 ├── add_word_safe_docx.sh            adds the LibreOffice DOCX re-save to an existing project
+├── install_skills.sh                builds the generated skill files, then copies skills/ to where Claude Code, Codex, and Copilot in VS Code find them
 ├── .gitignore                       excludes REFERENCES/Jones_Writing_Samples/ and test scratch
 ├── README.md                        this file
 ├── REFERENCES/
 │   └── Jones_Writing_Samples/       source material for the writing standard; local only, gitignored
+├── project_index/                 the project index: scans projects and writes Obsidian notes (README.md inside)
+├── skills/
+│   ├── project-yml/SKILL.md         walks you through creating or filling in a project.yml
+│   ├── my-writing-style/SKILL.md    the writing standard as a skill; generated from academic-writing-style.md
+│   └── grant-proposal-writing/SKILL.md   the grant writing standard (master)
 ├── RULES_AND_LOGS/
 │   ├── R_Rules.md                   R/Quarto conventions, copied into every project
 │   ├── Mplus_Rules.md               Mplus/MplusAutomation conventions, copied into every project
@@ -34,7 +42,8 @@ _AgentKit/
 └── templates/
     ├── CLAUDE.md                    pointer file, copied to every project's CLAUDE.md
     ├── README.md                    generic project README, copied to every project's README.md
-    ├── copilot-instructions-proposals.md   grant adjunct, copied to .github/ but not auto-loaded
+    ├── copilot-instructions-proposals.md   grant adjunct, generated from the grant skill; copied to .github/ but not auto-loaded
+    ├── generated_headers/           opening text of the two generated files
     ├── manuscript_Control.qmd / manuscript_Driver.R    QMD-to-DOCX starter pair
     ├── slides_Control.qmd / slides_Driver.R            QMD-to-revealjs starter pair
     ├── reference_manuscript.docx    pandoc reference doc for manuscripts
@@ -45,13 +54,21 @@ _AgentKit/
     │   └── archive_reports_README.md
     ├── R/
     │   ├── 000-Libraries.R          installs/loads the R packages every project needs
-    │   ├── 001-Environment-settings.R  project paths; sources 003 to 005
+    │   ├── 001-Environment-settings.R  project paths; sources 003 to 006
     │   ├── 002-Word-safe-docx.R     re-saves a rendered .docx through LibreOffice
     │   ├── 003-Data-paths.R         reads the data locations from the paths file outside the project
-    │   ├── 004-Save-result.R        save_result(), the only way code writes to RESULTS/
-    │   └── 005-Data-dictionary.R    builds DATA_DICTIONARY/ from the data, holding no values
+    │   ├── 004-Save-result.R        save_result() and save_estimates(), the only ways code writes to RESULTS/
+    │   ├── 005-Data-dictionary.R    builds DATA_DICTIONARY/ from the data, holding no values
+    │   ├── 006-Source-extract.R     builds and reads the extract each analysis works from
+    │   ├── 006-Run-from-Stata.R     builds the extract when Stata asks for it
+    │   ├── 007-Extract-data.R       the variables an analysis needs, listed by hand with reasons
+    │   ├── 030-Save-results.R       copies a Stata analysis's summary tables to RESULTS/
+    │   └── 050-Build-report.R       makes the Word file for a Stata report
     └── Stata/
-        └── 003-Data-paths.do        the Stata reader for the same paths file
+        ├── 001-Run-R.do             runs one R script and stops if it fails
+        ├── 003-Data-paths.do        the Stata reader for the same paths file
+        ├── 006-Source-extract.do    builds the extract from Stata, by running R
+        └── manuscript_Control.domd / manuscript_Driver.do    Stata-to-DOCX starter pair
 ```
 
 ## Project layout (what `new_project.sh` builds)
@@ -66,6 +83,7 @@ project's own `README.md` (`templates/README.md` here, before it is copied).
 ├── CLAUDE.md                        copy of the pointer file
 ├── README.md                        copy of the project README
 ├── bibliography.bib                 empty; ask your agent to build it from REFERENCES/
+├── project.yml                      names the project, its session logs, and its Claude, ChatGPT, GitHub, and VS Code links
 ├── .github/
 │   ├── copilot-instructions.md              copy of academic-writing-style.md
 │   └── copilot-instructions-proposals.md    grant adjunct, named explicitly when needed
@@ -76,11 +94,15 @@ project's own `README.md` (`templates/README.md` here, before it is copied).
 │       ├── 001-Environment-settings.R
 │       ├── 002-Word-safe-docx.R
 │       ├── 003-Data-paths.R / 004-Save-result.R / 005-Data-dictionary.R
+│       ├── 006-Source-extract.R / 006-Run-from-Stata.R / 007-Extract-data.R
+│       ├── 030-Save-results.R / 050-Build-report.R    used only by an analysis in Stata
 │       ├── manuscript_Control.qmd / manuscript_Driver.R
 │       └── slides_Control.qmd / slides_Driver.R
 ├── Stata/
 │   ├── MPLUS_OUTPUT/
-│   └── Analysis1/                   Stata analysis folder, with 003-Data-paths.do
+│   └── Analysis1/                   Stata analysis folder; give it the same name as its R folder
+│       ├── 001-Run-R.do / 003-Data-paths.do / 006-Source-extract.do
+│       └── manuscript_Control.domd / manuscript_Driver.do
 ├── REFERENCES/
 │   └── LLM_OUT/                     pdf2llm output: page-marked text, JSONL, metadata
 ├── RENDER/                          driver output; scratch, emptied on every render
@@ -92,19 +114,20 @@ project's own `README.md` (`templates/README.md` here, before it is copied).
 ├── EXCALIDRAW/
 │   └── figure-1.excalidraw.svg
 ├── ADMIN/                           agreements, IRB/regulatory mail, signed forms
-├── RESULTS/                         aggregate results, written only by save_result(); agents read it
-├── DATA_DICTIONARY/                 one generated entry per data file, plus ID_VARIABLES.txt and STUDY_NOTES.md
+├── RESULTS/                         aggregate results, written only by save_result() and save_estimates(); agents read it
+├── DATA_DICTIONARY/                 one generated entry per data file, plus ID_VARIABLES.txt, SHOW_LEVELS.txt, and STUDY_NOTES.md
 ├── RULES_AND_LOGS/
 │   ├── R_Rules.md
 │   ├── Mplus_Rules.md
+│   ├── DATA_KEYS.md                 names each data key and what it holds, never a path
 │   ├── DATA_MANIFEST.md             lists every kept dataset in the DERIVED location
-│   ├── SESSION_LOGS.md              created the first time you say "log this session"
+│   ├── SESSION_LOGS.md              the main session log; starts with a heading and no entries
 │   └── DECISIONS.md                 created the first time you say "log this session"
 └── TEMPLATES/
     └── reference_*.docx             one per output type found in _AgentKit/templates/
 ```
 
-The project holds no data. The scaffold also writes `~/.agentkit/data_paths/<ProjectName>.txt`, with every line commented out, for you to fill in with this machine's data locations.
+The project holds no data. The scaffold also writes `~/.agentkit/data_paths/<ProjectName>.txt`, with every line commented out, for you to fill in with this machine's data locations, and `RULES_AND_LOGS/DATA_KEYS.md`, which declares the five standard keys.
 
 ## Contracts, rules, and logs
 
@@ -120,7 +143,9 @@ The two files under `RULES_AND_LOGS/` are read when their methods are in use. `R
 
 Two pointer files solve tool-specific loading problems. `templates/CLAUDE.md` tells Claude Code and Cowork, which do not automatically read repository instructions, which files to read and in what order. `templates/copilot-instructions-proposals.md` is the grant-writing adjunct. Copilot does not load it automatically, so a proposal project appends it to the base instruction file or names it explicitly in the conversation.
 
-The two log files, `SESSION_LOGS.md` and `DECISIONS.md`, preserve the reasoning that the contracts themselves cannot carry without becoming historical narratives. New projects begin without entries. The first time a user says "log this session," the agent adds a concise dated account of the decisions, data-handling choices, abandoned approaches, and next steps to the first file, and a one-line version of each consequential analytic decision to the second. In this repository, the same files record the history of AgentKit.
+The two log files, `SESSION_LOGS.md` and `DECISIONS.md`, preserve the reasoning that the contracts themselves cannot carry without becoming historical narratives. New projects begin without entries. The first time a user says "log this session," the agent adds a concise dated account of the decisions, data-handling choices, and abandoned approaches to the first file, and a one-line version of each consequential analytic decision to the second. Each session log entry ends with a `### Status` block of two free-text lines, `Current state:` and `Next steps:`, so the newest entry always says where the work stands. In this repository, the same files record the history of AgentKit.
+
+`project.yml` sits at the root of each project and describes it to a project index: its name, other names it goes by, its session logs, and links to the matching Claude and ChatGPT projects, GitHub repository, and VS Code folder. A blank `vscode` link means the project is not a VS Code project. The `project-yml` skill asks for each field and checks the format. It holds no dates or status. The index reads those from the session log, so the file stays true without upkeep.
 
 `AgentKit_overview.md` and `AgentKit_instructions.md` are different. They are for an agent maintaining this repository, not for an agent working inside a scaffolded project. The first explains why the kit has this form; the second sets the operational limits for changing it.
 
@@ -129,15 +154,16 @@ The two log files, `SESSION_LOGS.md` and `DECISIONS.md`, preserve the reasoning 
 Three, and each loads these files differently. A fourth does not work at all.
 
 VS Code with Copilot Chat reads `.github/copilot-instructions.md` on every
-request without any setup. It reads `AGENTS.md` only when `chat.useAgentsMdFile`
-is set to true, because that support is experimental and off by default. Turn it
-on, or the coding contract never loads and nothing tells you it is missing
+request without any setup. It also reads `AGENTS.md`. In local sessions the
+`chat.useAgentsMdFile` setting controls this, and VS Code's documentation lists
+it as on by default. If it has been turned off, or an older version of VS Code
+has it off, the coding contract does not load and nothing tells you it is missing
 (right-click in the Chat view and choose Diagnostics to see what actually
 loaded).
 
 Codex reads a repo root `AGENTS.md` natively with no setting to enable, so a
 scaffolded project works immediately, and the writing standard installs once as
-a personal skill (in `~/.codex/skills/`) rather than once per project.
+the personal skill `my-writing-style` rather than once per project.
 
 Claude Code and Cowork read neither file on their own, which is what the
 project's `CLAUDE.md` is for, since it names the files and the order to read
@@ -198,7 +224,15 @@ The analysis folders in a scaffolded project are self-contained. `R/<Analysis>/`
 
 Participant data never sits in the project. Each machine keeps one paths file per project at `~/.agentkit/data_paths/<Project>.txt`, outside Dropbox and outside the project, naming five locations. `SOURCE` holds data exactly as it arrived, and code never writes to it. `DERIVED` holds datasets the project builds and keeps, built only from `SOURCE` or other `DERIVED` files, with a row in `RULES_AND_LOGS/DATA_MANIFEST.md` naming the driver that rebuilds each one. `WORK` holds interim files that any rerun may replace. `SHARE_DATA` holds data I have approved for sharing, such as a teaching extract, and only I put files there. `MPLUS` holds Mplus run folders, because a `.dat` file is participant data. Code reaches these locations through `data_path()` in R and globals in Stata, so the same driver runs on a collaborator's machine with a different paths file, whether the data sits on a network drive or a local mirror.
 
-Two folders inside the project let an agent help without seeing data. `RESULTS/` holds aggregate results that reports draw on, and code writes there only through `save_result()`, which refuses fitted model objects and any table holding a participant ID variable. A saved `lm` object carries a copy of its data, so the helper asks for `broom::tidy(fit)` instead. `DATA_DICTIONARY/` describes each data file in `SOURCE` and `DERIVED`: its structure, variable names, types, labels, missing codes, and distributions, with counts under 11 suppressed and no minimum or maximum. It is rebuilt when a data file changes. `ID_VARIABLES.txt` and `STUDY_NOTES.md` in the same folder are written by hand.
+Each analysis works from an extract, not from the source. I list the variables an analysis needs in `007-Extract-data.R`, each with a reason, or an agent drafts the list from the analysis plan and the data dictionary and I review it. When I render the report, `extract_source()` reads only those variables, replaces participant IDs with random study IDs, and saves the result as `<Analysis>_extract` in `DERIVED`. Every later script begins with `read_extract()`, and `data_path("SOURCE")` stops with an error anywhere else. If a file leaks or a script prints records by mistake, only the variables the analysis needed are exposed. `RULES_AND_LOGS/EXTRACT__<Analysis>.md` lists what was kept and why. An analysis that needs the original IDs can ask for them with `keep_source_id` and a reason, and one that needs a link between the two sets of IDs can save it in an optional location called `LINK`. The extract is still participant data and needs the same care as the source. The lock prevents mistakes, not deliberate workarounds. From Stata, `006-Source-extract.do` builds the extract by running the same R script.
+
+A project that draws on several studies can name each one's data separately. Any key of the form `SOURCE_<NAME>` is a further source location with every rule that applies to `SOURCE`, and it may point at a single file rather than a folder. A harmonization project, for example, might fill in `SOURCE_HCAP` and `SOURCE_SAGES` as folders and `SOURCE_HRS` as the one tracker file it needs, and leave `SOURCE` empty.
+
+The keys and the paths are kept in separate files. `RULES_AND_LOGS/DATA_KEYS.md` sits in the project and says, for each key, its role, whether it is a folder or a file, and what it holds. The paths file says only where each key points on this machine. An agent reads the first and never the second, so it can name `SOURCE_HRS` in an extraction script with confidence without learning where my data lives. The R helper checks the two against each other when it loads, and stops if the paths file fills in a key that `DATA_KEYS.md` does not declare. Neither file changes the rule that matters most: agents never load data.
+
+`DATA_KEYS.md` also holds one setting, `Hide counts under 11 in copied Mplus output`, which is `no` in a new project. Mplus output files are copied into the project, where agents may read them, and they show how many people chose each category. If your data use agreement does not allow small counts to be shown, change it to `yes` before copying output. It hides the counts Mplus prints, but not estimates, and a threshold together with the sample size can still give a count. `Mplus_Rules.md` section 1 lists what it covers and what it does not.
+
+Two folders inside the project let an agent help without seeing data. `RESULTS/` holds aggregate results that reports draw on, and code writes there only through `save_result()` and `save_estimates()`. `save_result()` refuses fitted model objects and any table holding a participant ID variable listed in `ID_VARIABLES.txt`. If that list is empty, it warns and still saves. A saved `lm` object carries a copy of its data, so `save_estimates()` takes a fitted model and saves only its estimates, fit statistics, and the covariance matrix of the estimates. It supports `lm`, `glm`, negative binomial, `lme4`, Cox, and `lavaan` models, and stops on any other type. Neither function checks for one row per participant. Fitted models themselves, including Bayesian fits and `MplusAutomation` objects, are kept outside the project in `WORK`. `DATA_DICTIONARY/` describes each data file in `SOURCE` and `DERIVED`: its structure, variable names, types, labels, missing codes, and distributions, with counts under 11 suppressed and no minimum or maximum. Text is never shown, including text stored as an R factor or a labelled string, unless I list the variable in `SHOW_LEVELS.txt`. A value label appears only when 11 or more records carry it. An entry is rebuilt when its data file or `SHOW_LEVELS.txt` changes. `ID_VARIABLES.txt`, `SHOW_LEVELS.txt`, and `STUDY_NOTES.md` in the same folder are written by hand.
 
 `TEMPLATES/` contains the reference documents that pandoc uses for DOCX styles. They are working files, so each project can restyle its own copy to match a journal or sponsor. A reference document built by opening a real manuscript in Word carries the manuscript text and metadata inside the `.docx`, even when the displayed body has been changed. Run `scrub_reference_docs.py` before sharing such a file. Finally, `.here` is an empty root marker for the R `here` package. It is intentionally boring, but it matters: without it, `here::here()` falls back to the working directory and a driver can place every file somewhere other than the project it was meant to run.
 
@@ -206,7 +240,7 @@ Two folders inside the project let an agent help without seeing data. `RESULTS/`
 
 **Each project owns its files.** A project holds physical copies of the masters, frozen when it is created, and does not track them afterward. That makes it self-contained and portable (nothing to resolve when a folder moves, syncs to another machine, or is handed to someone else). Updating an existing project means copying the changed master in by hand, which `update-existing-projects.md` documents.
 
-**One master per concern.** The writing standard has exactly one authoring location, and every other copy (the Codex skill, each project's `.github/copilot-instructions.md`) carries a header saying it is generated and will be overwritten. The failure this prevents is subtle. It is not two files diverging (which is visible the moment anyone compares them), but a person resolving a difference between two files by copying one over the other, without first checking which of them holds content the other lacks.
+**One master per concern.** The writing standard has exactly one authoring location, and every other copy (the `my-writing-style` skill, each project's `.github/copilot-instructions.md`) is generated from it. The failure this prevents is subtle. It is not two files diverging (which is visible the moment anyone compares them), but a person resolving a difference between two files by copying one over the other, without first checking which of them holds content the other lacks.
 
 **Voice is measured, not described.** The structural targets are numeric because vague ones are unusable: median sentence length 22 to 26 words; standard deviation above 14; about 20% of sentences past 35 words and about 15% under 10; parentheses near 20 per thousand words, most of them carrying qualifications rather than citations. The ban list can only subtract (a draft satisfying every prohibition may still be flat prose belonging to nobody), so those targets, and the self-check that tests for them, carry the positive requirements.
 
@@ -216,7 +250,7 @@ Two folders inside the project let an agent help without seeing data. `RESULTS/`
 
 ## Using the scripts
 
-The scripts do different jobs, and it is useful to keep their scope clear. `new_project.sh` starts a new project from the current masters. `migrate_project.sh` changes the layout of an existing, older AgentKit project. `scrub_reference_docs.py` removes hidden text and metadata from a reference document. `add_word_safe_docx.sh` adds one specific change to an existing project. `archive_reports.R` differs from the rest: it is not run from `_AgentKit` but ships inside every project's `REPORTS/` folder. None is an update mechanism for every project you have ever made; projects own copies of the masters, and that choice is deliberate.
+The scripts do different jobs, and it is useful to keep their scope clear. `new_project.sh` starts a new project from the current masters. `new_data.sh` sets up a folder for one data set, outside any project. `migrate_project.sh` changes the layout of an existing, older AgentKit project. `scrub_reference_docs.py` removes hidden text and metadata from a reference document. `add_word_safe_docx.sh` adds one specific change to an existing project. `archive_reports.R` differs from the rest: it is not run from `_AgentKit` but ships inside every project's `REPORTS/` folder. None is an update mechanism for every project you have ever made; projects own copies of the masters, and that choice is deliberate.
 
 `new_project.sh` scaffolds a new project. Before its first use, edit the `AGENT_KIT` variable near the top to point to your copy of this repository, make the script executable with `chmod +x new_project.sh`, and put it on your `PATH` if you want to invoke it from anywhere. Then run either of these commands:
 
@@ -226,6 +260,15 @@ new_project.sh RethinkingClassification ~/Library/CloudStorage/Dropbox/Work
 ```
 
 The first form creates the project inside the current directory; the second takes an explicit parent directory. The script refuses to overwrite an existing folder, reports the files it copied, and ends by naming the work that remains project-specific: rename `Analysis1`, set the `analysis` value in the drivers and controls, add references, and build a bibliography. If VS Code's `code` command is available, it opens the new folder.
+
+`new_data.sh` sets up the folder for a data set. Make it executable and put it on your `PATH`, as with `new_project.sh`. It copies nothing from `_AgentKit`, so there is no `AGENT_KIT` variable to edit. Run it from the folder where you keep your data sets, which should be outside every project:
+
+```zsh
+cd ~/DWork/DATA
+new_data.sh VerbAgg
+```
+
+The script creates `VerbAgg/` with the five data folders (`SOURCE`, `DERIVED`, `WORK`, `SHARE_DATA`, and `MPLUS`) and a `README.md` whose headings ask what the data are, where they came from, and what the terms of use are. It asks whether the folder needs a `project.yml`, and the default answer is no. Say yes if you track the data set as a project of its own; the script then also writes a `session_logs.md`. It never touches data. You put the files in `SOURCE` yourself, and then enter the paths of the five folders in the paths file of each project that uses them. The script refuses to overwrite an existing folder, and names may hold only letters, digits, dots, dashes, and underscores.
 
 `migrate_project.sh` rebuilds a project made before the August 2026 restructure onto the current layout, without ever renaming or replacing the project folder. That restraint matters for Dropbox-shared projects, where renaming the folder breaks the share. Run it from the project's parent directory:
 
@@ -266,13 +309,58 @@ python3 scrub_reference_docs.py TEMPLATES/reference_manuscript.docx TEMPLATES/re
 
 Run it on a new output path, as above, whenever you have restyled a real manuscript in Word and plan to share the resulting reference document. Such a file may carry source-manuscript text, citation keys, and cited DOIs invisibly; pandoc's ignoring the body at render time does not remove those contents from the file.
 
+## Using the skills
+
+A skill is a folder that holds a `SKILL.md` file of instructions for one task. The agent loads it when the task comes up, or when you call it by name. The masters are in `skills/`, with one exception described below. A copy in your home directory works in every project, so you install a skill once per machine and not once per project.
+
+`project-yml` creates a project's `project.yml` or fills in the blanks in an existing one. Open the project folder in VS Code, open Copilot Chat in agent mode, and type:
+
+```
+/project-yml
+```
+
+It asks about one field at a time, proposes a value where it can, and shows you the whole file before it writes anything. Asking in plain words ("fill in this project's project.yml") should also load it. Run `project_index.sh` afterward to update the index.
+
+`my-writing-style` is the writing standard, and `grant-proposal-writing` adds the standard for grant text. Both should load when you ask for that kind of writing, or type `/my-writing-style` or `/grant-proposal-writing`. An AgentKit project also loads its own copy of the writing standard on every Copilot request. That copy is frozen when the project is created, so the skill tells the agent to follow the skill where the two differ.
+
+Each tool looks in its own folder:
+
+| Tool | Folder | How the copy gets there |
+|---|---|---|
+| Copilot in VS Code | `~/.copilot/skills/<name>/` | `install_skills.sh --apply` |
+| Claude Code | `~/.claude/skills/<name>/` | `install_skills.sh --apply` |
+| Codex | `~/.codex/skills/<name>/` | `install_skills.sh --apply` |
+| Claude app and claude.ai | none | upload the skill in Customize > Skills |
+
+To install or update the first three:
+
+```zsh
+cd ~/Library/CloudStorage/Dropbox/Work/_AgentKit
+./install_skills.sh            # lists what would change, writes nothing
+./install_skills.sh --apply    # builds the generated files, then copies the changed skills
+```
+
+Keep the folder name and the file name as they are. VS Code skips a skill, with no error message, when the folder name differs from the `name` field at the top of `SKILL.md`. If a skill does not appear when you type `/` in chat, check that first.
+
+Edit only the master, then run `install_skills.sh --apply` and upload the new version to claude.ai:
+
+| To change | Edit |
+|---|---|
+| `my-writing-style` | `academic-writing-style.md` |
+| `grant-proposal-writing` | `skills/grant-proposal-writing/SKILL.md` |
+| `project-yml` | `skills/project-yml/SKILL.md` |
+
+The script also rebuilds `templates/copilot-instructions-proposals.md` from the grant skill, so new projects get the current version. An edit made to a generated file or an installed copy is overwritten the next time you run it.
+
 ## What is not here
+
+Four things stay on my computer, because they hold project names, private links, or folder paths: `project_index/`, which is written for my own Mac and Obsidian vault; this repository's own `project.yml`; `EXCALIDRAW/`; and `RULES_AND_LOGS/SESSION_LOGS.md`. References to them elsewhere in these files describe my copy. `new_project.sh` works without them, and each project it creates gets its own `project.yml` and session log.
 
 The documents the writing standard was measured from. They are published articles (several under publisher copyright), unpublished grant text, and an inventory of a live study's assets, so they are not all mine to post. The standard quotes what a reader needs.
 
 An update script. Propagating a changed master to every existing project automatically was considered and rejected in favour of self-contained projects, and the manual commands in `update-existing-projects.md` are the cost of that choice.
 
-The pandoc reference documents are here, but their text is Lorem Ipsum. Pandoc reads a reference document for its style definitions and ignores the body, so `scrub_reference_docs.py` replaces every run of text and clears the document properties while leaving the parts pandoc actually uses (`styles.xml`, `numbering.xml`, `settings.xml`, and the theme) byte-identical. Content hides in three places in a `.docx`, and each needs its own pass: the run text; the bookmark names and hyperlink anchors, which carry citation keys such as `ref-Cohen1988`; and the relationships file, which lists the DOI of every work the document cited.
+The pandoc reference documents are here, but their text is Lorem Ipsum. Pandoc reads a reference document for its style definitions and ignores the body, so `scrub_reference_docs.py` replaces every run of text and clears the document properties while leaving the parts pandoc actually uses (`styles.xml`, `numbering.xml`, `settings.xml`, and the theme) byte-identical. Content hides in several places in a `.docx`, and each needs its own pass: the run text; pictures, with their descriptions; equations; the bookmark names and hyperlink anchors, which carry citation keys such as `ref-Cohen1988`; and the relationships file, which lists the DOI of every work the document cited.
 
 ## What you need installed
 

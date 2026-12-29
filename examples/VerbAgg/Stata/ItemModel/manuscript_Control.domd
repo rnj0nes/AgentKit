@@ -1,0 +1,114 @@
+---
+title: "An explanatory item response model of the verbal aggression items"
+author: "Rich Jones"
+date: "<<dd_display: strtrim(string(date(c(current_date), "DMY"), "%tdMonth_dd,_CCYY"))>>"
+---
+<<dd_version: 2>>
+
+<<dd_do: quietly>>
+* Every number in the text is read from RESULTS, which holds no participant data.
+foreach t in sample comparisons {
+    import delimited "RESULTS/${analysis}_`t'.csv", clear varnames(1)
+    foreach v of varlist _all {
+        capture confirm numeric variable `v'
+        if !_rc {
+            forvalues i = 1/`= _N' {
+                scalar `t'_`v'_`i' = `v'[`i']
+            }
+        }
+    }
+}
+
+* Odds ratios, as text such as "0.42 (95% CI 0.36 to 0.49)"
+import delimited "RESULTS/${analysis}_contrasts.csv", clear varnames(1)
+forvalues i = 1/`= _N' {
+    local n = name[`i']
+    scalar or_`n' = string(or_estimate[`i'], "%4.2f") + " (95% CI " ///
+        + string(or_lower[`i'], "%4.2f") + " to " + string(or_upper[`i'], "%4.2f") + ")"
+}
+
+* How closely the item features reproduce the 24 item locations
+import delimited "RESULTS/${analysis}_items.csv", clear varnames(1)
+correlate from_items from_features
+scalar r_items = r(rho)
+
+* Odds ratios when the 3 answers are split in 2, from models s1 and s2
+import delimited "RESULTS/${analysis}_estimates.csv", clear varnames(1)
+forvalues i = 1/`= _N' {
+    if inlist(model[`i'], "s1", "s2") {
+        local m = model[`i']
+        local or = string(exp(estimate[`i']), "%4.2f")
+        if strpos(term[`i'], "anger5") scalar `m'_anger = "`or'"
+        if strpos(term[`i'], "1.would_do#1.male") scalar `m'_gap = "`or'"
+    }
+}
+<</dd_do>>
+
+# Introduction
+
+An item response model describes how a person's answer to an item depends on the person and on the item. An explanatory item response model goes a step further and predicts the answer from features of the item, features of the person, or both [@DeBoeck2004]. We fitted this kind of model to 24 items about verbal aggression, to ask which features of an item, and which characteristics of a person, go with a more aggressive answer.
+
+This report is also the Stata example for the AgentKit handbook. Stata does the analysis, and R does 3 smaller jobs: it builds the data extract, saves the summary tables, and makes the Word file.
+
+# Methods
+
+## Data
+
+The data come from a study by @Vansteelandt2000 and are used throughout the book edited by @DeBoeck2004. The sample is <<dd_display: sample_persons_1>> first-year psychology students (<<dd_display: sample_persons_1 - sample_men_1>> women and <<dd_display: sample_men_1>> men). Each student read about 4 frustrating situations and answered No, Perhaps, or Yes to 6 statements about each one, which gives <<dd_display: sample_items_1>> items and <<dd_display: strtrim(string(sample_responses_1, "%9.0fc"))>> responses. No responses are missing.
+
+Each item has 3 features:
+
+- Mode: whether the statement says what the student would want to do or would actually do.
+- Behavior: curse, scold, or shout.
+- Blame: whether someone else is to blame for the situation (a bus fails to stop; a clerk gives faulty information) or the student is (the store is closing; a phone call runs out of money).
+
+The person features are gender and a trait anger score. We report results for a difference of 5 points in trait anger, which is about 1 standard deviation.
+
+## Models
+
+Each row of the data is 1 response. We used ordered logistic regression, in which an odds ratio below 1 means a less aggressive answer (a shift from Yes toward Perhaps and No). The model assumes that each odds ratio is the same for Perhaps or Yes compared with No as it is for Yes compared with the other 2 answers. Answers from the same student are related, so the models include random effects for students. We compared 4 models:
+
+1. Item and person features, with a random intercept, which lets some students give more aggressive answers than others on every item.
+2. Model 1, with a gap between want and do items that varies from student to student.
+3. Model 2, with a want/do gap that may also differ between women and men.
+4. Model 3, with a separate term for each of the 24 items in place of the 3 item features. This model shows how much the features leave unexplained.
+
+Model 2 comes before Model 3 for a reason. If students differ in their want/do gaps and the model ignores it, the standard error of the gender difference is too small.
+
+To check the assumption about equal odds ratios, we also fitted Model 3 as 2 logistic regressions, one for each way to split the answers.
+
+We fitted the models with the `meologit` command in Stata version <<dd_display: string(c(stata_version), "%4.1f")>>.
+
+# Results
+
+Table 1 shows the answers. Students were least likely to say they would shout and most likely to say they would want to curse.
+
+<<dd_include: "MD/ItemModel_responses.md">>
+
+: Table 1. Answers by behavior and mode
+
+Each step improved the fit (Table 2). The want/do gap varies between students, and it differs by gender. We interpret Model 3.
+
+<<dd_include: "MD/ItemModel_fit.md">>
+
+: Table 2. Fit of the 4 models. Each chi-square compares a model with the one above it. AIC and BIC are information criteria, and lower values are better.
+
+![Figure 1. Odds ratios for a more aggressive answer, from Model 3. Values below 1 mean a less aggressive answer.](FIGURES/ItemModel-01-odds-ratios.png){width=6.3in alt="Dot plot of 7 odds ratios with confidence intervals. Scold, shout, self to blame, and would do for women are below 1. Trait anger is above 1. Would do for men and the gender difference on want items have intervals that include 1."}
+
+All 3 item features matter (Figure 1). Compared with cursing, students gave less aggressive answers about scolding, with an odds ratio of <<dd_display: or_scold>>, and about shouting, <<dd_display: or_shout>>. They also gave less aggressive answers when they were to blame themselves, <<dd_display: or_self>>.
+
+Women said they would do less than they would want to do, with an odds ratio of <<dd_display: or_women>>. For men the odds ratio was <<dd_display: or_men>>, so the data show no clear gap for men, although a small one in either direction is possible. The ratio of these 2 odds ratios is <<dd_display: or_gap>>.
+
+Students with higher trait anger gave more aggressive answers. The odds ratio for 5 more points is <<dd_display: or_anger>>.
+
+The item features do not explain everything about the items. Model 4 fits better than Model 3, with a chi-square of <<dd_display: string(comparisons_chi2_3, "%5.1f")>> on <<dd_display: comparisons_df_3>> degrees of freedom. Even so, the item locations that Model 3 predicts from the features have a correlation of <<dd_display: subinstr(string(r_items, "%4.2f"), "0.", ".", 1)>> with the locations that Model 4 estimates for each item.
+
+The check on equal odds ratios gave mixed results. The gender difference in the want/do gap was about the same for both splits, with a ratio of <<dd_display: s1_gap>> for Perhaps or Yes compared with No and <<dd_display: s2_gap>> for Yes compared with the other answers. The odds ratio for trait anger was <<dd_display: s1_anger>> for the first split and <<dd_display: s2_anger>> for the second, so the single value above falls between the two and hides that difference.
+
+# Discussion
+
+Three features account for most of the differences between the 24 items, and 1 of them, the gap between wanting and doing, depends on gender. Women report holding back more than men do. These are answers on a questionnaire, so the gap describes what students say about themselves and may differ from how they act.
+
+These results have limits. The odds ratios for gender and trait anger describe associations and do not show what causes a more aggressive answer. The model includes 1 pair of random effects for each student, so it leaves out other reasons for 2 answers to be related, such as sharing a situation. The sample is also limited to psychology students at 1 university, with <<dd_display: sample_men_1>> men, so the results may not hold for other groups.
+
+# References

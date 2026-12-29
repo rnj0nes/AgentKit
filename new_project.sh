@@ -37,6 +37,14 @@ PROJECT_NAME="${1:?Usage: new_project.sh <ProjectName> [parent-dir]}"
 PARENT_DIR="${2:-$PWD}"
 PROJECT_DIR="$PARENT_DIR/$PROJECT_NAME"
 
+# The name goes into project.yml inside double quotes. A double quote would end
+# the string early, and a backslash starts an escape, so either one would leave
+# a file the project index cannot read.
+if [[ "$PROJECT_NAME" == *'"'* || "$PROJECT_NAME" == *'\'* ]]; then
+  echo "Error: the project name may not contain a double quote or a backslash." >&2
+  exit 1
+fi
+
 # Participant data lives outside the project. Each machine keeps one paths file
 # per project here, read by 003-Data-paths.R and 003-Data-paths.do. Override
 # with AGENTKIT_DATA_PATHS, which the helpers honour too.
@@ -73,21 +81,91 @@ cat > RULES_AND_LOGS/DATA_MANIFEST.md <<'MANIFEST'
 # DERIVED data manifest
 
 Datasets this project builds and keeps for reuse or sharing, in the DERIVED
-location named in the paths file. Each is built only from SOURCE or DERIVED
-files. Add a row whenever a file is added, and update its row whenever the file
+location named in the paths file. Each is built only from source (SOURCE or
+SOURCE_<NAME>) or DERIVED files. Add a row whenever a file is added, and update its row whenever the file
 is rebuilt.
 
 | File | Written by (driver) | Inputs | Last built |
 | --- | --- | --- | --- |
 MANIFEST
 
+# Data keys. The paths file outside the project says where each key points on
+# this machine, and agents never read it. This file, in the project, says what
+# each key holds, and agents read it. 003-Data-paths.R stops when the paths
+# file fills in a key that is not declared here.
+cat > RULES_AND_LOGS/DATA_KEYS.md <<'KEYS'
+# Data keys
+
+Each data location this project uses has a key. This file declares every key
+and says what it holds. It never holds a path. The paths are in
+`~/.agentkit/data_paths/<Project>.txt` on each machine, which agents never
+read.
+
+Role is one of source, derived, work, share, mplus, or link. Kind is folder or
+file; only a `SOURCE_<NAME>` key may be a file. Add a row for each further
+source, such as `SOURCE_HRS`, before filling in its line in the paths file.
+Delete a row only when its line is gone from every machine's paths file.
+
+| Key | Role | Kind | Holds |
+| --- | --- | --- | --- |
+| SOURCE | source | folder | Data as received. Read only. |
+| DERIVED | derived | folder | Datasets this project builds and keeps. See DATA_MANIFEST.md. |
+| WORK | work | folder | Interim files any rerun may replace. |
+| SHARE_DATA | share | folder | Data the analyst has approved for sharing, placed by hand. May be empty. |
+| MPLUS | mplus | folder | Mplus run folders (.inp, .dat, .h5). |
+| LINK | link | folder | Optional. The link between original IDs and study IDs. Only extract_source() uses it. |
+
+## Small counts in Mplus output
+
+The analyst changes `no` to `yes` below when a data use agreement does not allow
+small counts to be shown. Agents do not change it. It takes effect the next time
+`mplus_return_out()` copies a run. `RULES_AND_LOGS/Mplus_Rules.md` section 1 says
+what it hides and what it cannot.
+
+Hide counts under 11 in copied Mplus output: no
+KEYS
+
+# The main session log exists from the start, so the path project.yml names is
+# real. DECISIONS.md is still created on first use.
+printf '# Session logs\n' > RULES_AND_LOGS/SESSION_LOGS.md
+
+# project.yml describes the project for the project index: its name, other
+# names, session logs, and links to its Claude, ChatGPT, GitHub, and VS Code
+# work. A blank vscode link means the project is not a VS Code project. It uses a
+# simple form of YAML that a small reader can parse, and paths relative to the
+# project root. It never holds dates, status, or data locations.
+cat > project.yml <<PROJECTYML
+name: "$PROJECT_NAME"
+aliases: []
+summary: ""
+parent:
+session_logs:
+  - RULES_AND_LOGS/SESSION_LOGS.md
+links:
+  claude:
+  chatgpt:
+  github:
+  vscode:
+PROJECTYML
+
 # Hand-written files in DATA_DICTIONARY/. 005-Data-dictionary.R writes the
-# other files there and never touches these two.
+# other files there and never touches these three.
 cat > DATA_DICTIONARY/ID_VARIABLES.txt <<'IDS'
 # Participant ID variables, one name per line. save_result() refuses any table
 # holding one of these, and the data dictionary reports how each identifies
-# rows. Lines starting with # are comments.
+# rows. Lines starting with # are comments. If the data hold no ID variable,
+# write NONE on its own line. While this list is empty, save_result() warns
+# that it cannot check for participant IDs, and still saves.
 IDS
+
+cat > DATA_DICTIONARY/SHOW_LEVELS.txt <<'LEVELS'
+# Variables whose category names the data dictionary may show, one per line.
+# Text stored as an R factor or a labelled string is hidden unless its
+# variable is listed here. Agents read the dictionary, so list a variable only
+# after checking that no category name identifies a person (treatment arm is
+# usually safe; names, places, and free text are not). Lines starting with #
+# are comments. The analyst fills in this file, not an agent.
+LEVELS
 
 cat > DATA_DICTIONARY/STUDY_NOTES.md <<'NOTES'
 # Study notes
@@ -113,8 +191,8 @@ mkdir -p "R/$ANALYSIS" "Stata/$ANALYSIS"
 # --- copy the contract and writing style (physical copies, not symlinks) ---
 # AGENTS.md already opens with the prime directive. The two Copilot files are
 # generated from masters that do not carry it, so it is prepended here. Copilot
-# loads copilot-instructions.md on every request, and AGENTS.md only when a
-# setting is on, so the Copilot file must carry the rule itself.
+# loads copilot-instructions.md on every request, but a user can turn off the
+# setting that loads AGENTS.md, so the Copilot file must carry the rule itself.
 cp "$AGENT_KIT/AGENTS.md" "AGENTS.md"
 { cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$AGENT_KIT/academic-writing-style.md"; } \
   > ".github/copilot-instructions.md"
@@ -161,11 +239,27 @@ cp "$AGENT_KIT/templates/R/001-Environment-settings.R" "R/$ANALYSIS/001-Environm
 # LibreOffice, which is what stops Word reporting flextable output as damaged.
 cp "$AGENT_KIT/templates/R/002-Word-safe-docx.R"       "R/$ANALYSIS/002-Word-safe-docx.R"
 
-# Data helpers. 001-Environment-settings.R sources all three.
+# Data helpers. 001-Environment-settings.R sources 003 to 006. The control file
+# sources 007, which names the variables the analysis extracts from source.
 cp "$AGENT_KIT/templates/R/003-Data-paths.R"           "R/$ANALYSIS/003-Data-paths.R"
 cp "$AGENT_KIT/templates/R/004-Save-result.R"          "R/$ANALYSIS/004-Save-result.R"
 cp "$AGENT_KIT/templates/R/005-Data-dictionary.R"      "R/$ANALYSIS/005-Data-dictionary.R"
+cp "$AGENT_KIT/templates/R/006-Source-extract.R"       "R/$ANALYSIS/006-Source-extract.R"
+cp "$AGENT_KIT/templates/R/007-Extract-data.R"         "R/$ANALYSIS/007-Extract-data.R"
 cp "$AGENT_KIT/templates/Stata/003-Data-paths.do"      "Stata/$ANALYSIS/003-Data-paths.do"
+
+# For an analysis in Stata. The do-file runs the R script, which builds the
+# extract named in R/$ANALYSIS/007-Extract-data.R.
+cp "$AGENT_KIT/templates/Stata/006-Source-extract.do"  "Stata/$ANALYSIS/006-Source-extract.do"
+cp "$AGENT_KIT/templates/R/006-Run-from-Stata.R"       "R/$ANALYSIS/006-Run-from-Stata.R"
+
+# The Stata driver and report, and the R scripts that save its results and
+# build its Word file. An analysis in R uses none of these.
+cp "$AGENT_KIT/templates/Stata/manuscript_Driver.do"    "Stata/$ANALYSIS/manuscript_Driver.do"
+cp "$AGENT_KIT/templates/Stata/manuscript_Control.domd" "Stata/$ANALYSIS/manuscript_Control.domd"
+cp "$AGENT_KIT/templates/Stata/001-Run-R.do"            "Stata/$ANALYSIS/001-Run-R.do"
+cp "$AGENT_KIT/templates/R/030-Save-results.R"          "R/$ANALYSIS/030-Save-results.R"
+cp "$AGENT_KIT/templates/R/050-Build-report.R"          "R/$ANALYSIS/050-Build-report.R"
 
 # The paths file sits outside the project and is never overwritten. A new one
 # has every line commented out, so the project renders before any data exists.
@@ -176,12 +270,17 @@ else
   cat > "$PATHS_FILE" <<'PATHS'
 # Data locations for this project on this machine. One KEY=path line each.
 # Remove the # from each line and fill in the path. SHARE_DATA may stay empty.
+# Add a SOURCE_<NAME>= line for each further source, after declaring it in
+# the project's RULES_AND_LOGS/DATA_KEYS.md, which says what each key holds.
 # Agents never read this file. Keep it out of Dropbox and out of the project.
 # SOURCE=
 # DERIVED=
 # WORK=
 # SHARE_DATA=
 # MPLUS=
+# Optional, and apart from the folders above. Leave the # in place unless an
+# analysis keeps the link between original IDs and study IDs.
+# LINK=
 PATHS
   PATHS_NOTE="Wrote a data paths file to fill in: $PATHS_FILE"
 fi
@@ -193,12 +292,17 @@ cp "$AGENT_KIT/templates/REPORTS/archive_reports.R"        "REPORTS/archive_repo
 cp "$AGENT_KIT/templates/REPORTS/archive_reports_README.md" "REPORTS/archive_reports_README.md"
 
 echo "Created $PROJECT_DIR"
+echo "Wrote project.yml and RULES_AND_LOGS/SESSION_LOGS.md."
 echo "Copied AGENTS.md, .github/copilot-instructions.md, CLAUDE.md, README.md,"
 echo "RULES_AND_LOGS/R_Rules.md, RULES_AND_LOGS/Mplus_Rules.md,"
 echo "the slide and manuscript templates and R starters into R/$ANALYSIS/,"
 echo "including 002-Word-safe-docx.R, which the manuscript driver sources,"
-echo "the data helpers 003-Data-paths.R, 004-Save-result.R, and"
-echo "005-Data-dictionary.R, and Stata/$ANALYSIS/003-Data-paths.do,"
+echo "the data helpers 003-Data-paths.R, 004-Save-result.R,"
+echo "005-Data-dictionary.R, and 006-Source-extract.R, 007-Extract-data.R, where"
+echo "you name the variables the analysis needs, Stata/$ANALYSIS/003-Data-paths.do,"
+echo "Stata/$ANALYSIS/006-Source-extract.do, which builds the extract from Stata,"
+echo "the Stata manuscript driver, report source, and 001-Run-R.do, with"
+echo "030-Save-results.R and 050-Build-report.R in R/$ANALYSIS/ to support them,"
 echo "REPORTS/archive_reports.R and its README, which move older report copies"
 echo "into REPORTS/Archive/ (run: Rscript REPORTS/archive_reports.R),"
 echo "and reference doc(s):"
@@ -216,15 +320,22 @@ echo "$PATHS_NOTE"
 echo ""
 echo "Next steps (project specific, by design):"
 echo "  1. Rename R/$ANALYSIS to your analysis name, then set the 'analysis'"
-echo "     line in each Driver.R and each Control.qmd to match."
+echo "     line in each Driver.R and each Control.qmd to match. For an analysis"
+echo "     in Stata, rename Stata/$ANALYSIS to the same name, and set it in"
+echo "     manuscript_Driver.do."
 echo "  2. Add further analyses as sibling folders under R/ (or Stata/)."
 echo "     RENDER/ and REPORTS/ stay flat and are shared by all of them."
-echo "  3. Fill in the data paths file above, list the participant ID"
-echo "     variables in DATA_DICTIONARY/ID_VARIABLES.txt, and put data in the"
-echo "     SOURCE location, never in the project."
+echo "  3. Fill in the data paths file above, declare any extra SOURCE_<NAME>"
+echo "     keys in RULES_AND_LOGS/DATA_KEYS.md, list the participant ID"
+echo "     variables (or NONE) in DATA_DICTIONARY/ID_VARIABLES.txt, list any"
+echo "     factors whose category names are safe to show agents in"
+echo "     DATA_DICTIONARY/SHOW_LEVELS.txt, and put data in a"
+echo "     source location, never in the project."
 echo "  4. Put references in REFERENCES/ and run pdf2llm on new PDFs."
 echo "  5. Ask your agent to build bibliography.bib from REFERENCES/."
-echo "  6. Read README.md, then start working."
+echo "  6. Fill in project.yml: ask your agent to use the project-yml skill,"
+echo "     which asks for each field and checks the format."
+echo "  7. Read README.md, then start working."
 echo ""
 
 # Open in VS Code if the 'code' command is available; otherwise skip quietly.

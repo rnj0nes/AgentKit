@@ -6,20 +6,25 @@ in any file this file points to.
 
 Participant-level data never goes to an AI model or a cloud service. For an AI
 agent, reading a file sends its contents to the model, so reading a data file
-breaks this rule. Rich runs all code that loads data on his own machine.
+breaks this rule. The analyst, the person whose project this is, runs all code
+that loads data, on their own machine.
 
-- Participant data lives outside the project, in locations listed in
+- Participant data lives outside the project. Each location has a key, such
+  as `SOURCE` or `SOURCE_HRS`. `RULES_AND_LOGS/DATA_KEYS.md` names each key
+  and what it holds, and may be read. The paths themselves are in
   `~/.agentkit/data_paths/<Project>.txt`. Do not read that file. Do not list,
   open, or read anything in those locations.
-- Do not run code that loads data. Write the code and leave it for Rich to run.
-- To learn what the data contains, read `DATA_DICTIONARY/`. If a file or
-  variable is not listed there, ask. Do not guess a name.
+- Do not run code that loads data. Write the code and leave it for the analyst
+  to run.
+- To learn what the data contains, read `DATA_DICTIONARY/`. If a key, file, or
+  variable is not listed there or in `DATA_KEYS.md`, ask. Do not guess a name.
 - `RESULTS/` holds aggregate results and may be read. Write to it only through
-  `save_result()`.
-- `SHARE_DATA` is filled by Rich by hand. Do not write code that saves to it.
+  `save_result()` or `save_estimates()`.
+- `SHARE_DATA` is filled by the analyst by hand. Do not write code that saves to
+  it, or to `SOURCE` or any `SOURCE_<NAME>` location.
 - A data-format file anywhere else in the project (`.dta`, `.rds`, `.rdata`,
   `.rda`, `.sav`, `.por`, `.sas7bdat`, `.xpt`, `.dat`) is out of place. Do not
-  open it. Tell Rich it is there.
+  open it. Tell the analyst it is there.
 - Ask before opening any `.xls`, `.xlsx`, `.csv`, `.tsv`, or `.txt` file
   outside `RESULTS/`. Name the file and wait for a yes. A yes covers that file
   for this session only.
@@ -61,9 +66,8 @@ holds:
   to read `R_Rules.md` before writing R or QMD and `Mplus_Rules.md` before
   Mplus work, rather than loading either on every session.
 - `academic-writing-style.md`: Rich's academic writing standard, and the single
-  master for it. Three generated copies exist: the Codex skill, the
-  `my-writing-style` Claude skill, and each project's
-  `.github/copilot-instructions.md`.
+  master for it. Two generated copies exist: the `my-writing-style` skill and
+  each project's `.github/copilot-instructions.md`.
 - `templates/reference_*.docx`: typed pandoc reference docs, one per document
   format, copied into each project's `TEMPLATES/`. More can be added later
   without changing anything else.
@@ -73,10 +77,21 @@ holds:
   (`R/000-Libraries.R`, `R/001-Environment-settings.R`,
   `R/002-Word-safe-docx.R`), the data helpers (`R/003-Data-paths.R`,
   `R/004-Save-result.R`, `R/005-Data-dictionary.R`, and
-  `Stata/003-Data-paths.do`), a `CLAUDE.md` pointer for Cowork, and a project
+  `Stata/003-Data-paths.do`), the extract scripts (`R/006-Source-extract.R`,
+  `R/007-Extract-data.R`, `R/006-Run-from-Stata.R`, and
+  `Stata/006-Source-extract.do`), the Stata report (`Stata/manuscript_Driver.do`,
+  `Stata/manuscript_Control.domd`, `Stata/001-Run-R.do`,
+  `R/030-Save-results.R`, and `R/050-Build-report.R`), a `CLAUDE.md` pointer for Cowork, and a project
   `README.md`.
 - `new_project.sh`: a scaffolding script that creates a new project's
-  folder skeleton and copies the files above into it.
+  folder skeleton and copies the files above into it. It also writes
+  `project.yml` at the project root, which names the project, its session
+  logs, and its Claude, ChatGPT, GitHub, and VS Code links for Rich's
+  project index, and a
+  `RULES_AND_LOGS/SESSION_LOGS.md` with no entries.
+- `new_data.sh`: a scaffolding script for one data set's folder, kept outside
+  any project. It creates the five data folders and a `README.md` to fill in,
+  and asks whether the folder needs a `project.yml`. The user places the data.
 - `migrate_project.sh`: rebuilds a pre-restructure project in place, never
   renaming the folder, and leaves a verified backup as
   `<Project>_premigration`.
@@ -84,6 +99,17 @@ holds:
   already exists, patching only drivers that still match the template.
 - `scrub_reference_docs.py`: replaces the text of a pandoc reference document
   with Lorem Ipsum while leaving its styles untouched.
+- `skills/`: skills an agent loads when a task calls for one, one folder per
+  skill. `project-yml` walks Rich through creating or filling in a project's
+  `project.yml`. `my-writing-style` is the writing standard, built from
+  `academic-writing-style.md`. `grant-proposal-writing` is the master of the
+  grant standard.
+- `install_skills.sh`: builds the `my-writing-style` skill and the grant file for
+  Copilot from their masters, then copies each skill in `skills/` to `~/.claude/skills/`
+  (Claude Code), `~/.codex/skills/` (Codex), and `~/.copilot/skills/` (Copilot
+  in VS Code).
+- `project_index/`: the project index. It scans project folders and tool
+  records and writes one Obsidian note per project into the QSP vault.
 
 ## Why it exists
 
@@ -116,10 +142,10 @@ The coding contract and the writing style live in two separate files,
 file. Keeping them separate matches how Rich thinks about the two concerns, and
 both formats are read by more than one tool.
 
-Loading differs by tool, and only one of the two is automatic everywhere.
+Loading differs by tool.
 Copilot Chat in VS Code reads `.github/copilot-instructions.md` on every chat
-request. It reads `AGENTS.md` only when `chat.useAgentsMdFile` is set to true,
-because that support is experimental and off by default. Codex reads a repo root
+request. It also reads `AGENTS.md`; in local sessions `chat.useAgentsMdFile`
+controls this, and it is on by default. Codex reads a repo root
 `AGENTS.md` natively with no setting. Cowork and other agents read neither on
 their own, which is what `CLAUDE.md` is for.
 
@@ -150,6 +176,30 @@ document would cost more adopters than the Word prompt costs. A machine without
 LibreOffice gets the dated copy and a note suggesting the install. This
 reverses the first version of the change, which stopped the render.
 
+The project index is part of AgentKit. It reads two AgentKit conventions,
+`project.yml` and the `### Status` block at the end of each session log entry,
+and nothing else reads them, so the conventions and their reader belong
+together. The index scripts live in `project_index/`, and
+`~/bin/project_index.sh` forwards to them so the command works from any folder.
+Its output and the views built on it (Project calendar, Project Calendar
+(History View), and Project manifests) live in the QSP Obsidian vault.
+
+AgentKit is public, at https://github.com/rnj0nes/AgentKit. The master files
+are edited on Rich's Mac, and Rich publishes them. The project index, the kit's
+own `project.yml`, `EXCALIDRAW/`, and `SESSION_LOGS.md` stay on that Mac, because they hold project names, private links, or folder paths.
+`.gitignore` keeps them out.
+
+One skill master serves every tool. Skills follow the Agent Skills format, a
+folder holding a `SKILL.md`, which Claude Code, Codex, and Copilot in VS Code
+all read. `install_skills.sh` copies each master to the folders those tools
+search. Claude on claude.ai takes the same file as an upload.
+
+The writing standard reaches Copilot twice in an AgentKit project: from
+`.github/copilot-instructions.md`, which loads on every request, and from the
+`my-writing-style` skill. The project copy is frozen and the skill is current,
+so the skill says to follow the skill where the two differ. The project copy
+stays because a collaborator does not have Rich's personal skills.
+
 ## What is explicitly out of scope here
 
 This project is for defining and editing the AgentKit documents: `AGENTS.md`,
@@ -178,18 +228,22 @@ in Dropbox. Delete the scratch output once the change is confirmed.
   are given, such as Cowork. Agents that run in Rich's own terminal can reach
   any folder he can, so for them the prime directive is the safeguard. Check
   each such tool's own file-access settings before relying on it.
-- `templates/Stata/003-Data-paths.do` has not been run. Test it in Stata
-  before a Stata project depends on it. `save_result()` and the data
+- Each analysis reads source data once, in `007-Extract-data.R`, and works from
+  the extract that script saves in `DERIVED`. `data_path()` stops when any other
+  script asks for a source key. Projects made before 29 December 2026 do not have
+  this until Rich migrates them.
+- The Stata templates were run in Stata 19.5 on a Mac on 2026-12-29. They have
+  not been run in Stata 16 to 18 or on Windows. `save_result()` and the data
   dictionary exist in R only; R reads `.dta` files, so the dictionary covers
-  Stata data.
+  Stata data. A Stata analysis saves its results through `030-Save-results.R`.
 
 - The move to a copy model made the earlier symlink open items moot. There is
   no symlink to Codex or to Copilot to confirm anymore, because each project
   now holds real copies.
 - Writing style was merged on 17 August from seven files that had drifted into
   three unrelated lineages. `academic-writing-style.md` is now the single
-  master, with three generated copies: the Codex skill, the `my-writing-style`
-  Claude skill, and one per project. The 2026-08-17 session log has what each
+  master, with two generated copies: the `my-writing-style` skill and one per
+  project. The 2026-08-17 session log has what each
   lineage was and what was overruled.
 
 - Projects created before 17 August are on the old layout. `migrate_project.sh`
@@ -198,10 +252,10 @@ in Dropbox. Delete the scratch output once the change is confirmed.
   body, the `analysis` variable, and the `../../` YAML paths still need editing
   by hand afterward. `update-existing-projects.md` has the cautions, including
   that an old driver arrives with its `--output-dir` flag intact.
-- VS Code needs `chat.useAgentsMdFile` set to true before it reads `AGENTS.md`
-  at all, since that support is experimental and off by default. Without it a
-  session runs on the writing style alone and gives no sign the contract is
-  missing. `.github/copilot-instructions.md` loads without any setting.
+- In local sessions VS Code reads `AGENTS.md` only while `chat.useAgentsMdFile`
+  is true. VS Code's documentation lists it as on by default (checked
+  2026-12-22). With it off, a session runs on the writing style and prime
+  directive alone and gives no sign the contract is missing. `.github/copilot-instructions.md` loads without any setting.
 - Google's tools do not work with this kit. Gemini CLI reads `GEMINI.md` rather
   than `AGENTS.md`, and Antigravity caps a rules file at 12,000 characters,
   which every instruction file here exceeds. Unresolved, and the README says so.
@@ -210,6 +264,9 @@ in Dropbox. Delete the scratch output once the change is confirmed.
   future change to the script the same way before considering it done.
 - The driver render pattern has been run end to end against a real document and
   works, which closes the item that stood open from 17 August.
+- Whether Copilot in VS Code loads `project-yml` from `~/.copilot/skills/` is
+  untested. VS Code's documentation names that folder for personal skills. Type
+  `/project-yml` in VS Code chat to check.
 - Whether the LibreOffice DOCX re-save preserves a reference document's styles
   across a long manuscript is unverified. One document has been checked. If a
   heading or a table looks wrong in `REPORTS/`, compare it against the same

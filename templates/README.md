@@ -10,9 +10,11 @@ Read `CLAUDE.md` and `AGENTS.md` before starting. They tell any agent how to
 behave in this project. `.github/copilot-instructions.md` holds your writing
 style and is always in force.
 
-Participant data never sits in this project. It lives in the locations named in
-`~/.agentkit/data_paths/<Project>.txt` on each machine, and every instruction
-file opens with a prime directive that forbids agents to read it.
+Participant data never sits in this project. Each data location has a key.
+`RULES_AND_LOGS/DATA_KEYS.md` says what each key holds, without paths, and
+agents may read it. The paths live in `~/.agentkit/data_paths/<Project>.txt` on
+each machine, and every instruction file opens with a prime directive that
+forbids agents to read that file or the data.
 
 ## What is where
 
@@ -28,8 +30,10 @@ file opens with a prime directive that forbids agents to read it.
   file, its child `.qmd` files, and its own copies of the R starters
   (`000-Libraries.R` and `001-Environment-settings.R`, which load first,
   `002-Word-safe-docx.R`, which the manuscript driver sources at the end, and
-  the data helpers `003-Data-paths.R`, `004-Save-result.R`, and
-  `005-Data-dictionary.R`, which `001-Environment-settings.R` sources). Add
+  the data helpers `003-Data-paths.R`, `004-Save-result.R`,
+  `005-Data-dictionary.R`, and `006-Source-extract.R`, which
+  `001-Environment-settings.R` sources). `007-Extract-data.R` is yours to fill
+  in: it lists the variables the analysis needs, each with a reason. Add
   a second analysis as a sibling folder. `Stata/<Analysis>/` mirrors this.
 - `TEMPLATES/`: this project's pandoc reference docs, one per output type.
   They are working files, so restyle them in Word to suit the journal or
@@ -50,22 +54,40 @@ file opens with a prime directive that forbids agents to read it.
 - `RULES_AND_LOGS/`: `R_Rules.md` covers R and Quarto conventions and
   `Mplus_Rules.md` covers Mplus, so read whichever the task calls for before
   writing code. `DATA_MANIFEST.md` lists every kept dataset in the `DERIVED`
-  location. `SESSION_LOGS.md` and `DECISIONS.md` appear here the first time
-  you say "log this session".
+  location. `SESSION_LOGS.md` is the main session log and starts with no
+  entries. `DECISIONS.md` appears here the first time you say "log this
+  session".
 - `MD/`, `FIGURES/`, `EXCALIDRAW/`: generated tables, figures, and diagrams,
   flat and shared across analyses.
 - Data: not in this folder. The paths file names five locations outside the
-  project. `SOURCE` holds data as you received it, and no code writes there.
+  project, and can add more source keys. `SOURCE` holds data as you received
+  it, and no code writes there. A key such as `SOURCE_HRS` is a further
+  source with the same rule, and may name one file rather than a folder.
   `DERIVED` holds datasets the project builds and keeps. `WORK` holds interim
   files. `SHARE_DATA` holds data you have approved for sharing, placed there by
-  hand. `MPLUS` holds Mplus runs. Code reaches them with `data_path()` in R and
-  globals such as `$SOURCE` in Stata.
+  hand. `MPLUS` holds Mplus runs. Their `.out` files are copied into the
+  project; to hide counts under 11 in the copies, change the last line of
+  `RULES_AND_LOGS/DATA_KEYS.md` to `yes`, and read the limits in
+  `RULES_AND_LOGS/Mplus_Rules.md` section 1. Code reaches them with `data_path()` in R and
+  globals such as `$DERIVED` in Stata.
+- The extract: only `007-Extract-data.R` reads `SOURCE`. It saves the variables
+  you listed in `DERIVED`, with new study IDs, and every later script starts
+  from `read_extract()`. Any other script that asks for `SOURCE` stops with an
+  error. In Stata, run `006-Source-extract.do`, which runs the same R script,
+  then use `$DERIVED/<Analysis>_extract.dta`. The extract is still participant
+  data.
 - `RESULTS/`: aggregate results that reports draw on. Your agent may read it.
-  Code writes here only through `save_result()`, which refuses model objects
-  and tables holding a participant ID variable.
+  Code writes here only through `save_estimates()`, which saves the estimates
+  from a fitted model, and `save_result()`, which saves other tables and refuses
+  model objects. Both refuse a participant ID variable listed in
+  `ID_VARIABLES.txt`. While that list is empty, they warn and still save. Neither
+  checks for one row per participant, so check that yourself.
 - `DATA_DICTIONARY/`: a description of each data file, built from the data
-  without copying any values. List your participant ID variables in
-  `ID_VARIABLES.txt` and write design notes in `STUDY_NOTES.md`. The other files
+  without copying any text values. List your participant ID variables in
+  `ID_VARIABLES.txt`, or write `NONE`. Text stored as an R factor or a labelled
+  string is hidden unless you list its variable in `SHOW_LEVELS.txt`; list one
+  only after checking that no category name identifies a person. Write design
+  notes in `STUDY_NOTES.md`. The other files
   are rebuilt when the data changes, so do not edit them.
 - `ADMIN/`: the project's administrative record. Data use agreements, IRB and
   regulatory correspondence, sponsor and collaborator email, signed forms. Your
@@ -74,6 +96,10 @@ file opens with a prime directive that forbids agents to read it.
   ask for that directly. These files carry other people's names and
   confidentiality terms.
 - `bibliography.bib`: citations. Ask your agent to build it from `REFERENCES/`.
+- `project.yml`: names the project, lists other names it goes by and its
+  session logs, and holds links to its Claude and ChatGPT projects. A project
+  index reads it. Paths in it are relative to the project root, and it never
+  holds dates, status, or data locations.
 - `.here`: the root marker `here::here()` needs. Do not delete it. Without it
   every path in every driver silently resolves to the wrong folder.
 
@@ -84,16 +110,21 @@ changes and you want the change here, copy it in by hand.
 ## First steps
 
 1. Rename `R/Analysis1/` to your analysis name, then set the `analysis` line at
-   the top of each `Driver.R` and each `Control.qmd` in that folder to match.
+   the top of each `Driver.R` and each `Control.qmd` in that folder to match. For
+   an analysis in Stata, give `Stata/Analysis1/` the same name and set it in
+   `manuscript_Driver.do`.
 2. Fill in `~/.agentkit/data_paths/<Project>.txt` with this machine's data
-   locations, put the data you received in the `SOURCE` location, and list the
-   participant ID variables in `DATA_DICTIONARY/ID_VARIABLES.txt`. Put your source PDFs in
+   locations, add a row to `RULES_AND_LOGS/DATA_KEYS.md` for any key beyond the
+   five it starts with, put the data you received in a source location, and list the
+   participant ID variables (or `NONE`) in `DATA_DICTIONARY/ID_VARIABLES.txt`. Put your source PDFs in
    `REFERENCES/`, give them short names such as
    `Jones-2003.pdf`, then run `pdf2llm` on them so the extracted text lands in
    `REFERENCES/LLM_OUT/`. The tool is at https://github.com/rnj0nes/pdf2llm,
    and the kit workflow doc has the usage.
 3. Ask your agent to build `bibliography.bib` from `REFERENCES/`, in APA or AMA
    style, citing specific page numbers when needed.
+4. Fill in `project.yml`: paste the links to this project's Claude and ChatGPT
+   projects, and add any other names you use for it.
 
 ## Literature, research, and brainstorming
 
@@ -155,21 +186,43 @@ conversion would have fixed. Installing LibreOffice later needs no change to
 this project. It is free, and nothing else here uses it:
 https://www.libreoffice.org/download/
 
+## Manuscripts from Stata (DOMD to DOCX)
+
+An analysis in Stata has a folder in `Stata/` and one with the same name in `R/`.
+The report is `Stata/<Analysis>/manuscript_Control.domd`, a Markdown file in which
+Stata fills in the numbers. In Stata, from the project folder, run:
+
+```stata
+do "Stata/<Analysis>/manuscript_Driver.do"
+```
+
+A new project builds an empty report this way. The steps that use data start with
+a star, so remove the stars when your data and do-files are ready. The driver
+needs R and Quarto, because R builds the extract, saves the summary tables in
+`RESULTS/`, and makes the Word file. If you run Stata from a command line, look
+for "Finished" at the end of the log, because Stata reports success there even
+after an error.
+
 ## Data analysis (QMD to R to DOCX), when you get there
 
 Put analysis code in your analysis folder, following the numbered convention
 (`000-Libraries.R`, `001-Environment-settings.R`, then your analysis steps).
 Read data with `data_path()`, write interim files to `data_path("WORK", ...)`,
-and save the numbers a report cites with `save_result()`. Your agent writes
+and save the numbers a report cites with `save_estimates()` or `save_result()`.
+Save fitted models, including Bayesian fits, to `data_path("WORK", ...)`, never in
+the project, because many carry a copy of the data. Your agent writes
 this code from `DATA_DICTIONARY/` and leaves it for you to run.
 Write tables to `MD/` and figures to `FIGURES/` with stable filenames, then
 refer to them from the manuscript control file. Because those folders are shared
 by every analysis, use names that will not collide. The definition of done for a
-coding task is in `AGENTS.md`: the driver runs end to end, the tables and
-figures exist, and citations compile.
+coding task is in `AGENTS.md`: you have run the driver end to end, the tables
+and figures exist, and citations compile. Your agent does not run a driver that
+loads data.
 
 ## Logging your work
 
 Say "log this session" and the agent appends a dated entry to
 `RULES_AND_LOGS/SESSION_LOGS.md` and `RULES_AND_LOGS/DECISIONS.md`. Use this at the end
-of a working session so you do not lose the reasoning when you return.
+of a working session so you do not lose the reasoning when you return. Each
+session log entry ends with a Status block, two lines that say where the work
+stands and what comes next.

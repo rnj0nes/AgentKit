@@ -8,7 +8,7 @@ title: "TITLE HERE"
 #   data-background-image: "../../FIGURES/watermark.png"
 #   data-background-size: contain
 #   data-background-opacity: "1"
-author: "Rich Jones"
+author: "AUTHOR HERE"
 date: today
 format:
   revealjs:
@@ -49,6 +49,7 @@ include-in-header:
 analysis <- "Analysis1"   # rename to this folder's name, same as in the driver
 source(here::here("R", analysis, "000-Libraries.R"))
 source(here::here("R", analysis, "001-Environment-settings.R"))
+source(here::here("R", analysis, "007-Extract-data.R"))
 ```
 
 <!--
