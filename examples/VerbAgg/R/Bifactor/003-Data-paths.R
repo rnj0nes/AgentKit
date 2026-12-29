@@ -32,6 +32,14 @@
 # dictionary open them, for the moment they need. The lock prevents mistakes. It
 # does not stop someone who sets out to get around it.
 #
+# The session check. An assistant built into Positron or RStudio can run code in the
+# open R session, so data loaded there are within its reach. In the console of
+# either editor, and in code that Posit Assistant starts, data_path() stops and the
+# paths file is not read. A render, or Rscript, runs as a separate process and works
+# as usual. The analyst can allow the console for public data, in DATA_KEYS.md. The
+# check covers only code that uses this file. It cannot stop code that opens a data
+# file by its location.
+#
 # Source keys. SOURCE and any key named SOURCE_<NAME> hold data as received,
 # and code never writes to them. A project with several providers can give
 # each one its own key. At least one source key must be filled in; SOURCE
@@ -221,10 +229,59 @@
   out
 }
 
+# ---- the check on open R sessions ----
+# The analyst allows data in the console, for public data only, with this line in
+# RULES_AND_LOGS/DATA_KEYS.md:
+#
+#   Allow data in the Positron or RStudio console: yes
+#
+# "no", or no such line, keeps the check on.
+.agentkit_console_allowed <- function() {
+  kf <- .agentkit_keys_file()
+  if (!file.exists(kf)) return(FALSE)
+  lines <- trimws(gsub("[*`_]", "", readLines(kf, warn = FALSE)))
+  hit   <- lines[grepl("^([-+] *)?allow data\\b", lines, ignore.case = TRUE)]
+  if (!length(hit)) return(FALSE)
+  pat <- "^([-+] *)?allow data in the positron or rstudio console *: *(yes|no) *\\.?$"
+  if (length(hit) > 1 || !grepl(pat, hit, ignore.case = TRUE)) {
+    stop("DATA_KEYS.md must say, on one line, \"Allow data in the Positron or ",
+         "RStudio console: yes\" or \"... no\". It says: ",
+         paste(hit, collapse = " / "), call. = FALSE)
+  }
+  grepl("yes *\\.?$", hit, ignore.case = TRUE)
+}
+
+# Returns "" when data may be loaded here, or says where this code is running.
+# RStudio sets RSTUDIO and Positron sets POSITRON. Programs started from the editor
+# inherit both, so interactive() tells the console from a render. Posit Assistant
+# sets the option posit_assistant for code it runs in the session, and the variable
+# POSIT_ASSISTANT for commands it runs in a shell.
+.agentkit_open_session <- function() {
+  if (.agentkit_console_allowed()) return("")
+  if (nzchar(Sys.getenv("POSIT_ASSISTANT")) || !is.null(getOption("posit_assistant"))) {
+    return("code started by Posit Assistant")
+  }
+  if (!interactive()) return("")
+  if (Sys.getenv("POSITRON") == "1") return("the Positron console")
+  if (Sys.getenv("RSTUDIO") == "1") return("the RStudio console")
+  ""
+}
+
+.agentkit_stop_if_open <- function() {
+  where <- .agentkit_open_session()
+  if (!nzchar(where)) return(invisible())
+  stop("Data are not loaded in ", where, ", because an AI assistant can read ",
+       "what is loaded there. To run the analysis, render the report with its ",
+       "driver. To look at the data yourself, use R outside the editor. See ",
+       "RULES_AND_LOGS/DATA_KEYS.md, Data in the console.", call. = FALSE)
+}
+
 # A project with no paths file yet, or one with every line still commented
 # out, still loads, so a new project renders. The first call to data_path()
 # then stops with the template.
-.agentkit_paths <- if (file.exists(.agentkit_paths_file())) .agentkit_read_paths() else NULL
+# In an open editor session the file is not read, so no location is in memory.
+.agentkit_paths <- if (!nzchar(.agentkit_open_session()) &&
+                       file.exists(.agentkit_paths_file())) .agentkit_read_paths() else NULL
 
 # The source keys filled in for this project: SOURCE and any SOURCE_<NAME>.
 .agentkit_source_keys <- function() {
@@ -244,6 +301,7 @@
 # data_path("SOURCE") stops, because source data are locked. Name source files in
 # 007-Extract-data.R, and read the result with read_extract().
 data_path <- function(key, ...) {
+  .agentkit_stop_if_open()
   if (is.null(.agentkit_paths)) {
     stop("No data locations set. Fill in the paths file: ",
          .agentkit_paths_file(), "\n", .agentkit_template(), call. = FALSE)
@@ -668,7 +726,10 @@ mplus_return_out <- function(run_id) {
   invisible(file.path(dest, basename(outs)))
 }
 
-if (is.null(.agentkit_paths)) {
+if (nzchar(.agentkit_open_session())) {
+  cat("Data are not available in ", .agentkit_open_session(), ". Render the report ",
+      "with its driver to run code that loads data.\n", sep = "")
+} else if (is.null(.agentkit_paths)) {
   cat("No data locations set for project", basename(here::here()),
       "yet; data_path() will stop until the paths file is filled in\n")
 } else {

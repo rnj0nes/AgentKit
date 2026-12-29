@@ -452,7 +452,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <p class="book">AgentKit handbook</p>
 <h1>Protecting data</h1>
 <p class="byline">Rich Jones · December 29, 2026</p>
-<nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li aria-current="page">4. Protecting data</li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-windows.html">7. Windows</a></li></ul></nav>
+<nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li aria-current="page">4. Protecting data</li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li></ul></nav>
 </header>
 <main>
 <p>AgentKit is a set of files that prepares a project folder for work with an AI coding agent, such as Claude Code, OpenAI Codex, or GitHub Copilot. It is arranged so that the agent can write analysis code without reading participant data. The data stay in a folder the analyst chooses, outside the project. The agent works from descriptions of the data, and the analyst runs the code.</p>
@@ -618,11 +618,13 @@ not identify participants.</code></pre>
 <blockquote>
 <p>Participant-level data never goes to an AI model or a cloud service. For an AI agent, reading a file sends its contents to the model, so reading a data file breaks this rule. The analyst, the person whose project this is, runs all code that loads data, on their own machine.</p>
 <p>Do not run code that loads data. Write the code and leave it for the analyst to run.</p>
+<p>Do not look at data that someone else has loaded. If an R session holds participant data, do not print, summarize, plot, or view any of it, and do not run other code on it. Tell the analyst that the data are loaded.</p>
 </blockquote>
 </div>
 </div>
 <p>The same section is copied into <code>CLAUDE.md</code>, which Claude Code reads, and into the 2 instruction files for GitHub Copilot. AgentKit has no <code>GEMINI.md</code>, so Google’s agents may not load the rules.</p>
 <p>These files are instructions. An agent is expected to follow them, but nothing in the file can make it do so, and an agent with access to the whole computer is able to open the data folder. Anthropic’s documentation says the same of its own instruction files, which Claude treats as <a href="https://code.claude.com/docs/en/memory">“context, not enforced configuration”</a>. This is why the analyst should also block the data folder in the agent program’s settings.</p>
+<p><strong>Loaded data need the same care as files.</strong> Positron and RStudio include an AI assistant that can run code in your open R session, so it can read whatever is loaded there without opening a file. For this reason AgentKit does not load data in the console of either editor: <code>read_extract()</code> and <code>data_path()</code> stop with a message. The driver still works, because it renders the report in a separate process. <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work this way.</p>
 </section>
 </section>
 <section id="what-the-code-stops-and-what-it-does-not" class="level2">
@@ -756,6 +758,18 @@ Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-29.
 <td style="text-align: left;">The data dictionary meets a data file it cannot open</td>
 <td style="text-align: left;">Path hidden</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;">Code asks read_extract() for data in the RStudio console</td>
+<td style="text-align: left;">Stopped</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Posit Assistant runs a script that asks read_extract() for data</td>
+<td style="text-align: left;">Stopped</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Code in the RStudio console opens a data file by its location</td>
+<td style="text-align: left;">Allowed</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -777,8 +791,8 @@ Table 3: What can go wrong when a rule is missed.
 <div class="cell-output-display">
 <table class="do-not-create-environment cell caption-top">
 <colgroup>
-<col style="width: 72%">
-<col style="width: 27%">
+<col style="width: 75%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -812,47 +826,51 @@ Table 3: What can go wrong when a rule is missed.
 <td style="text-align: left;">Describe the problem in words, or use made-up rows. View data in a program that has no AI assistant.</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">Data are loaded in the Positron or RStudio console by code that does not use the AgentKit functions, such as read.csv() with a location. The assistant in the editor can then print them.</td>
+<td style="text-align: left;">Run the driver, or explore the data in R outside the editor. If data are already loaded, restart R before using the assistant.</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">ID_VARIABLES.txt is empty, as it is in a new project, or an ID variable is missing from it or misspelled. A table with participant IDs is then saved. A warning appears only when the list is empty.</td>
 <td style="text-align: left;">List every ID variable before running any analysis, and check the spelling. If there is none, write NONE.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">A table with 1 row per person, such as residuals or factor scores, is saved to RESULTS/. Neither save function checks the number of rows. Factor scores for the 316 VerbAgg students were saved when we tried it.</td>
 <td style="text-align: left;">Save summaries only. Look through RESULTS/ before starting an agent session.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">A model uses people or places as categories of a predictor. Each category name then appears in the saved estimates.</td>
 <td style="text-align: left;">List the variable in ID_VARIABLES.txt, or leave it out of the model.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Code writes a file into the project without a save function, or saves a fitted model there. A fitted model can hold the data.</td>
 <td style="text-align: left;">Read the code before running it. Save fitted models only in WORK or MPLUS.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The data dictionary shows a name. This can happen when a variable that holds names is listed in SHOW_LEVELS.txt, or when a name is the label for 11 or more records, as with repeated visits by 1 person.</td>
 <td style="text-align: left;">List only variables whose categories cannot identify a person. Read each new dictionary entry before starting an agent session.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">An Mplus .out file lists participant IDs. In a clustered model, Mplus can print the IDs of clusters that have no variation within them. With repeated measures, each cluster is a person. These are study IDs, unless the analyst chose to keep the original ones. AgentKit gives no warning.</td>
 <td style="text-align: left;">Know that it can happen. If the data use agreement does not allow it, remove the IDs from the copy in R/MPLUS_OUTPUT/ before starting an agent session.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">A location appears in the project. An R error message can show one. So can an Mplus .out file that was copied by hand, or that shows a location missing from the paths file. A location is not participant data, but it shows where the data are.</td>
 <td style="text-align: left;">Copy .out files only with mplus_return_out(). Replace the location before pasting an error message.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The data folder is in a cloud-synchronized folder, or on a drive that is not encrypted.</td>
 <td style="text-align: left;">Use a location that the data use agreement allows.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">A summary includes a small count that the data use agreement does not permit. The dictionary hides counts from 1 to 10 for coded categories, but the mean of a 0/1 variable and the number of people give the count. Tables saved with save_result() are not checked for small counts.</td>
 <td style="text-align: left;">Check tables and dictionary entries against the agreement.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">An Mplus .out file shows a small count. Mplus prints the count for every category of a categorical variable, and AgentKit copies it unless the analyst turns on a setting. With the setting on, an estimate can still give the count back.</td>
 <td style="text-align: left;">Turn on the setting, described below. If the agreement also forbids counts that can be worked out, do not copy the .out file into the project.</td>
 </tr>
-<tr class="odd">
-<td style="text-align: left;">The project is older, or uses Stata. An older project may keep data in the project folder, and it has older scripts and instructions. Projects made before 2026-12-29 have no extract and no lock on SOURCE. Scripts from before 2026-12-23 can print names in the dictionary, give no warning about an empty ID list, and leave locations in .out files. The Stata scripts do not check the paths file against DATA_KEYS.md.</td>
+<tr class="even">
+<td style="text-align: left;">The project is older, or uses Stata. An older project may keep data in the project folder, and it has older scripts and instructions. Projects made before 2026-12-29 have no extract, no lock on SOURCE, and no stop in the console of Positron or RStudio. Scripts from before 2026-12-23 can print names in the dictionary, give no warning about an empty ID list, and leave locations in .out files. The Stata scripts do not check the paths file against DATA_KEYS.md.</td>
 <td style="text-align: left;">Move the data out of an older project, and copy in the current scripts and instruction files. In Stata, compare the paths file with DATA_KEYS.md by hand.</td>
 </tr>
 </tbody>
@@ -888,7 +906,7 @@ Table 3: What can go wrong when a rule is missed.
 <li>Add a row to <code>RULES_AND_LOGS/DATA_KEYS.md</code> for each key you added. Describe the contents; leave out the location. If you use Mplus and the agreement limits small counts, change the last line of this file to <code>yes</code>.</li>
 <li>List the participant ID variables in <code>DATA_DICTIONARY/ID_VARIABLES.txt</code>, 1 name per line. If there are none, write <code>NONE</code>.</li>
 <li>If the agent needs to see the categories of a text variable, such as treatment arm, list the variable in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>.</li>
-<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The settings are described below.</li>
+<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The settings are described below. If you use data from the Health and Retirement Study, this step is required, and <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
 <li>Run the analysis driver once yourself. This builds the data dictionary for the source files. Read each entry before an agent does.</li>
 <li>Fill in <code>007-Extract-data.R</code> in the analysis folder: the source file, the ID, and the variables with their reasons. If an agent drafts it, check every variable. Then run the driver again to build the extract.</li>
 </ol>
@@ -901,11 +919,12 @@ Table 3: What can go wrong when a rule is missed.
     &quot;deny&quot;: [&quot;Read(//Volumes/SecureDrive/DATA/**)&quot;,
              &quot;Read(~/.agentkit/data_paths/**)&quot;]
   },
-  &quot;sandbox&quot;: { &quot;enabled&quot;: true, &quot;allowUnsandboxedCommands&quot;: false }
+  &quot;sandbox&quot;: { &quot;enabled&quot;: true, &quot;allowUnsandboxedCommands&quot;: false,
+               &quot;failIfUnavailable&quot;: true }
 }</code></pre>
-<p>The 2 slashes at the start of the first location are required. Both parts are needed, because a deny rule without the sandbox does not stop a script that opens the file itself. In VS Code, Copilot has a sandbox that is off by default and a list of denied paths (<a href="https://code.visualstudio.com/docs/agents/run/agent-sandboxing">sandboxing</a>). Codex accepts a “deny” entry for a folder in its permission settings (<a href="https://learn.chatgpt.com/docs/permissions.md">permissions</a>).</p>
+<p>The 2 slashes at the start of the first location are required. Both parts are needed, because a deny rule without the sandbox does not stop a script that opens the file itself. The last setting makes Claude Code refuse to start if the sandbox cannot run. In VS Code, Copilot has a sandbox that is off by default and a list of denied paths (<a href="https://code.visualstudio.com/docs/agents/run/agent-sandboxing">sandboxing</a>). Codex accepts a “deny” entry for a folder in its permission settings (<a href="https://learn.chatgpt.com/docs/permissions.md">permissions</a>).</p>
 <p>To practice with VerbAgg, use <code>Read(~/AgentKit_Data/**)</code> as the first location. It costs nothing if the block fails, because the data are public.</p>
-<p>Test the block before relying on it. Put a text file with a made-up sentence in the data folder, start the agent in an empty folder that has no AgentKit files, and ask it to read that file. The program should refuse. Inside an AgentKit project the agent may decline because of the instructions, which would not show that the block works.</p>
+<p>Test the block before relying on it. Put a text file with a made-up sentence in the data folder, start the agent in an empty folder that has no AgentKit files, and ask it to read that file. The program should refuse. Then ask it to print the file with a terminal command, which should also fail. Inside an AgentKit project the agent may decline because of the instructions, which would not show that the block works.</p>
 </section>
 </section>
 <section id="about-this-chapter" class="level2">

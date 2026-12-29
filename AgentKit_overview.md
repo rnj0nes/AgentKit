@@ -16,6 +16,9 @@ that loads data, on their own machine.
   open, or read anything in those locations.
 - Do not run code that loads data. Write the code and leave it for the analyst
   to run.
+- Do not look at data that someone else has loaded. If an R session holds
+  participant data, do not print, summarize, plot, or view any of it, and do not
+  run other code on it. Tell the analyst that the data are loaded.
 - To learn what the data contains, read `DATA_DICTIONARY/`. If a key, file, or
   variable is not listed there or in `DATA_KEYS.md`, ask. Do not guess a name.
 - `RESULTS/` holds aggregate results and may be read. Write to it only through

@@ -16,6 +16,9 @@ that loads data, on their own machine.
   open, or read anything in those locations.
 - Do not run code that loads data. Write the code and leave it for the analyst
   to run.
+- Do not look at data that someone else has loaded. If an R session holds
+  participant data, do not print, summarize, plot, or view any of it, and do not
+  run other code on it. Tell the analyst that the data are loaded.
 - To learn what the data contains, read `DATA_DICTIONARY/`. If a key, file, or
   variable is not listed there or in `DATA_KEYS.md`, ask. Do not guess a name.
 - `RESULTS/` holds aggregate results and may be read. Write to it only through
@@ -196,6 +199,12 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
   are locked.
   Never write a data location into a project file. The R helper stops when the
   paths file fills in a key that `DATA_KEYS.md` does not declare.
+- Data are never loaded in the open R session of Positron or RStudio, because an
+  assistant there can read them. `data_path()` stops in either console, and in code
+  that Posit Assistant starts. Code that loads data runs through the driver, which
+  renders in a separate process. Do not work around the stop, and do not open a data
+  file by its location. A line in `DATA_KEYS.md` turns the stop off for public data.
+  Only the analyst changes it.
 - Build a `DERIVED` file only from source (`SOURCE` or `SOURCE_<NAME>`) or
   `DERIVED` files, never from `WORK`.
 - Add new files to `DERIVED` freely, but ask the user before overwriting or
@@ -296,8 +305,11 @@ start of a session in any project with a sign of HRS data.
 
 - In Claude Code, go on only when it says `Block in Claude Code: in place`. If the
   last line does not name Claude Code as tested, remind the analyst to test it.
-- In any other program, go on only when the last line names that program as
-  tested. The check cannot read other programs' settings.
+- In any other program except Posit Assistant, go on only when the last line names
+  that program as tested. The check cannot read other programs' settings.
+- In Posit Assistant (Positron or RStudio), stop, whatever the file says. No
+  documented setting keeps it out of a folder completely. Tell the analyst to turn
+  it off for this project.
 - If the file is missing or says something else, tell the analyst what is missing,
   and offer to help. Do no other work in the project until it is settled.
 

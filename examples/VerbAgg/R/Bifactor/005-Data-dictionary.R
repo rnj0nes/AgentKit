@@ -320,6 +320,10 @@
 }
 
 update_data_dictionary <- function(keys = NULL) {
+  if (nzchar(.agentkit_open_session())) {
+    cat("Data dictionary: not updated in ", .agentkit_open_session(), "\n", sep = "")
+    return(invisible(character(0)))
+  }
   if (is.null(.agentkit_paths)) {
     cat("Data dictionary: no data locations set yet; skipped\n")
     return(invisible(character(0)))

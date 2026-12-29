@@ -72,6 +72,11 @@ forbids agents to read that file or the data.
   `RULES_AND_LOGS/DATA_KEYS.md` to `yes`, and read the limits in
   `RULES_AND_LOGS/Mplus_Rules.md` section 1. Code reaches them with `data_path()` in R and
   globals such as `$DERIVED` in Stata.
+- Loading data: AgentKit does not load data in the console of Positron or
+  RStudio, because an AI assistant there can read what is loaded. Run the
+  driver, which renders the report in a separate process. To look at data
+  yourself, use R outside the editor. For public data, change `no` to `yes` in
+  the line about the console in `RULES_AND_LOGS/DATA_KEYS.md`.
 - The extract: only `007-Extract-data.R` reads `SOURCE`. It saves the variables
   you listed in `DERIVED`, with new study IDs, and every later script starts
   from `read_extract()`. Any other script that asks for `SOURCE` stops with an

@@ -275,9 +275,21 @@ done
 for rel in reference_*.docx TEMPLATES/reference_*.docx; do
   [ -e "$rel" ] && place "$rel" "$PROJECT_DIR/TEMPLATES"
 done
-for rel in *.bib *.rproj *.Rproj; do
+for rel in *.bib; do
   [ -e "$rel" ] && place "$rel" "$PROJECT_DIR"
 done
+# The project's own .Rproj replaces the starter one. Its settings are kept, except
+# that RStudio must not save or restore the session, which could hold data.
+OWN_RPROJ="$(find . -mindepth 1 -maxdepth 1 -type f -iname '*.rproj' | sed 's|^\./||')"
+if [ -n "$OWN_RPROJ" ]; then
+  rm -f "$PROJECT_DIR/$PROJECT_NAME.Rproj"   # the starter, made in step 5
+  while IFS= read -r rel; do
+    place "$rel" "$PROJECT_DIR"
+    { grep -vE '^(RestoreWorkspace|SaveWorkspace|AlwaysSaveHistory):' "$rel" || true
+      printf '\nRestoreWorkspace: No\nSaveWorkspace: No\nAlwaysSaveHistory: No\n'
+    } > "$PROJECT_DIR/$rel"
+  done <<< "$OWN_RPROJ"
+fi
 cd - >/dev/null
 
 # Whole folders that keep their names and contents.

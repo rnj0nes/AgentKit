@@ -115,6 +115,14 @@ Delete a row only when its line is gone from every machine's paths file.
 | MPLUS | mplus | folder | Mplus run folders (.inp, .dat, .h5). |
 | LINK | link | folder | Optional. The link between original IDs and study IDs. Only extract_source() uses it. |
 
+## Data in the console
+
+An AI assistant in Positron or RStudio can read what is loaded in the R console, so
+AgentKit does not load data there. The analyst changes `no` to `yes` below only when
+every data file in the project is public. Agents do not change it.
+
+Allow data in the Positron or RStudio console: no
+
 ## Small counts in Mplus output
 
 The analyst changes `no` to `yes` below when a data use agreement does not allow
@@ -196,6 +204,11 @@ mkdir -p "R/$ANALYSIS" "Stata/$ANALYSIS"
 cp "$AGENT_KIT/AGENTS.md" "AGENTS.md"
 { cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$AGENT_KIT/academic-writing-style.md"; } \
   > ".github/copilot-instructions.md"
+
+# An RStudio project file, so RStudio opens at the project root. The "No" lines stop
+# RStudio from saving loaded data to .RData here and loading it again next time.
+printf 'Version: 1.0\n\nRestoreWorkspace: No\nSaveWorkspace: No\nAlwaysSaveHistory: No\n' \
+  > "$PROJECT_NAME.Rproj"
 
 # --- copy the coding rule files AGENTS.md points at ---
 cp "$AGENT_KIT/RULES_AND_LOGS/R_Rules.md"     "RULES_AND_LOGS/R_Rules.md"

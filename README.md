@@ -16,7 +16,9 @@ The [AgentKit handbook](https://rnj0nes.github.io/AgentKit/) teaches the kit fro
 | [Protecting data](https://rnj0nes.github.io/AgentKit/Handbook_04-protecting-data.html) | How participant data is kept from AI servers, and where that can fail |
 | [Keeping organized](https://rnj0nes.github.io/AgentKit/Handbook_05-keeping-organized.html) | Session logs, decisions, and `project.yml` |
 | [Other programs](https://rnj0nes.github.io/AgentKit/Handbook_06-other-programs.html) | `pdf2llm`, LibreOffice, and a second example in Stata |
-| [Windows](https://rnj0nes.github.io/AgentKit/Handbook_07-windows.html) | Setting up under Windows (not yet tested) |
+| [Positron and RStudio](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) | Keeping loaded data away from the AI assistant in these editors |
+| [Windows](https://rnj0nes.github.io/AgentKit/Handbook_08-windows.html) | Setting up under Windows (not yet tested) |
+| [Postscript: HRS data](https://rnj0nes.github.io/AgentKit/Handbook_09-hrs-data.html) | The Health and Retirement Study's policy on AI, and the extra steps it needs |
 
 ## Protecting participant data
 
@@ -104,7 +106,7 @@ The kit is built for the first three tools below. The last three rows come from 
 
 A file that loads and silently truncates is worse than one that fails to load, because the missing part gives no sign that it is missing. Whichever tool you use, begin by asking it which project instruction files it read. In VS Code, you can also right-click in the Chat view and choose Diagnostics. Tools that do not load the writing standard need it named in the conversation, and proposal work needs `.github/copilot-instructions-proposals.md` named as well.
 
-If you work in RStudio, create the RStudio Project in the root of the scaffolded folder, beside `.here` and `AGENTS.md`, and not in `R/`. The paths then agree with the `here::here()` calls used throughout the kit. The folders, templates, and drivers also work with no agent at all.
+If you work in RStudio, open the `.Rproj` file in the root of the scaffolded folder. It is set never to save the R session, which could otherwise put data in the project. For an older project without one, create the RStudio Project in the root, beside `.here` and `AGENTS.md`, and not in `R/`. The paths then agree with the `here::here()` calls used throughout the kit. In both RStudio and Positron, `data_path()` and `read_extract()` stop in the console, because an assistant there can read what is loaded. Run the driver instead. [Chapter 7](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) explains how to work this way. The folders, templates, and drivers also work with no agent at all.
 
 ## How it is put together
 
@@ -188,7 +190,7 @@ Rscript REPORTS/archive_reports.R
 python3 scrub_reference_docs.py reference_manuscript.docx reference_manuscript_scrubbed.docx
 ```
 
-The shell scripts do not run under PowerShell or `cmd`. On Windows, use WSL, as [Chapter 7](https://rnj0nes.github.io/AgentKit/Handbook_07-windows.html) describes.
+The shell scripts do not run under PowerShell or `cmd`. On Windows, use WSL, as [Chapter 8](https://rnj0nes.github.io/AgentKit/Handbook_08-windows.html) describes.
 
 ## Using the skills
 
