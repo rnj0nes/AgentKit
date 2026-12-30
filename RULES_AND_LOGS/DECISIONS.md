@@ -157,3 +157,5 @@ holds that session's decisions in prose.
 - 2026-12-29: Let the analyst turn the stop off for public data with a line in `DATA_KEYS.md`. No such line means the stop is on. Rationale: agreed with Rich; public data need no protection, and an agent must not set it.
 - 2026-12-29: Have `new_project.sh` write an `.Rproj` file that never saves or restores the workspace. Rationale: a saved session could put data in the project folder. This also carries out the 2026-08-24 decision to put an `.Rproj` at the root. Agent's choice; Rich was told.
 - 2026-12-29: Order the last handbook chapters as 7 Positron and RStudio, 8 Windows, and 9 Postscript: HRS data. Rationale: Rich's call. The old Windows address redirects to Chapter 8, so that existing links keep working.
+- 2026-12-29: State in the handbook's HRS chapter that its reading of the HRS policy is Rich's personal interpretation, not offered on behalf of HRS or vetted with HRS. Rationale: Rich's call, to take responsibility for the chapter and limit its authority.
+- 2026-12-29: Write the handbook's HRS chapter in the first person throughout. Rationale: Rich's call; the interpretation is Rich's own.
