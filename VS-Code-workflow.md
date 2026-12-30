@@ -301,9 +301,7 @@ and keeps, built only from `SOURCE` or `DERIVED` files, each listed in
 `RULES_AND_LOGS/DATA_MANIFEST.md`. `WORK` holds interim files that any rerun
 may replace. `SHARE_DATA` holds data you have approved for sharing, and only
 you put files there. `MPLUS` holds Mplus run folders, because their `.dat`
-files are participant data. Their `.out` files are copied into the project, and
-a line in `RULES_AND_LOGS/DATA_KEYS.md`, off by default, hides counts under 11
-in the copies. Code reaches these locations through `data_path()`
+files are participant data. Code reaches these locations through `data_path()`
 in R and the globals `$DERIVED`, `$WORK`, `$SHARE_DATA`, and `$MPLUS`
 in Stata. For example, `readRDS(data_path("DERIVED", "scores.rds"))` runs
 on a collaborator's machine with their own paths file. An agent working in the
@@ -347,7 +345,8 @@ text pulls each number from the files in `RESULTS/`.
 `005-Data-dictionary.R` runs each time `001-Environment-settings.R` is sourced.
 It writes one entry per data file stub in `SOURCE` and `DERIVED`, covering
 structure, variable names, types, labels, formats, missing codes, and
-distributions, with counts under 11 suppressed and no minimum or maximum. It
+distributions. It shows every count, one variable at a time and never crossed
+with another, and gives no minimum or maximum. It
 reads a data file only when its entry is missing or the file has changed. You
 write three files there by hand. `ID_VARIABLES.txt` names the participant ID
 variables, or says `NONE`; while it is empty, `save_result()` warns that it

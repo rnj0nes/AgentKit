@@ -122,15 +122,6 @@ AgentKit does not load data there. The analyst changes `no` to `yes` below only 
 every data file in the project is public. Agents do not change it.
 
 Allow data in the Positron or RStudio console: no
-
-## Small counts in Mplus output
-
-The analyst changes `no` to `yes` below when a data use agreement does not allow
-small counts to be shown. Agents do not change it. It takes effect the next time
-`mplus_return_out()` copies a run. `RULES_AND_LOGS/Mplus_Rules.md` section 1 says
-what it hides and what it cannot.
-
-Hide counts under 11 in copied Mplus output: no
 KEYS
 
 # The main session log exists from the start, so the path project.yml names is

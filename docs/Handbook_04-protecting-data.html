@@ -451,7 +451,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Protecting data</h1>
-<p class="byline">Rich Jones · December 29, 2026</p>
+<p class="byline">Rich Jones · December 30, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li aria-current="page">4. Protecting data</li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li></ul></nav>
 </header>
 <main>
@@ -555,11 +555,11 @@ ID variable `id`: 316 distinct values, one row per value (wide layout).
     p5 13, p25 17, p50 19, p75 23, p95 28.25
 - `s3dshout` (categorical)
     0 &quot;No&quot;: 287
-    1 &quot;Perhaps&quot;: suppressed
-    2 (label not shown): &lt;11</code></pre>
+    1 &quot;Perhaps&quot;: 25
+    2 (label not shown): 4</code></pre>
 </div>
 </div>
-<p>The agent learns that there are 316 students, with 1 row for each, and that the mean anger score is 20. It does not learn how any student answered. The last item, <code>s3dshout</code>, asks whether the student would shout when a grocery store closes. Fewer than 11 students said yes, so the dictionary prints <code>&lt;11</code> in place of the count and leaves out the label. It also hides the count for “Perhaps,” because a reader could otherwise find the missing number by subtraction.</p>
+<p>The agent learns that there are 316 students, with 1 row for each, and that the mean anger score is 20. It does not learn how any student answered. The last item, <code>s3dshout</code>, asks whether the student would shout when a grocery store closes. Only 4 students said yes. The dictionary shows every count, however small, because each one describes a single variable and is never crossed with another. It does leave out the label of a category with fewer than 11 records, because a label can be a person’s name.</p>
 <p>VerbAgg has no variables that hold text. For a text variable, the dictionary reports how many distinct values there are and leaves out the text, because a text field can hold a name or an address.</p>
 <p>Some text is harmless and useful to the agent, such as the names of 2 treatment arms. The analyst can show the categories of a variable stored as a factor or as labelled text by listing it in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>. When categories are stored as numbers with labels, the dictionary shows a label once 11 or more records carry it.</p>
 </section>
@@ -629,12 +629,12 @@ not identify participants.</code></pre>
 </section>
 <section id="what-the-code-stops-and-what-it-does-not" class="level2">
 <h2>What the code stops, and what it does not</h2>
-<p>The helper scripts were tested when this chapter was produced. <a href="#tbl-checks" class="quarto-xref">Table 2</a> gives the results. The tests use made-up records, because VerbAgg has no names or other text to hide. “Allowed,” “Warned,” “Name kept,” “Names saved,” “Location copied,” “Count shown,” and “Estimate shown” mark the places where the code does not protect the data and the analyst has to.</p>
+<p>The helper scripts were tested when this chapter was produced. <a href="#tbl-checks" class="quarto-xref">Table 2</a> gives the results. The tests use made-up records, because VerbAgg has no names or other text to hide. “Allowed,” “Warned,” “Name kept,” “Names saved,” “Location copied,” and “Count shown” mark the places where the code does not protect the data and the analyst has to.</p>
 <div class="cell">
 <div id="tbl-checks" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-29.
+Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-30.
 </figcaption>
 <div aria-describedby="tbl-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -727,32 +727,24 @@ Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-29.
 <td style="text-align: left;">Location copied</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">mplus_return_out() copies an .out file with a count under 11, in a new project</td>
+<td style="text-align: left;">mplus_return_out() copies an .out file with a count under 11</td>
 <td style="text-align: left;">Count shown</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">The same, after the analyst turns on the setting that hides counts under 11</td>
-<td style="text-align: left;">Count hidden</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">The same, for an estimate that gives the count back</td>
-<td style="text-align: left;">Estimate shown</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">The line that turns on the setting is misspelled</td>
-<td style="text-align: left;">Stopped</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">The data dictionary describes names stored as plain text</td>
 <td style="text-align: left;">Values hidden</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The data dictionary describes names stored as an R factor</td>
 <td style="text-align: left;">Values hidden</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The data dictionary describes names stored as labels on numbers, as Stata’s encode command does</td>
 <td style="text-align: left;">Values hidden</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The data dictionary describes a category with a count under 11</td>
+<td style="text-align: left;">Count shown</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">The data dictionary meets a data file it cannot open</td>
@@ -791,8 +783,8 @@ Table 3: What can go wrong when a rule is missed.
 <div class="cell-output-display">
 <table class="do-not-create-environment cell caption-top">
 <colgroup>
-<col style="width: 75%">
-<col style="width: 25%">
+<col style="width: 66%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -862,12 +854,12 @@ Table 3: What can go wrong when a rule is missed.
 <td style="text-align: left;">Use a location that the data use agreement allows.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">A summary includes a small count that the data use agreement does not permit. The dictionary hides counts from 1 to 10 for coded categories, but the mean of a 0/1 variable and the number of people give the count. Tables saved with save_result() are not checked for small counts.</td>
-<td style="text-align: left;">Check tables and dictionary entries against the agreement.</td>
+<td style="text-align: left;">A summary includes a small count that the data use agreement does not permit. The dictionary shows every count for each variable, however small, and tables saved with save_result() are not checked for small counts.</td>
+<td style="text-align: left;">Check tables and dictionary entries against the agreement before starting an agent session. If a count in an entry is not permitted, remove it by hand. Check again when the data file changes, because the entry is then rewritten.</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">An Mplus .out file shows a small count. Mplus prints the count for every category of a categorical variable, and AgentKit copies it unless the analyst turns on a setting. With the setting on, an estimate can still give the count back.</td>
-<td style="text-align: left;">Turn on the setting, described below. If the agreement also forbids counts that can be worked out, do not copy the .out file into the project.</td>
+<td style="text-align: left;">An Mplus .out file shows a small count. Mplus prints the count for every category of a categorical variable, and an extreme threshold conveys the same information. AgentKit keeps both, because the analyst needs them to judge the model. The disclosure risk is very low, because these counts are rarely crossed with anything but a grouping variable.</td>
+<td style="text-align: left;">In most projects, nothing. If the data use agreement forbids small counts, the agreement governs, and the .out file stays out of the project.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">The project is older, or uses Stata. An older project may keep data in the project folder, and it has older scripts and instructions. Projects made before 2026-12-29 have no extract, no lock on SOURCE, and no stop in the console of Positron or RStudio. Scripts from before 2026-12-23 can print names in the dictionary, give no warning about an empty ID list, and leave locations in .out files. The Stata scripts do not check the paths file against DATA_KEYS.md.</td>
@@ -880,21 +872,7 @@ Table 3: What can go wrong when a rule is missed.
 </figure>
 </div>
 </div>
-<p>The VerbAgg project shows 2 of these. The first is a small count. The dictionary hides how many students would shout when the store closes, but <code>verbagg_bifactor.out</code>, which is in the project, gives the number: 4. The next section shows how to hide it. The second is the location. The Quick start puts the data in the home directory, which may not be encrypted. Neither matters for public data. Both could matter for clinical data.</p>
-</section>
-<section id="hiding-small-counts-in-mplus-output" class="level2">
-<h2>Hiding small counts in Mplus output</h2>
-<p>Some data use agreements do not allow a count under 11 to be shown. AgentKit has a setting for this, and it is off in a new project. To turn it on, open <code>RULES_AND_LOGS/DATA_KEYS.md</code> and change <code>no</code> to <code>yes</code> in the last line:</p>
-<pre class="text copy copyable"><code>Hide counts under 11 in copied Mplus output: yes</code></pre>
-<p>The setting covers every analysis in the project. It takes effect when <code>mplus_return_out()</code> copies a file, so runs that were copied earlier must be copied again. Only the analyst changes this line; the agent is told to leave it alone. The original output, in the <code>MPLUS</code> folder, never changes.</p>
-<p>In VerbAgg, the item <code>s3dshout</code> has 287 answers of No, 25 of Perhaps, and 4 of Yes. Mplus calls them categories 1, 2, and 3. With the setting on, the copy shows this:</p>
-<pre class="text"><code>    S3DSHOUT
-      Category 1    0.908          287.000
-      Category 2   suppressed    suppressed
-      Category 3   suppressed           &lt;11</code></pre>
-<p>The count for Perhaps is hidden too, because it and the total would give the count for Yes. Some tables, such as crosstabs, are left out whole when an entry is small. A note at the end of the copy lists what was changed.</p>
-<p><strong>The setting does not remove every small count.</strong> It hides counts that Mplus prints as counts. Estimates stay, and some of them give a count back. The upper threshold for <code>s3dshout</code> is 2.237, and in this model it corresponds to a proportion of 0.013. Multiplied by 316 students, that is 4, the number that was hidden. Cluster sizes and minimum and maximum values also stay, and so does any section of the output that the setting does not recognize. If an agreement forbids counts that can be worked out, keep the <code>.out</code> file out of the project.</p>
-<p><code>RULES_AND_LOGS/Mplus_Rules.md</code>, section 1, has the full list. A project made before this setting existed needs the current <code>003-Data-paths.R</code> in each analysis folder, and the line added to <code>DATA_KEYS.md</code> by hand.</p>
+<p>The VerbAgg project shows 2 of these. The first is a small count. Both the dictionary and <code>verbagg_bifactor.out</code> show that 4 students would shout when the store closes. AgentKit shows such counts on purpose. The second is the location. The Quick start puts the data in the home directory, which may not be encrypted. Neither matters for public data. With clinical data, the location would matter, and the count would matter only if the data use agreement forbids it.</p>
 </section>
 <section id="setting-up-a-project" class="level2">
 <h2>Setting up a project</h2>
@@ -903,7 +881,7 @@ Table 3: What can go wrong when a rule is missed.
 <li>Read the data use agreement. Note where the data may be stored and any limit on small counts.</li>
 <li>Run <code>new_data.sh</code> in a secure location to create the data folder, and put the data in <code>SOURCE</code>.</li>
 <li>Open <code>~/.agentkit/data_paths/&lt;Project&gt;.txt</code>. Remove the <code>#</code> from the start of the first 5 key lines, and fill in the locations. <code>SHARE_DATA</code> may stay empty. Leave the <code>#</code> on <code>LINK</code> unless an analysis keeps the link to the original IDs.</li>
-<li>Add a row to <code>RULES_AND_LOGS/DATA_KEYS.md</code> for each key you added. Describe the contents; leave out the location. If you use Mplus and the agreement limits small counts, change the last line of this file to <code>yes</code>.</li>
+<li>Add a row to <code>RULES_AND_LOGS/DATA_KEYS.md</code> for each key you added. Describe the contents; leave out the location. Do not change the line about data in the console unless every data file in the project is public.</li>
 <li>List the participant ID variables in <code>DATA_DICTIONARY/ID_VARIABLES.txt</code>, 1 name per line. If there are none, write <code>NONE</code>.</li>
 <li>If the agent needs to see the categories of a text variable, such as treatment arm, list the variable in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>.</li>
 <li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The settings are described below. If you use data from the Health and Retirement Study, this step is required, and <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
@@ -929,7 +907,7 @@ Table 3: What can go wrong when a rule is missed.
 </section>
 <section id="about-this-chapter" class="level2">
 <h2>About this chapter</h2>
-<p>This chapter describes AgentKit as of 2026-12-29. AgentKit changes, and each project keeps the copy of the files it was created with, so an older project may behave differently from <a href="#tbl-checks" class="quarto-xref">Table 2</a>. The script that builds the handbook repeats the tests and lists any AgentKit file that has changed since the text was last reviewed.</p>
+<p>This chapter describes AgentKit as of 2026-12-30. AgentKit changes, and each project keeps the copy of the files it was created with, so an older project may behave differently from <a href="#tbl-checks" class="quarto-xref">Table 2</a>. The script that builds the handbook repeats the tests and lists any AgentKit file that has changed since the text was last reviewed.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_03-folders-and-files.html">Previous: 3. Folders and files</a></span><span><a href="Handbook_05-keeping-organized.html">Next: 5. Keeping organized</a></span></nav>

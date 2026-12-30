@@ -145,17 +145,14 @@ workspace before continuing.
   project's `RULES_AND_LOGS/DATA_KEYS.md` declares the keys without paths.
   `003` reads the paths file, accepts the five core keys and any
   `SOURCE_<NAME>` key (read-only, and allowed to name a single file), checks
-  the keys against `DATA_KEYS.md`, and provides `data_path()`. It also provides
-  `mplus_return_out()`, which copies Mplus `.out` files into the project and
-  hides counts under 11 in them when `DATA_KEYS.md` says so. That is off by
-  default, and `Mplus_Rules.md` section 1 gives its limits. The Stata
+  the keys against `DATA_KEYS.md`, and provides `data_path()`. The Stata
   helper accepts the same keys but does not check `DATA_KEYS.md`. `004` provides the only
   two ways code writes to `RESULTS/`. `save_estimates()` saves the estimates, fit
   statistics, and covariance matrix from supported model types. `save_result()`
   saves other tables, and refuses model objects and tables holding a participant ID
   variable listed in `ID_VARIABLES.txt`; an empty list gives a warning, not a
-  stop. `005` builds `DATA_DICTIONARY/` with structure and suppressed
-  distributions, never text values. Factor and labelled-string text appears only
+  stop. `005` builds `DATA_DICTIONARY/` with structure and
+  distributions, never text values. It shows every count, one variable at a time. Factor and labelled-string text appears only
   for variables listed in `SHOW_LEVELS.txt`. `001-Environment-settings.R` sources all three, and `006`.
   The R files were tested on synthetic data in a scratch folder. The Stata file
   was run in Stata 19.5 on a Mac on 2026-12-29.

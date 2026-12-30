@@ -21,7 +21,8 @@
 # Each entry holds structure and distributions, never values from a record:
 #   - categorical variables (numeric codes with value labels, TRUE/FALSE): a
 #     count per code. A label is shown only when 11 or more records carry it,
-#     because Stata's encode turns names into value labels
+#     because Stata's encode turns names into value labels; the count is shown
+#     either way
 #   - numeric variables: n, mean, SD, and the 25th, 50th, and 75th
 #     percentiles, plus the 5th and 95th from 100 values up; never the
 #     minimum or maximum
@@ -32,10 +33,10 @@
 #     or labelled string named in SHOW_LEVELS.txt, one variable per line, is
 #     shown as counts per level. List a variable there only after checking
 #     that no level identifies a person.
-# Counts from 1 to 10 show as "<11". When only one count in a variable is
-# suppressed, the next smallest is suppressed too, so the hidden count cannot
-# be worked out from the total. Numeric summaries are suppressed when fewer
-# than 11 values are present.
+# Every count is shown, however small. Each one describes a single variable. The
+# dictionary never crosses one variable with another, and must not start to while
+# small counts are shown. Means, SDs, percentiles, and years are left out when
+# fewer than 11 values are present, because they can give a record's value.
 #
 # Entries whose data file has gone are reported and left in place.
 # STUDY_NOTES.md, ID_VARIABLES.txt, and SHOW_LEVELS.txt are written by hand
@@ -49,10 +50,10 @@
 
 .dd_formats <- c("dta", "sav", "por", "sas7bdat", "xpt", "rds", "rdata", "rda",
                  "csv", "tsv", "xlsx", "xls")
-.dd_min_cell <- 11
+.dd_min_records <- 11   # for value labels, numeric summaries, and years; not for counts
 # Raise this when the rules for what an entry may show change, so that entries
 # written under the old rules are replaced.
-.dd_version  <- 2
+.dd_version  <- 3
 
 .dd_read <- function(path, ext) {
   need <- function(pkg) {
@@ -82,18 +83,8 @@
   )
 }
 
-# ---- counts with small-cell suppression --------------------------------------
-.dd_suppress <- function(n) {
-  out <- as.character(n)
-  small <- n > 0 & n < .dd_min_cell
-  if (sum(small) == 1) {
-    rest <- which(!small & n > 0)
-    if (length(rest)) small[rest[which.min(n[rest])]] <- TRUE
-  }
-  out[small & n < .dd_min_cell] <- "<11"
-  out[small & n >= .dd_min_cell] <- "suppressed"
-  out
-}
+# Whole numbers, without the "1e+05" that as.character() can give.
+.dd_count <- function(n) sprintf("%d", as.integer(n))
 
 .dd_fmt <- function(x) trimws(formatC(x, digits = 4, format = "g"))
 
@@ -176,7 +167,7 @@
     blank <- is.na(v) | !nzchar(trimws(v))
     return(list(type = kind, lines = sprintf(
       "    distinct values %d, missing or blank %s; text not shown",
-      length(unique(v[!blank])), .dd_suppress(sum(blank)))))
+      length(unique(v[!blank])), .dd_count(sum(blank)))))
   }
   miss <- .dd_missing(x)
   v    <- miss$values
@@ -199,14 +190,14 @@
       keys <- c(keys, extra); n <- c(n, rep(0L, length(extra)))
     }
     allc <- c(n, miss$counts)
-    sup  <- .dd_suppress(allc)
+    shown <- .dd_count(allc)
     for (i in seq_along(keys)) {
       lab <- if (is.factor(v) || is.logical(v)) "" else label_of(type.convert(keys[i], as.is = TRUE))
-      if (nzchar(lab) && !show_levels && n[i] < .dd_min_cell) lab <- " (label not shown)"
-      lines <- c(lines, sprintf("    %s%s: %s", keys[i], lab, sup[i]))
+      if (nzchar(lab) && !show_levels && n[i] < .dd_min_records) lab <- " (label not shown)"
+      lines <- c(lines, sprintf("    %s%s: %s", keys[i], lab, shown[i]))
     }
     if (length(miss$counts)) {
-      ms <- sup[-seq_along(keys)]
+      ms <- shown[-seq_along(keys)]
       for (i in seq_along(miss$counts)) {
         lines <- c(lines, sprintf("    missing %s: %s", names(miss$counts)[i], ms[i]))
       }
@@ -222,7 +213,7 @@
       vv[is_code] <- NA
     } else code_n <- integer(0)
     ok <- vv[!is.na(vv)]
-    if (length(ok) >= .dd_min_cell) {
+    if (length(ok) >= .dd_min_records) {
       q <- stats::quantile(ok, c(.05, .25, .5, .75, .95), names = FALSE, type = 7)
       lines <- c(lines, sprintf("    n %d, mean %s, SD %s", length(ok), .dd_fmt(mean(ok)),
                                 .dd_fmt(stats::sd(ok))))
@@ -235,34 +226,34 @@
         sprintf("    p25 %s, p50 %s, p75 %s", .dd_fmt(q[2]), .dd_fmt(q[3]), .dd_fmt(q[4]))
       })
     } else {
-      lines <- c(lines, sprintf("    n %s; summaries suppressed", .dd_suppress(length(ok))))
+      lines <- c(lines, sprintf("    n %s; fewer than 11 values, so no summaries", .dd_count(length(ok))))
     }
     allc <- c(code_n, miss$counts)
     if (length(allc)) {
-      sup <- .dd_suppress(allc)
+      shown <- .dd_count(allc)
       for (i in seq_along(coded)) {
         lab <- label_of(as.numeric(coded[i]))
-        if (nzchar(lab) && !show_levels && code_n[i] < .dd_min_cell) lab <- " (label not shown)"
-        lines <- c(lines, sprintf("    code %s%s: %s", coded[i], lab, sup[i]))
+        if (nzchar(lab) && !show_levels && code_n[i] < .dd_min_records) lab <- " (label not shown)"
+        lines <- c(lines, sprintf("    code %s%s: %s", coded[i], lab, shown[i]))
       }
-      ms <- sup[-seq_along(coded)]
-      if (!length(coded)) ms <- sup
+      ms <- shown[-seq_along(coded)]
+      if (!length(coded)) ms <- shown
       for (i in seq_along(miss$counts)) {
         lines <- c(lines, sprintf("    missing %s: %s", names(miss$counts)[i], ms[i]))
       }
     }
   } else if (type == "date") {
     ok <- v[!is.na(v)]
-    if (length(ok) >= .dd_min_cell) {
+    if (length(ok) >= .dd_min_records) {
       yrs <- as.integer(format(range(ok), "%Y"))
       lines <- c(lines, sprintf("    years %d to %d", yrs[1], yrs[2]))
-    } else lines <- c(lines, "    fewer than 11 dates; range suppressed")
-    if (length(miss$counts)) lines <- c(lines, sprintf("    missing: %s", .dd_suppress(sum(miss$counts))))
+    } else lines <- c(lines, sprintf("    n %s; fewer than 11 dates, so no years", .dd_count(length(ok))))
+    if (length(miss$counts)) lines <- c(lines, sprintf("    missing: %s", .dd_count(sum(miss$counts))))
   } else if (type == "text") {
     vv <- unclass(v)
     blank <- is.na(vv) | !nzchar(trimws(vv))
     lines <- c(lines, sprintf("    distinct values %d, missing or blank %s",
-                              length(unique(vv[!blank])), .dd_suppress(sum(blank))))
+                              length(unique(vv[!blank])), .dd_count(sum(blank))))
   } else {
     lines <- c(lines, "    not summarized")
   }

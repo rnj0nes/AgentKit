@@ -19,32 +19,7 @@ Use this sequence for every model script:
 
 Check that `SAVEDATA` and output options do not print individual records into the `.out` file. Agents read `.out` files, so a record listed there counts as data. One exception is accepted: in a clustered model, Mplus may list cluster IDs in its warnings, even when the cluster is the participant.
 
-**Small counts.** Mplus prints how many people chose each category, so a `.out` file can show a count under 11. By default the copy keeps those counts. When a data use agreement does not allow them, the analyst sets this line in `RULES_AND_LOGS/DATA_KEYS.md`:
-
-```
-Hide counts under 11 in copied Mplus output: yes
-```
-
-Only the analyst changes that line. It covers every analysis in the project, and it applies when a copy is made, so call `mplus_return_out()` again for each earlier run after changing it. A project made before 2026-12-29 needs the current `003-Data-paths.R` in each analysis folder, and the line added by hand. With no such line, counts are shown.
-
-With the setting on, the copy differs from the original in these ways:
-
-- Univariate proportions and counts: a count from 1 to 10 shows as `<11`. Other categories show as `suppressed` where the hidden count could be worked out from the total. The proportions beside them are hidden too.
-- Group sizes, the number of cases with missing data, and the share of cases at the minimum, the maximum, or zero are hidden where they stand for a small count.
-- Missing data pattern frequencies, covariance coverage, crosstabs, and latent class counts are left out as whole tables when any entry gives a small count.
-- TECH10 is always left out.
-- A note at the end of the file lists what was changed.
-
-The setting does not make a `.out` file free of small counts:
-
-- **Estimates stay, and a count can often be worked out from one.** In a model without covariates, a threshold and the sample size give the number of people in a category. So do the mean of a 0/1 variable and the probabilities in a latent class model.
-- Cluster sizes, cluster IDs, and minimum and maximum values stay.
-- Any section not listed above stays as Mplus printed it.
-- It acts only on copies made by `mplus_return_out()`. Copies made another way, and anything saved with `save_result()`, are not checked.
-
-If an agreement forbids small counts that can be worked out, do not copy the `.out` file into the project. When the setting is on, do not work out a hidden count, and do not report a threshold or proportion that gives one without asking the analyst.
-
-`MplusAutomation::readModels()` still reads the fit statistics and parameters from such a copy. It gives `NA` for hidden counts, does not give the number of latent classes when that table was left out, and may print a message about a table that was left out.
+Small category counts are also accepted. The copy keeps every count Mplus prints, and the thresholds that convey the same information, because the analyst needs them to judge the model. They are rarely crossed with anything but a grouping variable, so the disclosure risk is very low.
 
 Minimal pattern:
 

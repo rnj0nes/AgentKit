@@ -67,10 +67,7 @@ forbids agents to read that file or the data.
   source with the same rule, and may name one file rather than a folder.
   `DERIVED` holds datasets the project builds and keeps. `WORK` holds interim
   files. `SHARE_DATA` holds data you have approved for sharing, placed there by
-  hand. `MPLUS` holds Mplus runs. Their `.out` files are copied into the
-  project; to hide counts under 11 in the copies, change the last line of
-  `RULES_AND_LOGS/DATA_KEYS.md` to `yes`, and read the limits in
-  `RULES_AND_LOGS/Mplus_Rules.md` section 1. Code reaches them with `data_path()` in R and
+  hand. `MPLUS` holds Mplus runs. Code reaches them with `data_path()` in R and
   globals such as `$DERIVED` in Stata.
 - Loading data: AgentKit does not load data in the console of Positron or
   RStudio, because an AI assistant there can read what is loaded. Run the

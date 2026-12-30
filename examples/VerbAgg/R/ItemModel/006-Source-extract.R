@@ -280,7 +280,7 @@ extract_source <- function(read, keep, id, build = NULL, keep_source_id = NULL,
                          "Would an age or a time interval do?\n")
 
   # ---- record what was kept and why ----
-  n <- function(x) .dd_suppress(x)
+  n <- function(x) .dd_count(x)
   used <- unique(unlist(lapply(read, `[[`, "vars")))
   writeLines(c(
     sprintf("# Extract for the %s analysis", name), "",

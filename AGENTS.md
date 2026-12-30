@@ -168,8 +168,6 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
     from it and never writes to it.
   - `MPLUS` holds Mplus run folders, with their `.inp`, `.dat`, and `.h5`
     files. `RULES_AND_LOGS/Mplus_Rules.md` section 1 gives the run pattern.
-    A line in `DATA_KEYS.md` says whether counts under 11 are hidden in the
-    `.out` files copied back. Only the analyst changes it.
 - Each analysis works from an extract that holds the minimum necessary data.
   `R/<Analysis>/007-Extract-data.R` calls `extract_source()`, which reads the
   variables the analysis needs from source, replaces participant IDs with
