@@ -420,6 +420,10 @@ figure { max-width: 100%; margin: 1.5rem 0 2rem; }
 figcaption, caption { float: none; max-width: 100%; text-align: left;
 font-size: 1.1rem; font-style: italic; margin: 0.4rem 0; caption-side: top; }
 
+@media (min-width: 761px) { section > div.fullwidth.catalog { width: 90%; } }
+@media (max-width: 760px) { .catalog td:nth-child(2) { min-width: 15rem; } }
+.catalog td:first-child code, .catalog td:nth-child(n+3) code { white-space: nowrap; }
+
 div.rule { box-sizing: border-box; border-left: 3px solid #a00000; padding-left: 1.2rem; margin: 1.6rem 0; }
 div.rule p { margin: 0.6rem 0; }
 @media (prefers-color-scheme: dark) {
@@ -451,8 +455,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Positron and RStudio</h1>
-<p class="byline">Rich Jones · December 29, 2026</p>
-<nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li aria-current="page">7. Positron and RStudio</li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li></ul></nav>
+<p class="byline">Rich Jones · December 30, 2026</p>
+<nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li aria-current="page">7. Positron and RStudio</li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
 <p>Positron and RStudio are editors for data analysis, and both offer an AI assistant called Posit Assistant. You can use AgentKit in either one with the assistant on. This chapter explains 1 added risk, the rule that deals with it, and how to work under that rule.</p>

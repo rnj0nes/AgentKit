@@ -1,4 +1,63 @@
-# Updating projects created before 17 August 2026
+# Updating existing projects
+
+A project keeps the files it was created with, so a change to the kit reaches it
+only when you copy the change in. How you do that depends on the project's age.
+
+- **It has a `RULES_AND_LOGS/` folder.** It has the current layout. Follow the next
+  section.
+- **It does not.** It was created before 17 August 2026. Go to "Projects created
+  before 17 August 2026", which uses `migrate_project.sh`.
+
+## Copying an improvement into a project with the current layout
+
+No script does this, and `migrate_project.sh` refuses a project that has the current
+layout. First commit the project to Git, or make a copy of it.
+
+**1. Make an empty project to copy from.** It has every file as a new project gets
+it, including the 2 files in `.github/`, which `new_project.sh` builds from several
+others.
+
+```zsh
+new_project.sh KitCompare ~/Desktop
+```
+
+**2. Copy these files over the old ones.** If you have edited one of them, compare
+the 2 versions and keep your changes.
+
+| From `KitCompare` | To |
+| --- | --- |
+| `AGENTS.md`, `CLAUDE.md` | project root |
+| `.github/copilot-instructions.md`, `.github/copilot-instructions-proposals.md` | `.github/` |
+| `RULES_AND_LOGS/R_Rules.md`, `Mplus_Rules.md`, `check_data_block.R` | `RULES_AND_LOGS/` |
+| `R/Analysis1/002-Word-safe-docx.R` | each `R/<Analysis>/` |
+| `R/Analysis1/003-Data-paths.R`, `004-Save-result.R`, `005-Data-dictionary.R`, `006-Source-extract.R` | each `R/<Analysis>/`, all 4 together, because they depend on each other |
+| `Stata/Analysis1/003-Data-paths.do`, `006-Source-extract.do` | each `Stata/<Analysis>/` that you use |
+| `R/Analysis1/006-Run-from-Stata.R` | the matching `R/<Analysis>/`, if you use Stata |
+
+**3. Edit these by hand.** They hold your own work, so do not copy over them.
+
+- `001-Environment-settings.R`: add the lines that source 003 to 006, and the block
+  that runs `check_data_block.R`, if they are missing.
+- `manuscript_Driver.R` and `slides_Driver.R`: take the current version, then set
+  `analysis` and the other settings at the top as they were.
+- `RULES_AND_LOGS/DATA_KEYS.md`: add the `LINK` row and the section "Data in the
+  console" if they are missing.
+- `007-Extract-data.R`: if the analysis has none, copy it and list the variables the
+  analysis needs. Without it, any script that calls `data_path("SOURCE")` now stops.
+  Change those scripts to use `read_extract()`.
+- `<Project>.Rproj`, if you use RStudio: set `RestoreWorkspace` and `SaveWorkspace` to
+  `No`.
+
+Leave `project.yml`, the logs, the other files in `DATA_DICTIONARY/`, and the paths
+file as they are.
+
+**4. Run each driver and check the result.** The data dictionary may be rebuilt. Read
+its entries before an agent does.
+
+**5. Delete** `~/Desktop/KitCompare` and
+`~/.agentkit/data_paths/KitCompare.txt`.
+
+## Projects created before 17 August 2026
 
 A project made before that date has the old layout: drivers and control files at
 the project root, reference documents loose beside them, no `RULES_AND_LOGS/`,
@@ -9,9 +68,8 @@ writing style are older masters.
 the folder. That matters because a project folder shared through Dropbox loses
 its share the moment it is renamed, and everyone it is shared with loses access.
 
-This is not the `update_project.sh` rejected on 2 July. That would have re-synced
-masters into projects continuously, which freeze-at-creation exists to avoid.
-This runs once per project and then refuses to run again.
+It runs once per project and then refuses to run again. It is not a way to keep a
+project up to date with the kit, and no script does that.
 
 ## Read this before running it
 

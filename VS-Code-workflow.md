@@ -304,8 +304,11 @@ you put files there. `MPLUS` holds Mplus run folders, because their `.dat`
 files are participant data. Code reaches these locations through `data_path()`
 in R and the globals `$DERIVED`, `$WORK`, `$SHARE_DATA`, and `$MPLUS`
 in Stata. For example, `readRDS(data_path("DERIVED", "scores.rds"))` runs
-on a collaborator's machine with their own paths file. An agent working in the
-project folder cannot reach the data at all.
+on a collaborator's machine with their own paths file. The project never shows an
+agent where the data are, but that does not keep it out. An agent program that can
+reach the whole computer can still open the data folders. Block them in the
+program's settings, as
+[Chapter 4](https://rnj0nes.github.io/AgentKit/Handbook_04-protecting-data.html) describes.
 
 Each analysis reads source data once. You list the variables it needs in
 `007-Extract-data.R`, with a reason for each, or an agent drafts the list from

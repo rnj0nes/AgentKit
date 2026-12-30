@@ -29,8 +29,8 @@ that loads data, on their own machine.
   `.rda`, `.sav`, `.por`, `.sas7bdat`, `.xpt`, `.dat`) is out of place. Do not
   open it. Tell the analyst it is there.
 - Ask before opening any `.xls`, `.xlsx`, `.csv`, `.tsv`, or `.txt` file
-  outside `RESULTS/`. Name the file and wait for a yes. A yes covers that file
-  for this session only.
+  outside `RESULTS/`, `DATA_DICTIONARY/`, and `REFERENCES/LLM_OUT/`. Name the
+  file and wait for a yes. A yes covers that file for this session only.
 - A project set up before this layout may still have `DATA/`, `R/RDATA/`,
   `Stata/DTA/`, or `MPLUS_OUTPUT/` folders. Treat every file in them as data,
   except `.out` files.
@@ -95,7 +95,8 @@ workspace before continuing.
   it kept the project's own older version. This is not the `update_project.sh` rejected on 2 July: that would
   have re-synced masters continuously, and this runs once per project and then
   refuses.
-- `_AgentKit/update-existing-projects.md`: how to run the migration, what moves
+- `_AgentKit/update-existing-projects.md`: which files to copy into a project that
+  has the current layout; for older projects, how to run the migration, what moves
   where, and what still needs a human afterward.
 - `_AgentKit/add_word_safe_docx.sh`: adds the LibreOffice DOCX re-save to a
   project that already exists. It copies `002-Word-safe-docx.R` into every

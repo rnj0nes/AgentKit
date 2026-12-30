@@ -19,6 +19,7 @@ The [AgentKit handbook](https://rnj0nes.github.io/AgentKit/) teaches the kit fro
 | [Positron and RStudio](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) | Keeping loaded data away from the AI assistant in these editors |
 | [Windows](https://rnj0nes.github.io/AgentKit/Handbook_08-windows.html) | Setting up under Windows (not yet tested) |
 | [Postscript: HRS data](https://rnj0nes.github.io/AgentKit/Handbook_09-hrs-data.html) | The Health and Retirement Study's policy on AI, and the extra steps it needs |
+| [Appendix: Programs and functions](https://rnj0nes.github.io/AgentKit/Handbook_A1-programs-and-functions.html) | What each program and R function does, where it is, and what it moves |
 
 ## Protecting participant data
 
@@ -43,7 +44,7 @@ AgentKit/
 ├── AgentKit_overview.md             background, for an agent maintaining the kit itself
 ├── AgentKit_instructions.md         operating rules, for an agent maintaining the kit itself
 ├── VS-Code-workflow.md              day-to-day workflow, long form
-├── update-existing-projects.md      how to run migrate_project.sh, and what it moves where
+├── update-existing-projects.md      how to update a project, or migrate one from before August 2026
 ├── new_project.sh                   creates a project
 ├── new_data.sh                      creates a folder for one data set, outside any project
 ├── migrate_project.sh               rebuilds a pre-August-2026 project onto the current layout
@@ -93,14 +94,14 @@ The kit separates the rules an agent should know at the beginning of every task 
 
 ## Which tools load these files
 
-The kit is built for the first three tools below. The last three rows come from each tool's documentation, checked in December 2026, and I have not tested them.
+The kit is built for the first three tools below. The last two rows come from each tool's documentation, checked in December 2026, and I have not tested them.
 
 | Tool | What it loads by itself |
 |---|---|
 | GitHub Copilot in VS Code | `.github/copilot-instructions.md` and `AGENTS.md`. The setting `chat.useAgentsMdFile` controls the second, and it is on by default. |
 | OpenAI Codex | `AGENTS.md` |
 | Claude Code and Cowork | `CLAUDE.md`, which names the other files and the order to read them |
-| Posit Assistant, in Positron | `AGENTS.md`, when the workspace is trusted. Its use in RStudio is not documented. |
+| Posit Assistant, in Positron and RStudio | `AGENTS.md`, when you trust the folder. [Chapter 7](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) describes how the assistant behaved when we tested it in both editors. |
 | Gemini CLI | `GEMINI.md`, unless `context.fileName` in its `settings.json` is changed to `AGENTS.md` |
 | Google Antigravity | `AGENTS.md`, but it cuts off any rules file over 24,000 bytes, and this one is slightly longer |
 
@@ -122,7 +123,13 @@ If you work in RStudio, open the `.Rproj` file in the root of the scaffolded fol
 
 ## What you need installed
 
-You install two programs by hand: R and the Quarto CLI, which includes pandoc. The first render installs the R packages that `R/<Analysis>/000-Libraries.R` lists (`here`, `haven`, `tidyverse`, `knitr`, `kableExtra`, and `quarto`). The `here` package matters most, since every path in every driver resolves through it, and a project without its `.here` marker will silently resolve them all somewhere else.
+You install two programs by hand: R and the Quarto CLI, which includes pandoc. Then install two R packages that a driver needs before it can start, once per computer:
+
+```zsh
+Rscript -e 'install.packages(c("here", "quarto"), repos = "https://cloud.r-project.org")'
+```
+
+The first render installs the other packages that `R/<Analysis>/000-Libraries.R` lists (`haven`, `tidyverse`, `knitr`, and `kableExtra`). The `here` package matters most, since every path in every driver resolves through it, and a project without its `.here` marker will silently resolve them all somewhere else.
 
 LibreOffice is optional, and worth having if you render DOCX documents that contain tables. Word reports Quarto's output as damaged when the document holds a flextable table, and re-saving the file through LibreOffice, which the driver does when it finds the program, prevents that. No render fails for want of it.
 
@@ -184,7 +191,7 @@ add_prime_directive.sh --apply ~/Projects
 Rscript REPORTS/archive_reports.R
 ```
 
-**Clean a reference document before you share it.** A reference `.docx` made from a real manuscript carries that manuscript's text, citation keys, and cited DOIs, even when you cannot see them. This script replaces them and leaves the styles alone.
+**Clean a reference document before you share it.** A reference `.docx` made from a real manuscript carries that manuscript's text, citation keys, and cited DOIs, even when you cannot see them. This script replaces them and leaves the styles alone. It does not change footers, and it cannot blank a picture that is not a PNG file, though it names each one it leaves. Check both in the new file before you share it.
 
 ```zsh
 python3 scrub_reference_docs.py reference_manuscript.docx reference_manuscript_scrubbed.docx

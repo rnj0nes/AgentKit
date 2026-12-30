@@ -40,6 +40,18 @@ source(here::here("R", analysis, "005-Data-dictionary.R"))
 source(here::here("R", analysis, "006-Source-extract.R"))
 update_data_dictionary()
 
+# In a project with HRS data, warns when Claude Code is not blocked from the data,
+# and keeps RULES_AND_LOGS/DATA_BLOCK.md current. Says nothing in other projects.
+local({
+  f <- here::here("RULES_AND_LOGS", "check_data_block.R")
+  if (file.exists(f)) {
+    e <- new.env()
+    e$.block_as_library <- TRUE
+    source(f, local = e)
+    e$check_data_block(quiet = TRUE)
+  }
+})
+
 # ---- Color palette (project branding) ----
 I <- 0.85   # intensity multiplier for RGB channels
 mk_col <- function(r, g, b, I = 1) {

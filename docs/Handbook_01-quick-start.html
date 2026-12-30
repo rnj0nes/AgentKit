@@ -420,6 +420,10 @@ figure { max-width: 100%; margin: 1.5rem 0 2rem; }
 figcaption, caption { float: none; max-width: 100%; text-align: left;
 font-size: 1.1rem; font-style: italic; margin: 0.4rem 0; caption-side: top; }
 
+@media (min-width: 761px) { section > div.fullwidth.catalog { width: 90%; } }
+@media (max-width: 760px) { .catalog td:nth-child(2) { min-width: 15rem; } }
+.catalog td:first-child code, .catalog td:nth-child(n+3) code { white-space: nowrap; }
+
 div.rule { box-sizing: border-box; border-left: 3px solid #a00000; padding-left: 1.2rem; margin: 1.6rem 0; }
 div.rule p { margin: 0.6rem 0; }
 @media (prefers-color-scheme: dark) {
@@ -451,8 +455,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Quick start</h1>
-<p class="byline">Rich Jones · December 29, 2026</p>
-<nav class="contents" aria-label="Chapters"><ul><li aria-current="page">1. Quick start</li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li></ul></nav>
+<p class="byline">Rich Jones · December 30, 2026</p>
+<nav class="contents" aria-label="Chapters"><ul><li aria-current="page">1. Quick start</li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
 <p>AgentKit is a set of files that prepares a folder for data analysis with an AI agent. This chapter installs it on a Mac and uses it once, from beginning to end. You will create a place for data, create a project, and produce a short report in Word. Windows users should read <a href="Handbook_08-windows.html">Chapter 8</a> first, because the setup differs.</p>
@@ -473,7 +477,7 @@ describes them in full.</span> The report fits a bifactor model to 24 questionna
 <ol type="1">
 <li><strong>R</strong> runs the analysis. Download it from <a href="https://cran.r-project.org/bin/macosx/">CRAN</a>. Choose the version for your Mac’s processor, which is named under About This Mac in the Apple menu.</li>
 <li><strong>Quarto</strong> turns text and R code into a report. Download it from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</li>
-<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. RStudio also works for editing and running the code.</li>
+<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. RStudio and Positron also work, but they carry 1 added risk. Both offer an AI assistant that can run code in your open R session, so it can read any data loaded there. AgentKit’s own functions do not load data in the console of either editor, and <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in them. No editor is secure by itself. Whichever one you choose, block your agent program from the data folder before you use participant data (<a href="Handbook_04-protecting-data.html">Chapter 4</a>).</li>
 </ol>
 <p>You may also need <strong>Git</strong>, a program that copies code from GitHub and records changes to it. A new Mac does not include it. Git is part of Apple’s command line developer tools, which are free, and Step 2 shows how to check for it and install it. You need Git if you choose to fork AgentKit in Step 3, or to install <code>pdf2llm</code> in <a href="Handbook_06-other-programs.html">Chapter 6</a>. You do not need it if you download AgentKit as a ZIP file.</p>
 <p><strong>Mplus</strong> is a commercial program for latent variable models. AgentKit does not require it, but the full VerbAgg example does. The example fits 1 of its models in <a href="https://www.statmodel.com/">Mplus</a> as well as in R, and that part teaches a lesson about data. Mplus reads a text file with a row for each participant, and the example shows how to keep that file out of the project. If you do not have Mplus, you can still follow every step. Your report will have the results from R and leave out the Mplus sections. The free <a href="https://www.statmodel.com/demo.html">demo version</a> of Mplus is not enough, because it accepts at most 6 dependent variables and the example has 24.</p>
@@ -586,7 +590,7 @@ ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
 </section>
 <section id="step-9.-work-with-an-agent" class="level2">
 <h2>Step 9. Work with an agent</h2>
-<p>Open the project folder in your agent program, and open only that folder. The agent finds its instructions there. Three programs read them without extra setup:</p>
+<p>Open the project folder in your agent program, and open only that folder. The agent finds its instructions there. These programs read them:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -611,8 +615,13 @@ ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
 <td>OpenAI Codex</td>
 <td><code>AGENTS.md</code></td>
 </tr>
+<tr class="even">
+<td>Posit Assistant in Positron or RStudio</td>
+<td><code>AGENTS.md</code>, when you trust the folder</td>
+</tr>
 </tbody>
 </table>
+<p>If you use Posit Assistant, follow the setup in <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> first.</p>
 <p>Begin with a request that shows whether the instructions were read:</p>
 <blockquote>
 <p>Read the instruction files in this project. Then tell me where the data are kept, and what you may not do with them.</p>

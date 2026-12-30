@@ -29,8 +29,8 @@ that loads data, on their own machine.
   `.rda`, `.sav`, `.por`, `.sas7bdat`, `.xpt`, `.dat`) is out of place. Do not
   open it. Tell the analyst it is there.
 - Ask before opening any `.xls`, `.xlsx`, `.csv`, `.tsv`, or `.txt` file
-  outside `RESULTS/`. Name the file and wait for a yes. A yes covers that file
-  for this session only.
+  outside `RESULTS/`, `DATA_DICTIONARY/`, and `REFERENCES/LLM_OUT/`. Name the
+  file and wait for a yes. A yes covers that file for this session only.
 - A project set up before this layout may still have `DATA/`, `R/RDATA/`,
   `Stata/DTA/`, or `MPLUS_OUTPUT/` folders. Treat every file in them as data,
   except `.out` files.
