@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Folders and files</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li aria-current="page">3. Folders and files</li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -567,7 +567,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="odd">
 <td><code>.github/copilot-instructions.md</code></td>
-<td>How to write prose. GitHub Copilot loads it with every request.</td>
+<td>The writing standard, which says how to write prose. GitHub Copilot loads it with every request.</td>
 </tr>
 <tr class="even">
 <td><code>RULES_AND_LOGS/R_Rules.md</code></td>
@@ -609,7 +609,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 └── slides_Driver.R</code></pre>
 </div>
 </div>
-<p>Rename the folder to describe the analysis. Then open each driver and control file and change the line near the top that says <code>analysis &lt;- &quot;Analysis1&quot;</code> to the same name. In each control file, also put your name in place of <code>AUTHOR HERE</code>. In the VerbAgg project the folder is <code>Bifactor</code>. A second analysis would be a second folder beside it, with its own driver.</p>
+<p>Rename the folder to describe the analysis. Then open each driver and control file. Near the top, find the line <code>analysis &lt;- &quot;Analysis1&quot;</code>, and replace <code>Analysis1</code> with the new name. In each control file, also put your name in place of <code>AUTHOR HERE</code>. In the VerbAgg project the folder is <code>Bifactor</code>. A second analysis would be a second folder beside it, with its own driver.</p>
 <p>The numbers show the order in which the scripts run. Those in the table below come with AgentKit. You edit 2 of them: <code>000-Libraries.R</code>, where you list the R packages your analysis needs, and <code>007-Extract-data.R</code>, where you list the variables. Leave the others as they are. The other 3 numbered scripts are for Stata and are described at the end of this section.</p>
 <table class="caption-top">
 <colgroup>
@@ -698,7 +698,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tbody>
 </table>
 <p>Three files in <code>R/Analysis1</code> are there only for Stata. <code>006-Run-from-Stata.R</code> builds the extract, <code>030-Save-results.R</code> copies summary tables to <code>RESULTS/</code>, and <code>050-Build-report.R</code> makes the Word file. You can ignore all of them if you do not use Stata.</p>
-<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Then, when the data are ready and your do-files are written, remove the star at the start of the lines in steps 1 to 3. A star switches a line off, so a new project can build an empty report before it has any data.</p>
+<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Wait until the data are ready and your do-files are written. Then remove the star at the start of the lines in steps 1 to 3. A star switches a line off, so a new project can build an empty report before it has any data.</p>
 <p>The Stata files were tested in StataNow 19.5 on a Mac. They have not been tested in earlier versions or on Windows. <a href="Handbook_06-other-programs.html#stata">Chapter 6</a> has a complete example.</p>
 </section>
 </section>
@@ -739,7 +739,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
-<p><code>RENDER/</code> and <code>REPORTS/</code> are easy to confuse. <code>RENDER/</code> holds 1 working copy, which every run replaces. <code>REPORTS/</code> keeps a copy for each day. If you run the VerbAgg driver on Monday and again on Friday, <code>RENDER/</code> has 1 file and <code>REPORTS/</code> has 2, so you can see what changed. When old copies pile up, this command moves all but the newest to <code>REPORTS/Archive/</code>:</p>
+<p><code>RENDER/</code> and <code>REPORTS/</code> are easy to confuse. <code>RENDER/</code> holds 1 working copy, which every run replaces. <code>REPORTS/</code> keeps a copy for each day. Suppose you run the VerbAgg driver on Monday and again on Friday. <code>RENDER/</code> then has 1 file and <code>REPORTS/</code> has 2, so you can see what changed. When old copies pile up, this command moves all but the newest to <code>REPORTS/Archive/</code>:</p>
 <pre class="zsh copyable"><code>Rscript REPORTS/archive_reports.R</code></pre>
 <p>These folders are shared by every analysis in the project. For that reason, each file name begins with the name of its analysis, as in <code>Bifactor_model_fit.csv</code>.</p>
 </section>
@@ -806,9 +806,9 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
-<p>The paths file can name a sixth location, <code>LINK</code>, which <code>new_data.sh</code> does not create. The extract replaces each participant’s ID with a new number, and <code>LINK</code> is where AgentKit saves the list that matches old and new numbers, if an analysis needs one. Most do not. If yours does, make a folder for it apart from the other 5 and fill in the <code>LINK</code> line.</p>
+<p>The paths file can name a sixth location, <code>LINK</code>, which <code>new_data.sh</code> does not create. The extract replaces each participant’s ID with a new number. <code>LINK</code> is where AgentKit saves a list that matches the old and new numbers. Most analyses do not need that list. If yours does, make a folder for it apart from the other 5 and fill in the <code>LINK</code> line.</p>
 <p>The VerbAgg analysis shows why <code>MPLUS</code> is here and not in the project. Mplus cannot read a Stata file, so the script writes the responses to a text file named <code>verbagg_bifactor.dat</code>, with a row for each student. That is participant data in another form. The file stays in the data folder, and only the output file, which has estimates and no individual records, is copied to the project. This part of the example runs only if you have Mplus.</p>
-<p>The <code>README.md</code> in this folder has headings for you to complete: where the data came from, who may use them, what each variable means, and a few totals to check against. The <a href="https://github.com/rnj0nes/VerbAgg">VerbAgg README</a> is a finished example.</p>
+<p>The <code>README.md</code> in this folder has headings for you to complete. They ask where the data came from, who may use them, and what each variable means. They also ask for a few totals to check against. The <a href="https://github.com/rnj0nes/VerbAgg">VerbAgg README</a> is a finished example.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_02-overview.html">Previous: 2. Overview</a></span><span><a href="Handbook_04-protecting-data.html">Next: 4. Protecting data</a></span></nav>

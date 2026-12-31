@@ -52,7 +52,7 @@ local({
   }
 })
 
-# ---- Color palette (project branding) ----
+# ---- Color palette (Brown University; replace with your own) ----
 I <- 0.85   # intensity multiplier for RGB channels
 mk_col <- function(r, g, b, I = 1) {
   r <- pmin(255, pmax(0, round(r * I)))
@@ -62,7 +62,7 @@ mk_col <- function(r, g, b, I = 1) {
 }
 color_red     <- mk_col(237,  28,  36, I)
 color_brown   <- mk_col( 78,  54,  41, I)
-color_gold    <- mk_col(255, 199, 144, I)
+color_gold    <- mk_col(255, 199,  44, I)
 color_skyblue <- mk_col( 89, 203, 232, I)
 color_emerald <- mk_col(  0, 179, 152, I)
 color_navy    <- mk_col(  0,  60, 113, I)

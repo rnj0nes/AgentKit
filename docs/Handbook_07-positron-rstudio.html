@@ -455,20 +455,20 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Positron and RStudio</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li aria-current="page">7. Positron and RStudio</li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>Positron and RStudio are editors for data analysis, and both offer an AI assistant called Posit Assistant. You can use AgentKit in either one with the assistant on. This chapter explains 1 added risk, the rule that deals with it, and how to work under that rule.</p>
+<p>Positron and RStudio are editors for data analysis, and both offer an AI assistant called Posit Assistant. You can use AgentKit in either one with the assistant on. This chapter explains 1 added risk, the rule that deals with it, and how to work under that rule. A <a href="#vscode">later section</a> covers R in VS Code, where more depends on you.</p>
 <section id="the-added-risk" class="level2">
 <h2>The added risk</h2>
-<p>The other chapters are about files. An agent that opens a data file sends its contents to a server, so AgentKit keeps the files out of the agent’s way. In these editors, a file is not the only way in. Once you load data in the R console, the records are in the memory of that session, and Posit Assistant can <a href="https://docs.posit.co/posit-ai/user/faq/index.html">run code in the same session</a>.</p>
+<p>The other chapters are about files. An agent that opens a data file sends its contents to a server, so AgentKit keeps the files out of the agent’s way. In these editors, a file is not the only way in. Once you load data in the R console, the records are in the memory of that session. Posit Assistant can <a href="https://docs.posit.co/posit-ai/user/faq/index.html">run code in the same session</a>.</p>
 <p>By default the assistant receives only <a href="https://assistant.posit.co/docs/features/context-management/">the names and types of your variables</a>, not their values. That changes when it runs code. Suppose you have loaded the VerbAgg extract and ask why a model fails. The assistant might run <code>head(verbagg)</code> to look, and the answers of 6 students would go to the server. No file was opened, so blocking the data folder would not have stopped it.</p>
 </section>
 <section id="the-rule" class="level2">
 <h2>The rule</h2>
 <p><strong>Participant data are never loaded in the open R session.</strong> Code that loads data runs as a separate process, which starts, does its work, and ends. The data are gone from memory when it ends, and only summaries come back to the project.</p>
-<p>The driver already works this way. It asks Quarto to render the report, and Quarto starts its own copy of R. After you run the VerbAgg driver, the tables are in <code>RESULTS/</code> and the report is in <code>REPORTS/</code>, but there is no <code>verbagg</code> in your session for an assistant to print.</p>
+<p>The driver already works this way. It asks Quarto to render the report, and Quarto starts its own copy of R. After you run the VerbAgg driver, the tables are in <code>RESULTS/</code> and the report is in <code>REPORTS/</code>. There is no <code>verbagg</code> in your session for an assistant to print.</p>
 <p>AgentKit enforces part of the rule. If you call <code>read_extract()</code> or <code>data_path()</code> in the console of either editor, it stops with this message:</p>
 <pre class="text"><code>Data are not loaded in the RStudio console, because an AI assistant
 can read what is loaded there. To run the analysis, render the
@@ -534,7 +534,7 @@ source(here::here(&quot;R&quot;, analysis, &quot;000-Libraries.R&quot;))
 source(here::here(&quot;R&quot;, analysis, &quot;001-Environment-settings.R&quot;))
 verbagg &lt;- read_extract()</code></pre>
 <p>You can now print, plot, and test as usual. When you find something worth keeping, put the code in a script in the editor and run the driver. If R asks to save the workspace when you quit, answer no, because the saved file would hold the data.</p>
-<p>If you want the assistant’s help with code that fails on real data, describe the error in words, or make up a few rows with the same variable names and work on those together.</p>
+<p>You may want the assistant’s help with code that fails on real data. If so, describe the error in words. You can also make up a few rows with the same variable names and work on those together.</p>
 </section>
 <section id="setting-up" class="level2">
 <h2>Setting up</h2>
@@ -556,6 +556,15 @@ verbagg &lt;- read_extract()</code></pre>
 <p>With public data there is nothing to protect, and you may prefer to work in the console. Open <code>RULES_AND_LOGS/DATA_KEYS.md</code> and change <code>no</code> to <code>yes</code> in this line:</p>
 <pre class="text copy copyable"><code>Allow data in the Positron or RStudio console: yes</code></pre>
 <p>VerbAgg is public, so you can do this in the practice project. The setting covers the whole project. Do not use it if any file in the project holds participant data. Only you should change this line; the agent is told to leave it alone.</p>
+</section>
+<section id="vscode" class="level2">
+<h2>R in VS Code</h2>
+<p>AgentKit does load data in an R console in VS Code, because many analysts run code there line by line. Nothing stops you if you print a record. With participant data, follow 2 rules.</p>
+<p><strong>Do not print participants’ rows in the console.</strong> An R console in VS Code runs in a terminal, and an assistant can read what a terminal shows. The Claude Code extension can <a href="https://code.claude.com/docs/en/vs-code-guide">look up recent commands and the end of their output</a>, and in some modes it may not ask you first. GitHub Copilot can be given terminal text when you <a href="https://code.visualstudio.com/docs/terminal/basics">attach it to a chat</a> or paste it. Blocking the data folder does not prevent any of this. To look at rows, use R outside the editor, as described above. The agent can write the code that loads the data, and you run it there.</p>
+<p>If you use the Claude Code extension, turn off its access to the terminal. Add this rule to the <code>deny</code> list in <code>~/.claude/settings.json</code>, beside the rules from <a href="Handbook_04-protecting-data.html">Chapter 4</a>:</p>
+<pre class="json copyable"><code>&quot;mcp__claude-vscode__getTerminalCommands&quot;</code></pre>
+<p><strong>Do not connect an assistant to the open R session.</strong> Some R packages make this connection. With <a href="https://posit-dev.github.io/mcptools/"><code>mcptools</code></a>, for example, an assistant can use the data in any session where you have run <code>mcptools::mcp_session()</code>. If that line is in your <code>.Rprofile</code>, a file that R reads when it starts, every session is connected. Remove the line.</p>
+<p>This section comes from the documentation, read on December 31, 2026. We have not tested how much of an R console each assistant can read.</p>
 </section>
 <section id="stata-and-other-programs" class="level2">
 <h2>Stata and other programs</h2>

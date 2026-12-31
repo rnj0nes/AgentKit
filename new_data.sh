@@ -13,17 +13,16 @@
 #   new_data.sh <DataName> [parent-dir]
 #
 # Examples:
-#   cd ~/DWork/DATA && new_data.sh VerbAgg
-#   new_data.sh VerbAgg ~/DWork/DATA
+#   cd ~/AgentKit_Data && new_data.sh VerbAgg
+#   new_data.sh VerbAgg ~/AgentKit_Data
 #
 # If parent-dir is omitted, the folder is created inside the current directory.
 #
 # One time setup before first use:
-#   1. chmod +x new_data.sh
-#   2. Place it on your PATH, beside new_project.sh.
+#   Add the kit folder to your PATH, as new_project.sh describes.
 #
-# Unlike new_project.sh, it copies nothing from _AgentKit, so there is no
-# AGENT_KIT line to edit.
+# Unlike new_project.sh, it copies nothing from _AgentKit, so it does not use
+# AGENT_KIT.
 
 set -euo pipefail
 

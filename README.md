@@ -1,6 +1,6 @@
 # AgentKit
 
-Shared configuration for the AI agents I use in research. This repository holds the contracts those agents read, the scaffolding that installs them into a new project (one command, run from anywhere), and the record of what each piece does and why it is shaped that way.
+Shared configuration for the AI agents I use in research. This repository holds the instruction files those agents read and the script that installs them in a new project. It also records what each piece does and why it has its form.
 
 An agent that does not know a researcher's conventions will invent them (plausibly, and differently in every session). Writing the conventions down once, in files the agent loads before it does anything else, is the whole idea. Everything below is a consequence of taking that seriously.
 
@@ -23,13 +23,13 @@ The [AgentKit handbook](https://rnj0nes.github.io/AgentKit/) teaches the kit fro
 
 ## Protecting participant data
 
-In a project, the instruction files open with the same prime directive, kept in `PRIME_DIRECTIVE.md`: participant-level data stays on my machine. For an agent, reading a file sends its contents to a model, so the rule forbids reading data, not only uploading it.
+In a project, the instruction files open with the same prime directive, kept in `PRIME_DIRECTIVE.md`: participant-level data stays on my machine. For an agent, reading a file sends its contents to a model, so the rule forbids both reading and uploading data.
 
-I do not rely on the rule alone, because no agent follows every instruction every time. The data sits outside the project, so an agent does not come across it in the course of its work. Code in the project asks for data by a short name, called a key, and a paths file at `~/.agentkit/data_paths/<Project>.txt` supplies the location. Each analysis copies only the variables it needs from `SOURCE` into an extract, with random study IDs in place of the participant IDs, and any later analysis script that asks for `SOURCE` stops with an error. Agents work from a generated description of the data (`DATA_DICTIONARY/`) and from summary results (`RESULTS/`). I run the code that loads data.
+I do not rely on the rule alone, because no agent follows every instruction every time. The data sits outside the project, so an agent does not come across it in the course of its work. Code in the project asks for data by a short name, called a key, and a paths file at `~/.agentkit/data_paths/<Project>.txt` supplies the location. Each analysis copies only the variables it needs from `SOURCE` into an extract. Random study IDs replace the participant IDs. Any later analysis script that asks for `SOURCE` stops with an error. Agents work from a generated description of the data (`DATA_DICTIONARY/`) and from summary results (`RESULTS/`). I run the code that loads data.
 
 None of this is a technical block. An agent with access to the whole computer can still open the data folder, and the lock on `SOURCE` prevents mistakes, not deliberate workarounds. Before you use the kit with participant data, block the data folder and `~/.agentkit/data_paths/` in the settings of your agent program, and test the block. [Chapter 4](https://rnj0nes.github.io/AgentKit/Handbook_04-protecting-data.html) has the steps and a checklist.
 
-Three details are for projects with less common needs. A project that draws on several studies can name each one's data separately, with keys such as `SOURCE_HCAP` and `SOURCE_HRS`, and such a key may point at a single file. `DERIVED` files that a project keeps are listed in `RULES_AND_LOGS/DATA_MANIFEST.md`, with the driver that rebuilds each one. And `save_estimates()`, which saves a model's results without the copy of the data that a fitted model carries, supports `lm`, `glm`, negative binomial, `lme4`, Cox, and `lavaan` models and stops on any other type.
+Three details are for projects with less common needs. A project that draws on several studies can name each one's data separately, with keys such as `SOURCE_HRS` and `SOURCE_CLINIC`. Such a key may point at a single file. `DERIVED` files that a project keeps are listed in `RULES_AND_LOGS/DATA_MANIFEST.md`, with the driver that rebuilds each one. A fitted model carries a copy of the data, and `save_estimates()` saves the model's results without that copy. It supports `lm`, `glm`, negative binomial, `lme4`, Cox, and `lavaan` models, and it stops on any other type.
 
 ## Repository layout
 
@@ -39,8 +39,9 @@ AgentKit/
 ├── LICENSE                          MIT
 ├── docs/                            the handbook website; generated, so do not edit it by hand
 ├── AGENTS.md                        contract: driver/control conventions, data rules, logging, grounding
-├── academic-writing-style.md        contract: writing standard (becomes .github/copilot-instructions.md)
-├── PRIME_DIRECTIVE.md               the data rule placed at the top of the instruction files
+├── academic-writing-style.md        writing standard (becomes .github/copilot-instructions.md)
+├── PRIME_DIRECTIVE.md               the prime directive, placed at the top of the instruction files
+├── CLAUDE.md                        tells Claude Code what to read when it maintains the kit
 ├── AgentKit_overview.md             background, for an agent maintaining the kit itself
 ├── AgentKit_instructions.md         operating rules, for an agent maintaining the kit itself
 ├── VS-Code-workflow.md              day-to-day workflow, long form
@@ -49,12 +50,13 @@ AgentKit/
 ├── new_data.sh                      creates a folder for one data set, outside any project
 ├── migrate_project.sh               rebuilds a pre-August-2026 project onto the current layout
 ├── add_word_safe_docx.sh            adds the LibreOffice DOCX re-save to an existing project
-├── add_prime_directive.sh           adds or refreshes the data rule in existing instruction files
+├── add_prime_directive.sh           adds or refreshes the prime directive in existing instruction files
 ├── install_skills.sh                builds and installs the skills
+├── check_prose.py                   lists sentences that may break the writing standard
 ├── scrub_reference_docs.py          replaces a reference .docx's text with Lorem Ipsum
 ├── examples/VerbAgg/                the handbook's finished example, without its data
 ├── skills/
-│   ├── project-yml/                 fills in a project.yml
+│   ├── project-yml/                 fills in a project.yml, which is optional
 │   ├── my-writing-style/            the writing standard as a skill; generated
 │   └── grant-proposal-writing/      the grant writing standard (master)
 ├── RULES_AND_LOGS/
@@ -74,23 +76,29 @@ AgentKit/
 
 [Chapter 3](https://rnj0nes.github.io/AgentKit/Handbook_03-folders-and-files.html) describes the project that `new_project.sh` builds and what each starter script does. A project's own `README.md` covers the same ground for the people working in it.
 
-Some of what the files mention stays on my computer, because it holds project names, private links, or folder paths: `project_index/` (a program for my own Mac that lists my projects), this repository's `project.yml` and session log, and `EXCALIDRAW/`. The documents that the writing standard was measured from are also absent. Several are under publisher copyright, and others are unpublished grant text, so they are not all mine to post. `new_project.sh` works without any of these.
+Some of what the files mention stays on my computer, because it holds project names, private links, or folder paths. These items are `project_index/`, `EXCALIDRAW/`, and this repository's `project.yml` and session log. `project_index/` is a program for my own Mac that lists my projects. The documents that the writing standard was measured from are also absent. Several are under publisher copyright, and others are unpublished grant text, so they are not all mine to post. `new_project.sh` works without any of these.
 
-## Contracts, rules, and logs
+## Instruction files and logs
 
-The kit separates the rules an agent should know at the beginning of every task from the rules it needs only when a particular method or document type is involved. Loading every rule file at once makes the standing instructions hard to locate, while leaving them implicit asks the agent to invent a convention that should have been decided in advance.
+An agent needs some rules for every task and other rules only for certain tasks. The kit keeps the two kinds in separate files. If an agent loaded every file at once, the rules it always needs would be hard to find. If a rule were not written down, the agent would invent one.
 
-`AGENTS.md` is the coding and analysis contract. It establishes that each analysis has one driver and one control file in the same folder; that drivers render first to `RENDER/` and then make dated copies in `REPORTS/`; that R code reaches the project root through `here::here()`; and that requests to "log this session" create a dated account of consequential work. It also requires that claims about a reference document be grounded in extracted text from that document, rather than in what the model may happen to know about the source.
+`AGENTS.md` is the contract for coding and analysis. It sets these rules:
 
-`academic-writing-style.md` is the writing contract. It asks the agent, in that order, to be right, to be understood, and to sound like me. Its account of voice is measured from approximately 85,000 words of my published work over 24 years. The measures are deliberately concrete: sentence-length distribution, use of parenthetical qualification, citation placement, and related features that a writer can inspect, rather than general descriptions that every writer could plausibly claim to meet.
+- Each analysis has one driver (the script that runs it) and one control file (the source of its report). Both are in the same folder.
+- A driver renders to `RENDER/` first. It then puts a dated copy in `REPORTS/`.
+- R code finds the project root with `here::here()`.
+- When you say "log this session," the agent writes a dated record of the consequential work.
+- A claim about a reference document must rest on text extracted from that document. The agent must not rely on what the model already knows about the source.
+
+`academic-writing-style.md` is the writing standard. It gives the agent three goals, in this order: be right, be understood, and sound like me. The description of my voice comes from about 85,000 words that I wrote over 24 years. It uses features that a writer can count or see, such as sentence length, parentheses, and citation placement.
 
 **I do not think it is wise to use an AI tool to do academic writing.** I believe writing is learning and thinking, so I want to keep that activity for myself. Also practically: in my experience text output produced by an AI Agent, regardless of which Agent, is consistently identified as AI-generated by [pangram.com](https://www.pangram.com). Quillbot humanize text gets flagged as AI-generated text that has attempted to be humanized by Pangram. By now generated text likely contains a watermark (a signal encoded into word choice that identifies text as AI-generated, see [Anthropic's description](https://www.anthropic.com/news/claude-text-watermark)). For serious academic work, ask the AI Agent to output an outline only instead of full paragraphs for prose output. Write the prose yourself. Ask your Agent to critique what you have written without offering rewrite suggestions.
 
-`R_Rules.md` and `Mplus_Rules.md` are read when their methods are in use. The first covers file roles, source order, figure production, and the Quarto rendering pattern. The second describes the R-to-Mplus-to-H5 workflow through MplusAutomation, including the parts where Mplus's naming and saved-score behavior can otherwise create quiet errors.
+An agent reads `R_Rules.md` and `Mplus_Rules.md` only when it uses those methods. `R_Rules.md` covers file roles, source order, figures, and the Quarto rendering pattern. `Mplus_Rules.md` covers the workflow from R to Mplus to H5 files through MplusAutomation. It also explains how Mplus names variables and saves scores, because both can cause errors that give no warning.
 
-`SESSION_LOGS.md` and `DECISIONS.md` preserve the reasoning that the contracts themselves cannot carry without becoming historical narratives. [Chapter 5](https://rnj0nes.github.io/AgentKit/Handbook_05-keeping-organized.html) explains how a project uses them, along with `project.yml`.
+`SESSION_LOGS.md` and `DECISIONS.md` record the reasons for the work. The instruction files state only the current rules. [Chapter 5](https://rnj0nes.github.io/AgentKit/Handbook_05-keeping-organized.html) explains how a project uses the logs and `project.yml`.
 
-`AgentKit_overview.md` and `AgentKit_instructions.md` are different. They are for an agent maintaining this repository, not for an agent working inside a scaffolded project. The first explains why the kit has this form; the second sets the operational limits for changing it.
+`AgentKit_overview.md` and `AgentKit_instructions.md` are for an agent that maintains this repository. The overview explains why the kit has this form. The instructions set limits on how an agent may change it. An agent that works inside a project does not need either file.
 
 ## Which tools load these files
 
@@ -103,23 +111,23 @@ The kit is built for the first three tools below. The last two rows come from ea
 | Claude Code and Cowork | `CLAUDE.md`, which names the other files and the order to read them |
 | Posit Assistant, in Positron and RStudio | `AGENTS.md`, when you trust the folder. [Chapter 7](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) describes how the assistant behaved when we tested it in both editors. |
 | Gemini CLI | `GEMINI.md`, unless `context.fileName` in its `settings.json` is changed to `AGENTS.md` |
-| Google Antigravity | `AGENTS.md`, but it cuts off any rules file over 24,000 bytes, and this one is slightly longer |
+| Google Antigravity | `AGENTS.md`, but it cuts off any rules file over 24,000 bytes. This one is about 27,500 bytes, so the end of it is lost |
 
-A file that loads and silently truncates is worse than one that fails to load, because the missing part gives no sign that it is missing. Whichever tool you use, begin by asking it which project instruction files it read. In VS Code, you can also right-click in the Chat view and choose Diagnostics. Tools that do not load the writing standard need it named in the conversation, and proposal work needs `.github/copilot-instructions-proposals.md` named as well.
+A file that is cut off is worse than one that fails to load, because nothing shows that part of it is missing. Whichever tool you use, begin by asking it which project instruction files it read. In VS Code, you can also right-click in the Chat view and choose Diagnostics. Tools that do not load the writing standard need it named in the conversation, and proposal work needs `.github/copilot-instructions-proposals.md` named as well.
 
 If you work in RStudio, open the `.Rproj` file in the root of the scaffolded folder. It is set never to save the R session, which could otherwise put data in the project. For an older project without one, create the RStudio Project in the root, beside `.here` and `AGENTS.md`, and not in `R/`. The paths then agree with the `here::here()` calls used throughout the kit. In both RStudio and Positron, `data_path()` and `read_extract()` stop in the console, because an assistant there can read what is loaded. Run the driver instead. [Chapter 7](https://rnj0nes.github.io/AgentKit/Handbook_07-positron-rstudio.html) explains how to work this way. The folders, templates, and drivers also work with no agent at all.
 
 ## How it is put together
 
-**Each project owns its files.** A project holds physical copies of the masters, frozen when it is created, and does not track them afterward. That makes it self-contained and portable (nothing to resolve when a folder moves, syncs to another machine, or is handed to someone else). Updating an existing project means copying the changed master in by hand. A script that would propagate changes to every project was considered and rejected, and the hand copying is the cost of that choice.
+**Each project owns its files.** A new project receives its own copies of the master files. Those copies do not change when a master changes. The project therefore still works when you move it, sync it to another computer, or give it to someone else. The cost is that you must update an existing project by hand. I considered a script that would update every project, and I rejected it.
 
-**One master per concern.** The writing standard has exactly one authoring location, and every other copy (the `my-writing-style` skill, each project's `.github/copilot-instructions.md`) is generated from it. The failure this prevents is subtle. It is not two files diverging (which is visible the moment anyone compares them), but a person resolving a difference between two files by copying one over the other, without first checking which of them holds content the other lacks.
+**Each shared file has one master.** Edit only the master, because the other copies are generated from it. For example, `academic-writing-style.md` is the master for the `my-writing-style` skill and for each project's `.github/copilot-instructions.md`. This rule prevents the loss of content. When two copies differ, a person may replace one with the other without checking what each contains. Any content found only in the replaced copy is then lost.
 
-**Voice is measured, not described.** The structural targets are numeric because vague ones are unusable: median sentence length 22 to 26 words; standard deviation above 14; about 20% of sentences past 35 words and about 15% under 10; parentheses near 20 per thousand words, most of them carrying qualifications rather than citations. The ban list can only subtract (a draft satisfying every prohibition may still be flat prose belonging to nobody), so those targets, and the self-check that tests for them, carry the positive requirements.
+**The writing standard uses numbers.** An agent can check its draft against a number, but it cannot check a draft against a vague description. For example, the median sentence should have 22 to 26 words, and about 15% of sentences should have fewer than 10. The standard also bans certain words and constructions. A draft can obey every ban and still be flat, so the numbers state what the prose must contain.
 
-**Some tasks suspend the standard.** When I ask for an outline I intend to write the prose myself, and any phrasing the agent supplies is phrasing I will absorb without noticing, so the outlining mode turns off the phrase banks and the sentence targets and requires fragments (noun phrases, verb stems) that cannot be pasted into a document. Reasoning discipline stays on, as does the requirement to carry citations, verbatim numbers, and marked gaps (the facts I would otherwise have to look up again).
+**Some tasks suspend the writing standard.** An outline is the main example. When I ask for an outline, I plan to write the prose myself, and I may absorb any phrasing that the agent supplies. The agent therefore writes only fragments that I cannot paste into a document. The sentence targets and suggested phrases do not apply. The rules for sound reasoning still apply. The outline must also include citations, exact numbers, and a mark wherever evidence is missing.
 
-**Behavior is confirmed by running.** Reading a script confirms what it intends. Running it and reading the result back confirms what it does, which is a different question, and the gap between them is where a scaffold copies files with correct names and empty contents, or a path scheme resolves everywhere except where it should (silently, because a fallback is not an error).
+**Run a script to confirm what it does.** Reading a script shows what its author intended. Running it and checking the result shows what it does. For example, a script can create files that have the correct names and no contents. A path can also resolve to the wrong folder with no error message.
 
 ## What you need installed
 
@@ -129,9 +137,9 @@ You install two programs by hand: R and the Quarto CLI, which includes pandoc. T
 Rscript -e 'install.packages(c("here", "quarto"), repos = "https://cloud.r-project.org")'
 ```
 
-The first render installs the other packages that `R/<Analysis>/000-Libraries.R` lists (`haven`, `tidyverse`, `knitr`, and `kableExtra`). The `here` package matters most, since every path in every driver resolves through it, and a project without its `.here` marker will silently resolve them all somewhere else.
+The first render installs the other packages that `R/<Analysis>/000-Libraries.R` lists (`haven`, `tidyverse`, `knitr`, and `kableExtra`). The `here` package matters most, because every path in every driver resolves through it. Without its `.here` marker, a project can resolve those paths to the wrong folder and give no warning.
 
-LibreOffice is optional, and worth having if you render DOCX documents that contain tables. Word reports Quarto's output as damaged when the document holds a flextable table, and re-saving the file through LibreOffice, which the driver does when it finds the program, prevents that. No render fails for want of it.
+LibreOffice is optional, and worth having if you render DOCX documents that contain tables. Word reports Quarto's output as damaged when the document holds a flextable table. Re-saving the file through LibreOffice prevents that, and the driver does this when it finds the program. A render still finishes without LibreOffice.
 
 `pdf2llm` is optional and lives in [its own repository](https://github.com/rnj0nes/pdf2llm). It converts a PDF into page-marked text, so that an agent can cite a source by page. It needs Poppler and Python 3, with `ocrmypdf` for scanned documents and Tesseract as a fallback. It writes to `LLM_OUT/` in the folder where you run it, so run it from `REFERENCES/`.
 
@@ -146,7 +154,7 @@ export AGENT_KIT="$HOME/AgentKit"
 export PATH="$AGENT_KIT:$PATH"
 ```
 
-Without `AGENT_KIT`, the scripts look in my Dropbox folder and stop with an error.
+Without `AGENT_KIT`, a script uses the kit folder that it is in.
 
 **Create a project** in the current folder, or in the folder you name. The script never overwrites an existing folder.
 
@@ -178,7 +186,7 @@ The script makes a backup, verifies it, and asks for confirmation before it empt
 add_word_safe_docx.sh ~/Projects/MyProject
 ```
 
-**Add the data rule to existing instruction files.** Without `--apply`, the script only lists what it would change. Name a folder, because the default is my Dropbox `Work` folder.
+**Add the prime directive to existing instruction files.** Without `--apply`, the script only lists what it would change. You must name at least one folder to search.
 
 ```zsh
 add_prime_directive.sh ~/Projects
@@ -197,6 +205,12 @@ Rscript REPORTS/archive_reports.R
 python3 scrub_reference_docs.py reference_manuscript.docx reference_manuscript_scrubbed.docx
 ```
 
+**Check prose against the writing standard.** The script lists suspect sentences with their line numbers and changes nothing. Use `--docs` for a README or other documentation, which also lists each sentence over 25 words.
+
+```zsh
+python3 check_prose.py --docs README.md
+```
+
 The shell scripts do not run under PowerShell or `cmd`. On Windows, use WSL, as [Chapter 8](https://rnj0nes.github.io/AgentKit/Handbook_08-windows.html) describes.
 
 ## Using the skills
@@ -205,12 +219,16 @@ A skill is a folder that holds a `SKILL.md` file of instructions for one task. T
 
 ```zsh
 install_skills.sh            # lists what would change, writes nothing
-install_skills.sh --apply    # builds the generated files, then copies the changed skills
+install_skills.sh --apply    # builds the generated files, then installs project-yml
 ```
 
-The copies go to `~/.copilot/skills/`, `~/.claude/skills/`, and `~/.codex/skills/`. For the Claude app and claude.ai, upload the skill in Customize > Skills. VS Code skips a skill, with no error message, when the folder name differs from the `name` field at the top of `SKILL.md`, so keep both as they are.
+The copies go to `~/.copilot/skills/`, `~/.claude/skills/`, and `~/.agents/skills/`, which Codex reads. If an earlier version left a copy in `~/.codex/skills/`, the script tells you, and you delete it by hand. For the Claude app and claude.ai, upload the skill in Customize > Skills. VS Code skips a skill when the folder name differs from the `name` field at the top of `SKILL.md`. It gives no error message, so keep both names as they are.
 
-Two of the three skills describe how I write. If you do not want them, delete `my-writing-style` and `grant-proposal-writing` from those three folders after you run the script.
+The script installs only `project-yml` unless you name another skill. `my-writing-style` describes how I write, and `grant-proposal-writing` builds on it. To install them, name them:
+
+```zsh
+install_skills.sh --apply my-writing-style grant-proposal-writing
+```
 
 Edit only the master, then run the script again. An edit made to a generated file or an installed copy is overwritten.
 
@@ -226,14 +244,14 @@ Edit only the master, then run the script again. An edit made to a generated fil
 
 ## Making this your own
 
-The starting point for an adopter is simple: retain the separation of standing contracts, task-specific rules, templates, and a record of decisions; replace the content that belongs to me. The kit is released under the MIT license, so you may copy it and change it.
+Keep the structure and replace the content that belongs to me. The structure separates standing instruction files, task-specific rules, templates, and a record of decisions. The kit is released under the MIT license, so you may copy it and change it.
 
-Begin with `AGENTS.md`. Change the driver and control-file conventions if your work needs a different arrangement, revise the folder names if you have a better reason than familiarity to use different ones, and replace the Stata executable path near the end of the file. That path is specific to one Mac installation. Then edit `RULES_AND_LOGS/R_Rules.md` and `Mplus_Rules.md` to reflect the R, Quarto, and Mplus conventions your own work requires. A researcher who uses Python rather than R should replace the R rule file with a corresponding Python contract rather than preserving a rule set that nobody will follow. If you do not use Mplus, you can leave its rule file in place, since agents read it only for Mplus work.
+Begin with `AGENTS.md`. Change the driver and control-file conventions if your work needs a different arrangement. Change the folder names only if you have a better reason than familiarity. If you use Stata, replace the example path near the end of the file with your own. Then edit `RULES_AND_LOGS/R_Rules.md` and `Mplus_Rules.md` to reflect the R, Quarto, and Mplus conventions your own work requires. If you use Python instead of R, replace the R rule file with a Python rule file. If you do not use Mplus, you can leave its rule file in place, since agents read it only for Mplus work.
 
-Replace `academic-writing-style.md` wholesale. Mine is based on a measured sample of my own work. Yours may be measured from your writing, or it may state preferences directly; either is more useful than inheriting my sentence lengths, parentheticals, and prohibitions. The next project scaffolded from your copy will receive that file as `.github/copilot-instructions.md`, so this is the one change that determines how ordinary prose sounds across the projects you create. `install_skills.sh` builds a skill from the same file, starting at the line `<!-- SKILL-BODY:BEGIN -->`, so keep that line above your text.
+Replace `academic-writing-style.md` wholesale. Mine is based on a measured sample of my own work. Yours may be measured from your writing, or it may state preferences directly; either is more useful than inheriting my sentence lengths, parentheticals, and prohibitions. Each new project receives that file as `.github/copilot-instructions.md`. This one change therefore determines how ordinary prose sounds in the projects you create. `install_skills.sh` builds a skill from the same file, starting at the line `<!-- SKILL-BODY:BEGIN -->`, so keep that line above your text.
 
 Restyle the `reference_*.docx` files to match the journals, funders, or internal formats you actually use. To add a type, put a new `reference_<type>.docx` in `templates/`, and new projects will receive it. These are masters rather than shared live files: existing projects do not update when you edit the kit.
 
 ## Status
 
-Working infrastructure, in active use, not a finished product. Still untested: the Windows steps, the Stata files in versions other than StataNow 19.5, and whether the LibreOffice re-save preserves a reference document's styles across a long manuscript.
+Working infrastructure, in active use, not a finished product. Three things are still untested: the Windows steps, the Stata files in versions other than StataNow 19.5, and the LibreOffice re-save on a long manuscript. The re-save may not preserve a reference document's styles.

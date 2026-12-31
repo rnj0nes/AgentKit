@@ -60,6 +60,7 @@ Read and follow, in this order:
 1. This file.
 2. `.github/copilot-instructions.md` (academic writing style and tone. Always
    in force, including for narrative text inside `.qmd` and `.domd` files.)
+   In `_AgentKit` itself, read `academic-writing-style.md` instead.
 3. The main session log (if it exists). See SESSION LOGGING for where it is.
 4. `./RULES_AND_LOGS/DECISIONS.md` (if it exists)
 
@@ -150,7 +151,7 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
     manager. Code reads from it and never writes to it. Do not write code that
     creates, edits, renames, moves, or deletes a file there. If a task seems to
     need a change in `SOURCE`, stop and ask the user.
-  - `SOURCE_<NAME>`, such as `SOURCE_HRS` or `SOURCE_SAGES`, is a further
+  - `SOURCE_<NAME>`, such as `SOURCE_HRS` or `SOURCE_CLINIC`, is a further
     source location, used when data arrive from more than one provider. Each
     follows every rule for `SOURCE`. A `SOURCE_<NAME>` key may name a single
     file rather than a folder, when `DATA_KEYS.md` says so. At least one
@@ -270,10 +271,10 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
   with the render date appended to the filename.
 - `project.yml` at the project root names the project, lists other names it
   goes by, lists its session logs, and holds links to its Claude and ChatGPT
-  projects. A project index reads it. Paths in it are relative to the project
-  root, and it never holds a data location or anything else from the paths
-  file. Change it only when the user asks, with one exception given under
-  SESSION LOGGING.
+  projects. It is optional, and a project index can read it. Paths in it are
+  relative to the project root, and it never holds a data location or anything
+  else from the paths file. Change it only when the user asks, with one
+  exception given under SESSION LOGGING.
 
 ### Definition of done for an agent coding task
 
@@ -449,8 +450,9 @@ Rules:
 
 ## Stata executable
 
-Mac path (this is machine specific; update it when the planned move to
-Ubuntu happens):
+The location differs from one computer to another. Ask the user where Stata is
+installed before you write a command that calls it. On a Mac, the path may look
+like this example:
 `/Applications/Stata/StataMP.app/Contents/MacOS/stata-mp`
 
 ## Stata hints

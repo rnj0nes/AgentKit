@@ -245,7 +245,7 @@ Reading HDF5 output:
 - `mplush5` from GitHub (`dougtommet/mplush5`).
 - `rhdf5` from Bioconductor for low-level HDF5 access.
 
-DIF-specific post-processing used in this project:
+DIF-specific post-processing, when an analysis needs it:
 - `DIFMagnitude` from GitHub (`rnj0nes/DIFMagnitude`).
 
 ## 13. Modification indices output convention
@@ -260,19 +260,30 @@ OUTPUT = "STDYX MODINDICES(-0);"
 ```
 
 Rationale:
-- Keeps the syntax explicit for MI extraction workflows in this project.
-- Aligns scalar/partial-scalar diagnostics with the current Etude 06 pipeline.
+- Keeps the syntax explicit for scripts that extract modification indices.
 
-## 14. The "DIFFTEST Shuffle" (item-level invariance release)
+## 14. One option for releasing constraints: the "DIFFTEST Shuffle"
 
-Project standard for releasing measurement constraints in WLSMV multiple-group
-CFA when modification indices flag an item as non-invariant. Implemented in
-Etude `20260513_08` and recommended for any subsequent invariance follow-up.
+The DIFFTEST Shuffle is one way to release measurement constraints in a WLSMV
+multiple-group CFA. It applies when modification indices flag an item as
+non-invariant. Other methods exist, and the analyst chooses among them.
 
-**Premise.** If *any* measurement parameter for an item (loading, intercept or
-threshold, residual variance) shows evidence of DIF, treat the **whole item** as
-non-invariant. That is, release all of that item's measurement parameters
-across groups simultaneously, rather than one at a time.
+Use this method only when the analyst asks for it. If the analyst has not named a
+method, ask which one to use, and offer this one as an option.
+
+Before you start, ask the analyst for these choices and record them in
+`RULES_AND_LOGS/DECISIONS.md`:
+
+- the unit of release: the whole item, as below, or one parameter at a time
+- the p-value cutoff for the DIFFTEST
+- the smallest gain in CFI that counts, if the analyst wants one
+- whether a release must meet both criteria or only one
+- the layout of the results table
+
+**Premise.** The method treats a **whole item** as non-invariant when *any* of its
+measurement parameters (loading, intercept or threshold, residual variance) shows
+evidence of DIF. It releases all of that item's measurement parameters across
+groups at the same time.
 
 **Procedure.** Let `M_c` be the current (more-restrictive) baseline model.
 To test releasing item `k`:
@@ -293,11 +304,12 @@ To test releasing item `k`:
    The output of this re-fit reports the WLSMV χ²-difference test of `M_c`
    nested in `M_d`.
 
-3. Decision rule. Accept the release iff **both**:
-   - DIFFTEST p-value < .05, and
-   - ΔCFI = CFI(`M_d`) − CFI(`M_c`) ≥ 0.010.
+3. Decide with the analyst's criteria, where ΔCFI = CFI(`M_d`) − CFI(`M_c`).
+   One possible pair is a DIFFTEST p-value < .05 together with ΔCFI ≥ .010. Use
+   these values only if the analyst chooses them.
 
-   Otherwise reject; `M_c` remains baseline and try the next candidate item.
+   If the release does not meet the criteria, `M_c` remains the baseline. Try the
+   next candidate item.
 
 4. If accepted, `M_d` becomes the new baseline. Extract its top modification
    indices from H5 (`Model Modification Indices/Results` + `Statements`), apply
@@ -310,33 +322,23 @@ To test releasing item `k`:
   appears in `M_c`'s `.out` under "Chi-Square Test for Difference Testing".
 - Reuse the same Mplus `.dat` file across both runs to avoid spurious data
   differences.
-- Both DIFFTEST significance and ΔCFI thresholds must clear; significance
-  alone in large samples will flag tiny, substantively trivial differences.
-- This is more conservative than per-parameter MI releases but easier to
-  defend substantively and matches how cognitive measures are interpreted at
-  the item level rather than the per-parameter level.
+- In a large sample, the DIFFTEST alone can flag differences too small to matter.
+  A second criterion, such as ΔCFI, guards against that.
+- Releasing a whole item matches how many measures are interpreted, item by item.
+  The cost is that it also frees parameters that show no evidence of DIF.
 
-**Results-slide display conventions (mandatory).**
+**One layout for the results.** The analyst chooses the layout. This one has the
+columns in this order:
 
-When presenting the DIFFTEST Shuffle comparison table, columns MUST appear
-in this exact order:
+1. `Comparison`: a text label, such as "Constrained vs Derivative (y2 free)"
+2. **Δχ²**: the chi-square difference statistic
+3. **Δdf**: the difference in degrees of freedom
+4. **p**: the DIFFTEST p-value
+5. **ΔCFI**
 
-1. `Comparison` — text label (e.g., "Constrained vs Derivative (y2 free)")
-2. **Δχ²** — chi-square difference statistic
-3. **Δdf** — degrees-of-freedom difference
-4. **p** — DIFFTEST p-value
-5. **ΔCFI** — placed LAST
+Δχ², Δdf, and p belong to one test, so they stay together. ΔCFI is a separate
+criterion and goes last.
 
-Rationale: Δχ², Δdf, and p are the three components of a single
-inferential statement and must be read together as a unit. ΔCFI is a
-separate practical-significance criterion and goes at the end so the
-reader's eye sweeps "test → effect-size" left-to-right. Do **not** insert
-ΔCFI between Δdf and p.
-
-In addition, every DIFFTEST Shuffle results slide must include a small
-side-by-side table of the **focal-group factor mean (and variance) under
-`M_c` vs `M_d`**, with "Estimate (SE)" formatting and a `Change` column
-showing the shift in the focal-group factor mean attributable to the
-release. This makes visible whether releasing the candidate item moved
-the substantive group comparison, not just the fit indices.
-
+A second table can show the focal-group factor mean and variance under `M_c` and
+`M_d`, as "Estimate (SE)", with a `Change` column. It shows whether releasing the
+item moved the group comparison as well as the fit indices.

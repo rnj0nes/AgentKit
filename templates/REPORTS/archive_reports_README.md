@@ -67,6 +67,9 @@ the links inside the moved HTML file so it still finds its images.
 
 ## When a move fails
 
+If the script cannot create `Archive/`, it stops and moves nothing. Check that
+you can write to this folder and that no file in it is named `Archive`.
+
 A file that another program has open, which is common on Windows, cannot be
 moved. The script reports it as FAILED, moves everything else, and ends with a
 non-zero exit status. Close the file and run the script again. Running it twice

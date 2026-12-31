@@ -16,22 +16,32 @@
 #   new_project.sh <ProjectName> [parent-dir]
 #
 # Examples:
-#   new_project.sh RethinkingClassification
-#   new_project.sh RethinkingClassification ~/Library/CloudStorage/Dropbox/Work
+#   new_project.sh MyProject
+#   new_project.sh MyProject ~/Projects
 #
 # If parent-dir is omitted, the project is created inside the current directory.
 #
 # One time setup before first use:
-#   1. Edit AGENT_KIT below to point at your _AgentKit folder.
-#   2. chmod +x new_project.sh
-#   3. Place it on your PATH (e.g. the same bin folder pdf2llm.sh lives in).
+#   Add the kit folder to your PATH. If the kit is at ~/AgentKit, put these
+#   lines in ~/.zshrc and open a new terminal:
+#     export AGENT_KIT="$HOME/AgentKit"
+#     export PATH="$AGENT_KIT:$PATH"
+#   Without AGENT_KIT, the script uses the folder that it is in.
 
 set -euo pipefail
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
 
-# --- edit this one line if you move or rename _AgentKit ---
-AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
-# ------------------------------------------------------------
+# The kit is the folder that holds this script. A symbolic link to the script is
+# followed. AGENT_KIT, if set, names the kit instead.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *)  SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+AGENT_KIT="${AGENT_KIT:-$(CDPATH= cd "$(dirname "$SELF")" && pwd)}"
 
 PROJECT_NAME="${1:?Usage: new_project.sh <ProjectName> [parent-dir]}"
 PARENT_DIR="${2:-$PWD}"
@@ -51,9 +61,11 @@ fi
 DATA_PATHS_DIR="${AGENTKIT_DATA_PATHS:-$HOME/.agentkit/data_paths}"
 PATHS_FILE="$DATA_PATHS_DIR/$PROJECT_NAME.txt"
 
-if [[ ! -d "$AGENT_KIT" ]]; then
+if [[ ! -d "$AGENT_KIT/templates" ]]; then
   echo "Error: _AgentKit not found at $AGENT_KIT" >&2
-  echo "Edit the AGENT_KIT variable at the top of this script." >&2
+  echo "Set AGENT_KIT in ~/.zshrc to the folder that holds the kit, for example" >&2
+  echo '  export AGENT_KIT="$HOME/AgentKit"' >&2
+  echo "Then open a new terminal and try again." >&2
   exit 1
 fi
 
@@ -344,7 +356,7 @@ echo "     With HRS data, also run in a terminal, before using an AI agent:"
 echo "     Rscript RULES_AND_LOGS/check_data_block.R --write"
 echo "  4. Put references in REFERENCES/ and run pdf2llm on new PDFs."
 echo "  5. Ask your agent to build bibliography.bib from REFERENCES/."
-echo "  6. Fill in project.yml: ask your agent to use the project-yml skill,"
+echo "  6. Optional: fill in project.yml. Ask your agent to use the project-yml skill,"
 echo "     which asks for each field and checks the format."
 echo "  7. Read README.md, then start working."
 echo ""

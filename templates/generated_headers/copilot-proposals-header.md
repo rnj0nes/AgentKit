@@ -15,4 +15,4 @@ file adds the grant-specific task and overrides a few base rules for grant
 documents only, which it names as it goes. Part numbers below refer to the base
 standard.
 
-Grant proposal writing for Rich Jones. This is an adjunct, not a replacement.
+Grant proposal writing. This is an adjunct, not a replacement.

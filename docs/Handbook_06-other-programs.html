@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Other programs</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li aria-current="page">6. Other programs</li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -470,7 +470,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <pre class="zsh copyable"><code>brew install poppler ocrmypdf
 git clone https://github.com/rnj0nes/pdf2llm.git ~/pdf2llm
 chmod +x ~/pdf2llm/*.sh</code></pre>
-<p>Next, make a shortcut so that you can type <code>pdf2llm</code> in any folder. The shortcut goes in <code>~/bin</code>, a folder for your own commands. A new Mac does not have this folder and does not look for commands there, so these lines create it and add its location to <code>~/.zshrc</code>:</p>
+<p>Next, make a shortcut so that you can type <code>pdf2llm</code> in any folder. The shortcut goes in <code>~/bin</code>, a folder for your own commands. A new Mac does not have this folder and does not look for commands there. These lines create it and add its location to <code>~/.zshrc</code>:</p>
 <pre class="zsh copyable"><code>mkdir -p ~/bin
 ln -sf ~/pdf2llm/pdf2llm.sh ~/bin/pdf2llm
 echo &#39;export PATH=&quot;$HOME/bin:$PATH&quot;&#39; &gt;&gt; ~/.zshrc

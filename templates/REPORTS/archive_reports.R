@@ -157,7 +157,13 @@ for (key in sort(unique(reports$family_key))) {
   old <- fam[-nrow(fam), , drop = FALSE]
   if (nrow(old) == 0) next
 
-  if (!dir.exists(archive_dir)) dir.create(archive_dir)
+  # Nothing has moved yet when this fails, because Archive/ is made only once.
+  if (!dir.exists(archive_dir) &&
+      !suppressWarnings(dir.create(archive_dir)) && !dir.exists(archive_dir)) {
+    stop("Cannot create the folder ", archive_dir, ". Nothing was moved.\n",
+         "Check that you can write to this folder, and that no file in it is named Archive.",
+         call. = FALSE)
+  }
   cat(sprintf("\n%s: keeping %s\n", newest$family, newest$file))
 
   for (f in old$file) {

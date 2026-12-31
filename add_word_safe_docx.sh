@@ -44,20 +44,27 @@
 # are standing in. Note that this differs from migrate_project.sh, which takes a
 # project name plus an optional parent directory.
 #
-# Set AGENT_KIT in your shell, or edit the default below, if _AgentKit is
-# somewhere else.
+# The script uses the kit folder that it is in, unless AGENT_KIT names another.
 #
 # Examples:
 #   add_word_safe_docx.sh                                  # from inside the project
 #   add_word_safe_docx.sh MyProject                        # from the parent folder
-#   add_word_safe_docx.sh ~/Library/CloudStorage/Dropbox/Work/MyProject
+#   add_word_safe_docx.sh ~/Projects/MyProject
 
 set -eu
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
 
-# --- edit this one line if you move or rename _AgentKit ---
-AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
-# ------------------------------------------------------------
+# The kit is the folder that holds this script. A symbolic link to the script is
+# followed. AGENT_KIT, if set, names the kit instead.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *)  SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+AGENT_KIT="${AGENT_KIT:-$(CDPATH= cd "$(dirname "$SELF")" && pwd)}"
 
 HELPER="$AGENT_KIT/templates/R/002-Word-safe-docx.R"
 

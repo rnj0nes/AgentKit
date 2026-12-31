@@ -62,8 +62,7 @@ an analysis project itself. It exists so that starting a new project,
 something Rich does multiple times a week, takes one command instead of a
 checklist of manual copying.
 
-It lives at `~/Library/CloudStorage/Dropbox/Work/_AgentKit` and currently
-holds:
+It lives in one folder, `_AgentKit` on Rich's Mac, and currently holds:
 
 - `PRIME_DIRECTIVE.md`: the data rule that opens every instruction file.
   Participant-level data stays on Rich's machine, outside every project, and
@@ -111,14 +110,14 @@ holds:
 - `scrub_reference_docs.py`: replaces the text of a pandoc reference document
   with Lorem Ipsum while leaving its styles untouched.
 - `skills/`: skills an agent loads when a task calls for one, one folder per
-  skill. `project-yml` walks Rich through creating or filling in a project's
-  `project.yml`. `my-writing-style` is the writing standard, built from
+  skill. `project-yml` walks the user through creating or filling in a project's
+  `project.yml`, which is optional. `my-writing-style` is the writing standard, built from
   `academic-writing-style.md`. `grant-proposal-writing` is the master of the
   grant standard.
 - `install_skills.sh`: builds the `my-writing-style` skill and the grant file for
-  Copilot from their masters, then copies each skill in `skills/` to `~/.claude/skills/`
-  (Claude Code), `~/.codex/skills/` (Codex), and `~/.copilot/skills/` (Copilot
-  in VS Code).
+  Copilot from their masters. It then copies `project-yml`, or the skills you name,
+  to `~/.claude/skills/` (Claude Code), `~/.agents/skills/` (Codex), and
+  `~/.copilot/skills/` (Copilot in VS Code).
 - `project_index/`: the project index. It scans project folders and tool
   records and writes one Obsidian note per project into the QSP vault.
 
@@ -267,9 +266,16 @@ in Dropbox. Delete the scratch output once the change is confirmed.
   is true. VS Code's documentation lists it as on by default (checked
   2026-12-22). With it off, a session runs on the writing style and prime
   directive alone and gives no sign the contract is missing. `.github/copilot-instructions.md` loads without any setting.
-- Google's tools do not work with this kit. Gemini CLI reads `GEMINI.md` rather
-  than `AGENTS.md`, and Antigravity caps a rules file at 12,000 characters,
-  which every instruction file here exceeds. Unresolved, and the README says so.
+- Google's tools work with this kit only in part. Gemini CLI reads `GEMINI.md`
+  unless its settings name `AGENTS.md`. Antigravity reads `AGENTS.md` and cuts off
+  any rules file over 24,000 bytes (checked 2026-12-31). `AGENTS.md` is over that
+  limit. The README says so, and neither tool has been tested.
+- Wish list, not started: have the agent draw an Excalidraw version of any drawing
+  it makes for a report or an explanation. The file goes in the project's
+  `EXCALIDRAW/` folder as `<picturename>.excalidraw.svg`, so that the user can edit
+  it. This needs a rule in `AGENTS.md` and a way to write a file that Excalidraw
+  opens. A first example could be VerbAgg, with path diagrams for the initial model
+  (3 specific factors) and the final model (2 specific factors).
 - `new_project.sh` was rewritten to copy rather than symlink, and was tested in
   a scratch folder that confirmed every file is a real copy. Keep testing any
   future change to the script the same way before considering it done.

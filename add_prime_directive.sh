@@ -10,10 +10,10 @@
 # never adds a second copy.
 #
 # Usage:
-#   add_prime_directive.sh [--apply] [folder ...]
+#   add_prime_directive.sh [--apply] <folder> [folder ...]
 #
-# With no folder, it searches ~/Library/CloudStorage/Dropbox/Work. Without
-# --apply it only lists what it would change. With --apply it backs up each
+# Name at least one folder to search. Without --apply it only lists what it
+# would change. With --apply it backs up each
 # file it changes to <name>.bak (or <name>.bak.<timestamp> if a .bak exists)
 # and then writes the file in place.
 #
@@ -30,11 +30,13 @@
 #   - any other file: the very top
 #
 # Folders it skips: .git, node_modules, *_premigration backups,
-# _test_scaffold, .Trash, and .dropbox.cache. It also skips
-# _AgentKit/templates/copilot-instructions-proposals.md, because
-# new_project.sh adds the block to that file when it copies it, and the
-# my-writing-style and grant-proposal-writing skills in _AgentKit/skills/,
-# because they are writing standards and install_skills.sh builds from them.
+# _test_scaffold, .Trash, and .dropbox.cache. In a copy of the kit, whatever
+# its folder is called, it also skips
+# templates/copilot-instructions-proposals.md, because new_project.sh adds the
+# block to that file when it copies it, and the my-writing-style and
+# grant-proposal-writing skills in skills/, because they are writing standards
+# and install_skills.sh builds from them. It knows the kit by its contents: a
+# folder that holds PRIME_DIRECTIVE.md, new_project.sh, and install_skills.sh.
 #
 # Changing an instruction file in a folder shared through Dropbox changes it
 # for every collaborator who shares that folder.
@@ -46,16 +48,28 @@ ROOTS=()
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
-    -h|--help) sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "Unknown option: $arg" >&2; exit 2 ;;
     *) ROOTS+=("$arg") ;;
   esac
 done
 if [[ ${#ROOTS[@]} -eq 0 ]]; then
-  ROOTS=("$HOME/Library/CloudStorage/Dropbox/Work")
+  echo "Name at least one folder to search." >&2
+  echo "Usage: add_prime_directive.sh [--apply] <folder> [folder ...]" >&2
+  exit 2
 fi
 
-KIT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# The prime directive is beside this script. A symbolic link to the script is
+# followed.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *)  SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+KIT_DIR="$(CDPATH= cd "$(dirname "$SELF")" && pwd)"
 DFILE="$KIT_DIR/PRIME_DIRECTIVE.md"
 if [[ ! -f "$DFILE" ]]; then
   echo "Error: PRIME_DIRECTIVE.md not found beside this script, in $KIT_DIR" >&2
@@ -89,6 +103,19 @@ render() {
   fi
 }
 
+# True when file $1 is one of the three kit files that must not carry the block.
+is_kit_source() {
+  local dir kit
+  dir="$(CDPATH= cd "$(dirname "$1")" && pwd)" || return 1
+  case "$dir/$(basename "$1")" in
+    */templates/copilot-instructions-proposals.md) kit="${dir%/templates}" ;;
+    */skills/my-writing-style/SKILL.md) kit="${dir%/skills/my-writing-style}" ;;
+    */skills/grant-proposal-writing/SKILL.md) kit="${dir%/skills/grant-proposal-writing}" ;;
+    *) return 1 ;;
+  esac
+  [[ -f "$kit/PRIME_DIRECTIVE.md" && -f "$kit/new_project.sh" && -f "$kit/install_skills.sh" ]]
+}
+
 n_new=0; n_upd=0; n_same=0; n_skip=0
 
 for root in "${ROOTS[@]}"; do
@@ -97,11 +124,7 @@ for root in "${ROOTS[@]}"; do
     continue
   fi
   while IFS= read -r -d '' f; do
-    case "$f" in
-      */_AgentKit/templates/copilot-instructions-proposals.md) continue ;;
-      */_AgentKit/skills/my-writing-style/SKILL.md) continue ;;
-      */_AgentKit/skills/grant-proposal-writing/SKILL.md) continue ;;
-    esac
+    is_kit_source "$f" && continue
 
     has_begin=0; has_end=0
     grep -q '<!-- PRIME-DIRECTIVE:BEGIN' "$f" && has_begin=1

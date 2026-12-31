@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Appendix: Programs and functions</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li aria-current="page">Appendix: Programs and functions</li></ul></nav>
 </header>
 <main>
@@ -550,7 +550,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="terminal" class="level2">
 <h2>Programs you run from the Terminal</h2>
-<p>The first 7 work from any folder, except that the Python program is run with <code>python3</code> and its full location. The last 2 are copied into each project, and you run them there with <code>Rscript</code>.</p>
+<p>The first 8 work from any folder. Run the 2 Python programs with <code>python3</code> and their full location. The last 2 are copied into each project, and you run them there with <code>Rscript</code>.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">
@@ -590,29 +590,35 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>add_prime_directive.sh</code></td>
-<td style="text-align: left;">Puts the current data rule at the top of every agent instruction file in the folders you name. It only lists the changes unless you add <code>--apply</code>, and it backs up each file it changes.</td>
+<td style="text-align: left;">Puts the current prime directive at the top of every agent instruction file in the folders you name. You must name at least one folder. It only lists the changes unless you add <code>--apply</code>, and it backs up each file it changes. In a copy of the kit, it skips the 3 files that must not carry the directive.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/add_prime_directive.sh"><code>top folder</code></a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>install_skills.sh</code></td>
-<td style="text-align: left;">Installs the skills for Claude Code, Codex, and GitHub Copilot. Two files are built from other files in the kit, and it rebuilds those first. It only lists the changes unless you add <code>--apply</code>.</td>
+<td style="text-align: left;">Installs the <code>project-yml</code> skill for Claude Code, Codex, and GitHub Copilot. To install a different skill, name it in the command. The script first rebuilds 2 files in the kit that are made from other files. It only lists the changes unless you add <code>--apply</code>.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/install_skills.sh"><code>top folder</code></a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>scrub_reference_docs.py</code></td>
-<td style="text-align: left;">Makes a copy of a Word template that is safe to share. It replaces the text with Lorem Ipsum, blanks PNG pictures, and removes names, links, and citation keys. The styles stay the same. It leaves footers and other kinds of picture alone, so check those yourself. This is the only Python program in AgentKit.</td>
+<td style="text-align: left;">Makes a copy of a Word template that is safe to share. It replaces the text with Lorem Ipsum, blanks PNG pictures, and removes names, links, and citation keys. The styles stay the same. It leaves footers and other kinds of picture alone, so check those yourself.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/scrub_reference_docs.py"><code>top folder</code></a></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><code>check_prose.py</code></td>
+<td style="text-align: left;">Lists sentences that may break the kit’s writing standard, with their line numbers. Add <code>--docs</code> for a README, a handbook, or instructions. It changes nothing.</td>
+<td style="text-align: left;"><code>~/AgentKit/</code></td>
+<td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/check_prose.py"><code>top folder</code></a></td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><code>archive_reports.R</code></td>
 <td style="text-align: left;">Tidies <code>REPORTS/</code>. It keeps the newest copy of each report there and moves older ones to <code>REPORTS/Archive/</code>. It deletes nothing.</td>
 <td style="text-align: left;"><code>REPORTS/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/templates/REPORTS/archive_reports.R"><code>templates/REPORTS/</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><code>check_data_block.R</code></td>
 <td style="text-align: left;">For projects with HRS data. It checks whether Claude Code is blocked from the data and writes the answer to <code>DATA_BLOCK.md</code>. With <code>--write</code>, it first adds the block to Claude Code’s settings.</td>
 <td style="text-align: left;"><code>RULES_AND_LOGS/</code></td>
@@ -772,7 +778,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="other" class="level2">
 <h2>A program from another repository</h2>
-<p><code>pdf2llm</code> is not part of AgentKit, but it is useful in any project that cites articles. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to install and use it.</p>
+<p><code>pdf2llm</code> is a separate program from AgentKit. It is useful in any project that cites articles. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to install and use it.</p>
 <div class="fullwidth catalog">
 <table class="caption-top">
 <thead>

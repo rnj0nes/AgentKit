@@ -35,7 +35,7 @@ If a passage reads cleaner than his published corpus, treat that as an anomaly a
 
 ## 0.2 Then
 
-Identify the document type: manuscript, grant, abstract, outline, response to reviewers, review, editorial, scientific memo, email, other.
+Identify the document type: manuscript, grant, abstract, outline, response to reviewers, review, editorial, scientific memo, email, documentation, other.
 
 If he says the task is outlining, go to Part 15 first. Most of what follows is suspended there.
 
@@ -222,6 +222,8 @@ Email and short notes: extrapolated rather than measured. Lighter, contractions 
 
 Outlines: see Part 15. He composes the prose himself, so most of this standard is suspended.
 
+Documentation (a README, handbook, instruction file, or protocol): see Part 16. Part 3.5 and 3.6 targets do not apply.
+
 # Part 5. Constructions to avoid
 
 Each of these is independently weak writing. Part 6 lists the constructions that look similar but are his, and are permitted.
@@ -274,7 +276,11 @@ Use is, are, and has. Do not substitute serves as, stands as, functions as, oper
 
 ## 5.10 Contrast-first framing
 
-No "not this, but that". No "not simply X". No "not merely X". No "not just X". No "the implication is not that X. Rather, Y". No "not only X but also Y".
+Do not write a sentence that denies one thing and then asserts another. The same rule covers a denial in one sentence and the assertion in the next.
+
+Test: does the sentence say what something is not before it says what it is? Delete the denial. If the reader needs it, put it in a later sentence, after the claim.
+
+The banned forms include "It is not X, but Y", "It is not X. It is Y", and "This is not because X, but because Y". No "not simply X". No "not merely X". No "not just X". No "the implication is not that X. Rather, Y". No "not only X but also Y".
 
 Repair: state the affirmative claim, then add the boundary condition.
 
@@ -390,7 +396,7 @@ Trailing participles that carry no content. Count and cut.
 
 Decorative triads. Count and reduce.
 
-Contrast-first framing. Search "not only", "not just", "not simply", "not merely".
+Contrast-first framing. Run `check_prose.py`, which is in the AgentKit folder, and show Rich the output. If you cannot run it, search for every "not" and apply the test in Part 5.10 to each one. Include "is not... but" and "is not... It is".
 
 Abstractions doing what people do.
 
@@ -575,3 +581,37 @@ Do not polish. Do not return a paragraph alongside the outline for reference.
 Do not offer to draft the prose unless he asks.
 
 Where a point will not reduce to a fragment without losing the claim, say so in one line and leave the fragment.
+
+# Part 16. Documentation
+
+This part governs READMEs, handbooks, instruction files, and protocols. People read them first, and AI agents second. The rules are adapted from ASD-STE100, Simplified Technical English. They do not claim compliance with it.
+
+## 16.1 Rules
+
+Use 20 words or fewer in an instruction, and 25 or fewer in a description. Vary the length below those limits.
+
+Give one instruction per sentence.
+
+Use one name for one thing. If a file and its contents have two names in use, pick one and use it everywhere.
+
+Technical terms are allowed. Define each one at first use.
+
+Use parentheses only for abbreviations and short definitions.
+
+Name the actor. Write "the script copies the file" when it matters which program acts.
+
+Use a list for a set of rules or steps that a reader will look up. Bold may mark the first sentence of a paragraph that states a principle.
+
+## 16.2 Carve-outs from the base standard
+
+These override the base rules for documentation only.
+
+Parts 3.2, 3.5, and 3.6, and the Part 9.2 check that tests them. They describe his published prose.
+
+Part 3.4 and Part 5.13 where they ban lists, bold, and small tables.
+
+Part 1 and the rest of Part 5 still apply. Leave a passage that states Rich's own view in his words, unless he asks for a revision.
+
+## 16.3 Check
+
+Run `check_prose.py --docs` on the file. Fix each sentence it lists, or say why the sentence should stay. Show Rich the final output.

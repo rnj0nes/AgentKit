@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Windows</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li aria-current="page">8. Windows</li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -465,8 +465,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 <p>AgentKit’s commands are written for the shell used on Mac and Linux, and they do not run in the Windows Command Prompt or PowerShell. The solution is Windows Subsystem for Linux (WSL), which Microsoft provides. It runs a Linux system, called Ubuntu, inside Windows. After it is set up, you can follow the <a href="Handbook_01-quick-start.html">Quick start</a> with a few changes.</p>
 <section id="keep-everything-inside-wsl" class="level2">
 <h2>Keep everything inside WSL</h2>
-<p>WSL has its own files and its own home folder, separate from those in Windows. Install R and Quarto in WSL, even if you already have them in Windows, and keep the kit, the project, and the public example data there too.</p>
-<p>The reason is the paths file. AgentKit writes it to the home folder, <code>~/.agentkit/data_paths/</code>. In WSL, <code>~</code> is your Linux home folder. In R for Windows, <code>~</code> is usually your Documents folder. If you create a project in WSL and then run its driver in R for Windows, R looks for the paths file in the wrong place and does not find it.</p>
+<p>WSL has its own files and its own home folder, separate from those in Windows. Install R and Quarto in WSL, even if you already have them in Windows. Keep the kit, the project, and the public example data there too.</p>
+<p>The reason is the paths file. AgentKit writes it to the home folder, <code>~/.agentkit/data_paths/</code>. In WSL, <code>~</code> is your Linux home folder. In R for Windows, <code>~</code> is usually your Documents folder. Suppose you create a project in WSL and then run its driver in R for Windows. R looks for the paths file in the wrong place and does not find it.</p>
 </section>
 <section id="step-1.-install-wsl" class="level2">
 <h2>Step 1. Install WSL</h2>

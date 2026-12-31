@@ -44,15 +44,13 @@ Keep setup chunk `include: false` unless there is a deliberate pedagogic reason 
 
 ## 2.5 Shared helper functions
 
-When a helper function is used across multiple etudes or projects (e.g., `show_out_section.R` for extracting Mplus output blocks), store it as a standalone R file in `R/` and source it from the setup chunk of each Control QMD:
+When more than one analysis uses a helper function, store it as a standalone R file in `R/`. Source it from the setup chunk of each Control QMD, with your own file name in place of `my_helper.R`:
 
 ```r
-source(here::here("R", "show_out_section.R"))
+source(here::here("R", "my_helper.R"))
 ```
 
-Do not inline the helper definition into analysis scripts. This avoids duplication, simplifies maintenance, and ensures all projects use the same version.
-
-Example: `R/show_out_section.R` extracts and formats sections from Mplus `.out` files into scrollable HTML blocks for revealjs slides. It is sourced by Etudes 06, 08, and 11.
+Do not inline the helper definition into analysis scripts. This avoids duplication, simplifies maintenance, and ensures that every analysis in the project uses the same version.
 
 ## 3. Path and output rules
 
@@ -71,12 +69,12 @@ Example: `R/show_out_section.R` extracts and formats sections from Mplus `.out` 
 
 ## 4. Figure naming, sizing, and devices
 
-Use stable ordered names to match section and figure sequence:
+Start each name with the analysis name, because every analysis saves to the same `FIGURES/` folder. Then use stable ordered names to match section and figure sequence:
 
-- `NN-XX-short-slug.png`
-- `NN-XX-short-slug.pdf`
+- `<Analysis>_NN-XX-short-slug.png`
+- `<Analysis>_NN-XX-short-slug.pdf`
 
-Example: `021-01-spelling-icc.png`, `025-02-girder-dif-icc-difmagnitude.pdf`.
+Example: `Spelling_021-01-icc.png`, `Spelling_025-02-dif-icc.pdf`.
 
 Recommended defaults for slide-ready plots:
 
@@ -116,7 +114,8 @@ These handle shaped text and multibyte glyphs more reliably than base devices.
 ## 7.1 DOCX tables via flextable and `print_kbl()`
 
 This section applies only to projects that supply `R/psymca_helpers.R`;
-AgentKit does not ship that helper. It masks `kbl()`/`kable_styling()` so the docx target
+AgentKit does not ship that helper. Skip the section if the project has no such
+file. The helper masks `kbl()`/`kable_styling()` so the docx target
 builds a native `flextable` instead of an HTML table Quarto cannot embed in
 Word. Printing that flextable is not optional plumbing; get it wrong and the
 failure ranges from a garbled report to a render that never finishes.
@@ -284,6 +283,8 @@ Note: do not pass `output_file` to `quarto_render()`. Version 1.4.4 of the `quar
 
 ## 11. LaTeX math display conventions (slides)
 
+Write display equations with standard `$$...$$` notation unless the project supplies a `teximg` knitr engine. AgentKit does not ship one. The rest of this section applies only to a project that has that engine, apart from the last line.
+
 ### Rendering LaTeX Math in Slides
 
 For display math equations in slides, use the `teximg` chunk format which renders LaTeX as high-quality SVG or PNG images:
@@ -312,11 +313,11 @@ Examples of good alt text:
 
 **Setup Requirements:**
 
-1. Include the teximg knitr engine in your control QMD file:
+1. Include the project's teximg knitr engine in your control QMD file, with its own file name in place of `my-teximg-engine.qmd`:
 
 ```r
 ```{r}
-#| child: "R/KnitrEngine-teximg.QMD"
+#| child: "R/my-teximg-engine.qmd"
 ```
 ```
 

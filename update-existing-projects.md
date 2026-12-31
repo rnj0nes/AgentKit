@@ -95,12 +95,12 @@ inconvenience you.
 ## Running it
 
 ```zsh
-cd ~/Library/CloudStorage/Dropbox/Work
-~/Library/CloudStorage/Dropbox/Work/_AgentKit/migrate_project.sh HCAP25
+cd ~/Projects
+migrate_project.sh MyOldProject
 ```
 
-If your copy of the kit is somewhere else, set `AGENT_KIT` to its folder first,
-as the README describes.
+Use the folder that holds the project in place of `~/Projects`. If the terminal
+cannot find the command, set `AGENT_KIT` and `PATH` first, as the README describes.
 
 It lists the control files it finds, proposes an analysis name from the first,
 and waits. Then it copies the project to a backup, reports the file count and
@@ -114,6 +114,8 @@ What happens after you confirm:
 3. Your content is copied back from the backup into its new places.
 4. Anything unrecognized returns to its old relative path and is listed by name.
    Your file replaces a blank one from the scaffold, such as `project.yml`.
+   This includes `.Rmd` notebooks. Move each one to `R/<analysis>/`, save it as
+   `.qmd`, and give it a driver by hand.
 5. The backup is named `<Project>_premigration`, which only happens on success.
 
 If any step after the erase fails, the contents are restored from the backup in
@@ -187,7 +189,7 @@ of every version you have built. One run destroys the lot.
 Find them before running anything:
 
 ```zsh
-grep -rln -- '--output-dir' ~/Library/CloudStorage/Dropbox/Work --include='*Driver.R'
+grep -rln -- '--output-dir' ~/Projects --include='*Driver.R'
 ```
 
 Migration does not fix this, because the script does not edit file contents. Your

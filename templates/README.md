@@ -101,8 +101,8 @@ forbids agents to read that file or the data.
   confidentiality terms.
 - `bibliography.bib`: citations. Ask your agent to build it from `REFERENCES/`.
 - `project.yml`: names the project, lists other names it goes by and its
-  session logs, and holds links to its Claude and ChatGPT projects. A project
-  index reads it. Paths in it are relative to the project root, and it never
+  session logs, and holds links to its Claude and ChatGPT projects. It is
+  optional, and a project index can read it. Paths in it are relative to the project root, and it never
   holds dates, status, or data locations.
 - `.here`: the root marker `here::here()` needs. Do not delete it. Without it
   every path in every driver silently resolves to the wrong folder.
@@ -127,7 +127,7 @@ changes and you want the change here, copy it in by hand.
    and the kit workflow doc has the usage.
 3. Ask your agent to build `bibliography.bib` from `REFERENCES/`, in APA or AMA
    style, citing specific page numbers when needed.
-4. Fill in `project.yml`: paste the links to this project's Claude and ChatGPT
+4. Optional: fill in `project.yml`. Paste the links to this project's Claude and ChatGPT
    projects, and add any other names you use for it.
 
 ## Literature, research, and brainstorming

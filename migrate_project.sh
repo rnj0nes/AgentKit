@@ -39,15 +39,22 @@
 # Usage:
 #   migrate_project.sh <ProjectName> [parent-dir]
 #
-# Set AGENT_KIT in your shell, or edit the default below, if _AgentKit is
-# somewhere else.
+# The script uses the kit folder that it is in, unless AGENT_KIT names another.
 
 set -eu
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
 
-# --- edit this one line if you move or rename _AgentKit ---
-AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
-# ------------------------------------------------------------
+# The kit is the folder that holds this script. A symbolic link to the script is
+# followed. AGENT_KIT, if set, names the kit instead.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *)  SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+AGENT_KIT="${AGENT_KIT:-$(CDPATH= cd "$(dirname "$SELF")" && pwd)}"
 export AGENT_KIT   # new_project.sh, called below, must use the same kit
 
 if [ $# -lt 1 ]; then
@@ -80,7 +87,7 @@ is_superseded () {
 
 # --- safety checks -----------------------------------------------------------
 
-[ -d "$AGENT_KIT" ]                || { echo "Error: _AgentKit not found at $AGENT_KIT" >&2; exit 1; }
+[ -d "$AGENT_KIT/templates" ]      || { echo "Error: _AgentKit not found at $AGENT_KIT" >&2; exit 1; }
 [ -f "$AGENT_KIT/new_project.sh" ] || { echo "Error: $AGENT_KIT/new_project.sh missing" >&2; exit 1; }
 [ -d "$PROJECT_DIR" ]              || { echo "Error: $PROJECT_DIR does not exist" >&2; exit 1; }
 [ ! -e "$BACKUP_FINAL" ]           || { echo "Error: $BACKUP_FINAL exists. Migration may have run before." >&2; exit 1; }

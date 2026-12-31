@@ -2,11 +2,11 @@
 
 ## 0.0 One time setup: the `_AgentKit` folder
 
-The canonical files live once, in a single Dropbox folder, and get copied into
+The canonical files live once, in a single folder, and get copied into
 each new project. Do this setup once, not per project.
 
 ```{text}
-Dropbox/Work/_AgentKit/
+_AgentKit/
 ├── AgentKit_overview.md         <- what the kit is and why it is built this way
 ├── AgentKit_instructions.md     <- operational rules for editing the kit itself
 ├── VS-Code-workflow.md          <- this document
@@ -325,7 +325,7 @@ To set up the five folders for a new data set, run `new_data.sh` from the folder
 that holds your data sets:
 
 ```{zsh}
-cd ~/DWork/DATA
+cd ~/AgentKit_Data
 new_data.sh VerbAgg
 ```
 
@@ -460,11 +460,15 @@ rules, references grounding rules, and the Stata/Quarto hints).
 
 See the standalone `new_project.sh` file. One time setup before first use:
 
-1. Edit the `AGENT_KIT` variable near the top of the script to point at your
-   `_AgentKit` folder.
-2. `chmod +x new_project.sh`
-3. Place it on your `PATH`, for example the same bin folder `pdf2llm.sh`
-   already lives in.
+1. Open `~/.zshrc` and add these two lines, with the location of your own copy of
+   the kit:
+
+   ```zsh
+   export AGENT_KIT="$HOME/AgentKit"
+   export PATH="$AGENT_KIT:$PATH"
+   ```
+
+2. Open a new terminal.
 
 After that, starting a new project is one line:
 
@@ -527,12 +531,11 @@ The `my-writing-style` skill is built from `academic-writing-style.md` in
 the style changes:
 
 ```{zsh}
-~/Library/CloudStorage/Dropbox/Work/_AgentKit/install_skills.sh --apply
+install_skills.sh --apply my-writing-style
 ```
 
-The installed copies sit outside Dropbox, so nothing syncs them for you. Run the
-same command on each machine. The master itself travels as part of the Dropbox
-folder. The project's copy is frozen when the project is created, so the skill
+The installed copies are in your home folder, so nothing syncs them for you. Run
+the same command on each computer. The project's copy is frozen when the project is created, so the skill
 tells the agent to follow the skill where the two differ.
 
 ---
@@ -558,7 +561,7 @@ The `Commentary` style uses the nice excalifont.
 
 ```{text}
 ::: {custom-style="Commentary"}
-**Anticipated problems** This analysis is limited to participants without major neurocognitive disorder (MND) because the DEL-S was developed in BASIL I participants without MND, and the BASIL II validation aim for the DEL-S is focused on participants without ADRD [@r01basil2019, pp. 4, 11].
+**Anticipated problems** The 24 items share 4 frustrating situations, so responses about the same situation may be related for reasons the model leaves out. We will check the residuals within each situation before interpreting the factors [@DeBoeck2004].
 :::
 ```
 
@@ -586,15 +589,15 @@ paragraph" as the footnote text.
 
 ```{text}
 ---
-title: "DEL-S Validation (BASIL II, Aim 2a)"
-author: "Rich Jones for the BASIL working group"
+title: "A bifactor model of the verbal aggression items"
+author: "AUTHOR HERE"
 date: 2026-01-23
 abstract: |
-  **Goals for 2026-01-23 meeting:** (1) Review analysis plan; (2) Finalize decisions on sample inclusion/exclusion criteria, stratifications
+  **Goals for 2026-01-23 meeting:** (1) Review the analysis plan; (2) Decide which specific factors to include
 
-  **Background/objective:** This project provides validity data for the DEL-S (DELirium Severity), a 16-item delirium severity instrument developed in the Better Assessment of Illness study (BASIL I) using advanced psychometric methods to narrow a larger item set to a smaller set of optimal items [@r01basil2019, pp. 4, 8]. This manuscript reports psychometric properties (internal reliability) and validity evidence (convergent/criterion and predictive validity for relevant clinical outcomes) for **_the DEL-S in the BASIL II sample without major neurocognitive disorder_** [@r01basil2019, pp. 4, 11].
+  **Background/objective:** The VerbAgg data describe how people expect to react to frustrating situations [@Vansteelandt2000; @DeBoeck2004]. This analysis separates a general tendency toward verbal aggression from tendencies toward **_particular behaviors_**.
 
-  **Methods:** BASIL II is a multi-site prospective cohort study designed to validate delirium severity instruments (including the DEL-S) in 488 older adults enrolled across medical, surgical, and long-term care settings, using an independent reference standard assessment for delirium and major neurocognitive disorder [@r01basil2019, pp. 2, 4, 11-13]. Main outcomes include internal measures of reliability and construct validity, and external measures of predictive validity for clinical outcomes including hospital length of stay, discharge to post-acute care facility, 30-day readmission, and mortality.
+  **Methods:** The sample is 316 first-year psychology students. Each student answered No, Perhaps, or Yes to 24 items, which combine 4 situations, 3 behaviors (curse, scold, shout), and 2 modes (want to do it, would do it). We will compare a one-factor model with bifactor models [@Reise2012].
 
   **Results:** [To be completed upon analysis]
 
@@ -610,6 +613,3 @@ link-citations: true
 editor: source
 ---
 ```
-
-Details on generating this llm-aware workflow:
-[Chat-GPT](https://chatgpt.com/share/6973514d-8b98-8008-bcfe-994b6d8c2a4d)

@@ -2,8 +2,8 @@
 #
 # install_skills.sh
 #
-# Builds the generated files, then copies each skill in _AgentKit/skills/ to
-# the folders where agents look for personal skills.
+# Builds the generated files, then copies skills from _AgentKit/skills/ to the
+# folders where agents look for personal skills.
 #
 # Build. Two files are generated, each from a header and a master:
 #
@@ -20,34 +20,68 @@
 # edit the master and run this again.
 #
 #   ~/.claude/skills/<name>/    Claude Code
-#   ~/.codex/skills/<name>/     Codex
+#   ~/.agents/skills/<name>/    Codex
 #   ~/.copilot/skills/<name>/   Copilot in VS Code
 #
 # Claude in the app and on claude.ai does not read these folders. Upload the
 # skill there separately (Customize > Skills), from skills/<name>/.
 #
 # Usage:
-#   install_skills.sh            list what would change
-#   install_skills.sh --apply    build, then copy the changed skills
+#   install_skills.sh [--apply] [skill ...]
+#
+#   install_skills.sh                             list what would change
+#   install_skills.sh --apply                     build, then copy project-yml
+#   install_skills.sh --apply my-writing-style    build, then copy the skill named
+#
+# With no name, it copies project-yml only. The other two skills,
+# my-writing-style and grant-proposal-writing, set out the writing standard of
+# the kit's author, so they are copied only when named.
 #
 # An installed skill that differs from its master is replaced whole. Files the
 # master no longer has are left in the installed copy; remove them by hand.
+#
+# Earlier versions copied Codex skills to ~/.codex/skills/. The script names any
+# copy it finds there and leaves it, because Codex may then list a skill twice.
 
 set -eu
 
-AGENT_KIT="${AGENT_KIT:-$HOME/Library/CloudStorage/Dropbox/Work/_AgentKit}"
+# The kit is the folder that holds this script. A symbolic link to the script is
+# followed. AGENT_KIT, if set, names the kit instead.
+SELF="$0"
+while [ -h "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *)  SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+AGENT_KIT="${AGENT_KIT:-$(CDPATH= cd "$(dirname "$SELF")" && pwd)}"
 SRC="$AGENT_KIT/skills"
 HEADERS="$AGENT_KIT/templates/generated_headers"
 TARGETS=(
   "$HOME/.claude/skills"
-  "$HOME/.codex/skills"
+  "$HOME/.agents/skills"
   "$HOME/.copilot/skills"
 )
 
-apply=0
-[[ "${1:-}" == "--apply" ]] && apply=1
-
 [[ -d "$SRC" ]] || { echo "No skills folder at $SRC" >&2; exit 1; }
+
+apply=0
+WANTED=()
+for arg in "$@"; do
+  case "$arg" in
+    --apply) apply=1 ;;
+    -*) echo "Unknown option: $arg" >&2; exit 2 ;;
+    *)
+      if [[ "$arg" == */* || ! -f "$SRC/$arg/SKILL.md" ]]; then
+        echo "No skill named $arg. The skills are:" >&2
+        ls "$SRC" >&2
+        exit 2
+      fi
+      WANTED+=("$arg") ;;
+  esac
+done
+(( ${#WANTED[@]} )) || WANTED=(project-yml)
 
 # Everything is built in a scratch copy first, so a run without --apply can
 # report on the new text without writing to the kit.
@@ -105,9 +139,8 @@ for out in skills/my-writing-style/SKILL.md templates/copilot-instructions-propo
   fi
 done
 
-for skill in "$STAGE/skills"/*/; do
-  name="$(basename "$skill")"
-  [[ -f "$skill/SKILL.md" ]] || { echo "Skipped $name: no SKILL.md"; continue; }
+for name in "${WANTED[@]}"; do
+  skill="$STAGE/skills/$name/"
   for target in "${TARGETS[@]}"; do
     dest="$target/$name"
     if [[ ! -d "$dest" ]]; then
@@ -129,7 +162,7 @@ for skill in "$STAGE/skills"/*/; do
 done
 
 if (( ! changed )); then
-  echo "All generated files and installed skills are current."
+  echo "The generated files are current, and so is each skill checked: ${WANTED[*]}."
 elif (( ! apply )); then
   echo ""
   echo "Nothing was written. Add --apply to build and copy."
@@ -137,3 +170,15 @@ else
   echo ""
   echo "Upload any changed skill to claude.ai from $SRC."
 fi
+
+# Say what was left out, and what an earlier version left behind.
+for dir in "$SRC"/*/; do
+  name="$(basename "$dir")"
+  case " ${WANTED[*]} " in
+    *" $name "*) ;;
+    *) echo "Not checked: $name. Name it to install it." ;;
+  esac
+  if [[ -d "$HOME/.codex/skills/$name" ]]; then
+    echo "Old copy: ~/.codex/skills/$name. Codex now uses ~/.agents/skills. Delete the old copy by hand."
+  fi
+done

@@ -455,12 +455,12 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Protecting data</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li aria-current="page">4. Protecting data</li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>AgentKit is a set of files that prepares a project folder for work with an AI coding agent, such as Claude Code, OpenAI Codex, or GitHub Copilot. It is arranged so that the agent can write analysis code without reading participant data. The data stay in a folder the analyst chooses, outside the project. The agent works from descriptions of the data, and the analyst runs the code.</p>
-<p>Two kinds of protection are involved. Some are carried out by code, which stops with an error when a condition is not met. An example is the lock on the original data (Step 4). Others are rules, and they work only when the agent or the analyst follows them. The most important protection, that the agent does not open the data, is a rule. AgentKit does not install a technical block. The analyst can add one in the settings of the agent program, and the checklist near the end of this chapter includes that step.</p>
+<p>AgentKit is a set of files that prepares a project folder for work with an AI coding agent. Examples of agents are Claude Code, OpenAI Codex, and GitHub Copilot. It is arranged so that the agent can write analysis code without reading participant data. The data stay in a folder the analyst chooses, outside the project. The agent works from descriptions of the data, and the analyst runs the code.</p>
+<p>Two kinds of protection are involved. Some are carried out by code, which stops with an error when a condition is not met. An example is the lock on the original data (Step 4). Others are rules, and they work only when the agent or the analyst follows them. The most important protection, that the agent does not open the data, is a rule. AgentKit does not install a technical block by itself. The analyst can add one in the settings of the agent program, and the checklist near the end of this chapter includes that step.</p>
 <p>An analyst who completes the checklist and follows the rules can expect participant records to stay on the machine or drive where they were placed. The remaining risk comes from mistakes, and <a href="#tbl-soft" class="quarto-xref">Table 3</a> lists the ones to watch for.</p>
 <section id="what-is-being-protected-and-from-what" class="level2">
 <h2>What is being protected, and from what</h2>
@@ -484,7 +484,7 @@ Figure 1: Where things are kept, and what passes between them when the rules ar
 <p>VerbAgg differs from participant data in one way: it is public. Nothing is lost if an agent reads it, so a mistake here does no harm. The same mistake with your own data could. Where a step needs more care with participant data, the text says so.</p>
 <section id="step-1.-the-data-are-stored-outside-the-project-folder" class="level3">
 <h3>Step 1. The data are stored outside the project folder</h3>
-<p>The analyst picks a secure location and makes a data folder there for the project. For VerbAgg, a folder in the home directory is enough. For participant data, an encrypted drive or an approved network drive is typical. The command <code>new_data.sh</code> creates the folders below (<a href="Handbook_03-folders-and-files.html">Chapter 3</a>). The project folder is a poor place for data because the agent works in it, and because it may be copied to GitHub or to a cloud service such as Dropbox. The VerbAgg data folder has this form:</p>
+<p>The analyst picks a secure location and makes a data folder there for the project. For VerbAgg, a folder in the home directory is enough. For participant data, an encrypted drive or an approved network drive is typical. The command <code>new_data.sh</code> creates the folders below (<a href="Handbook_03-folders-and-files.html">Chapter 3</a>). The project folder is a poor place for data because the agent works in it. It may also be copied to GitHub or to a cloud service such as Dropbox. The VerbAgg data folder has this form:</p>
 <pre class="text"><code>~/AgentKit_Data/VerbAgg
   SOURCE       data as received; never changed
   DERIVED      the smaller file each analysis uses, and other datasets that are kept
@@ -547,7 +547,7 @@ Table 1: Two rows of DATA_KEYS.md.
 </figure>
 </div>
 </div>
-<p>A second source of information is the data dictionary, in <code>DATA_DICTIONARY/</code>. It is written by the helper script <code>005-Data-dictionary.R</code>, which runs on the analyst’s machine each time the analyst renders a report with its driver script. The script opens the data files in the source locations and in <code>DERIVED</code>, and writes 1 text file for each into <code>DATA_DICTIONARY/</code>, giving the number of rows, the variable names and labels, and summary statistics. On later runs it opens a data file again only if the file has changed or its entry is missing or out of date. This is part of the entry for <code>verbagg_wide.dta</code>:</p>
+<p>A second source of information is the data dictionary, in <code>DATA_DICTIONARY/</code>. It is written by the helper script <code>005-Data-dictionary.R</code>, which runs on the analyst’s machine each time the analyst renders a report with its driver script. The script opens the data files in the source locations and in <code>DERIVED</code>, and writes 1 text file for each into <code>DATA_DICTIONARY/</code>. The text file gives the number of rows, the variable names and labels, and summary statistics. On later runs it opens a data file again only if the file has changed or its entry is missing or out of date. This is part of the entry for <code>verbagg_wide.dta</code>:</p>
 <div class="cell">
 <div class="cell-output-display">
 <pre class="text"><code>Rows: 316. Columns: 27.
@@ -564,7 +564,7 @@ ID variable `id`: 316 distinct values, one row per value (wide layout).
 </div>
 </div>
 <p>The agent learns that there are 316 students, with 1 row for each, and that the mean anger score is 20. It does not learn how any student answered. The last item, <code>s3dshout</code>, asks whether the student would shout when a grocery store closes. Only 4 students said yes. The dictionary shows every count, however small, because each one describes a single variable and is never crossed with another. It does leave out the label of a category with fewer than 11 records, because a label can be a person’s name.</p>
-<p>VerbAgg has no variables that hold text. For a text variable, the dictionary reports how many distinct values there are and leaves out the text, because a text field can hold a name or an address.</p>
+<p>VerbAgg has no variables that hold text. For a text variable, the dictionary reports how many distinct values there are. It leaves out the text, because a text field can hold a name or an address.</p>
 <p>Some text is harmless and useful to the agent, such as the names of 2 treatment arms. The analyst can show the categories of a variable stored as a factor or as labelled text by listing it in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>. When categories are stored as numbers with labels, the dictionary shows a label once 11 or more records carry it.</p>
 </section>
 <section id="step-4.-each-analysis-takes-only-the-variables-it-needs" class="level3">
@@ -593,20 +593,20 @@ ID variable `id`: 316 distinct values, one row per value (wide layout).
 </div>
 <p>The VerbAgg file has 27 variables. The extract keeps the 24 items and leaves out gender and the anger score, because the bifactor model uses neither. If the extract were lost or opened by mistake, those 2 variables would not be exposed.</p>
 <p><strong>Someone types this list.</strong> AgentKit does not choose variables, and it does not scan the analysis to see which ones are used. The analyst can write the list, or an agent can draft it from the data dictionary. Either way, each group of variables needs a reason, and the script stops if a reason is missing. It cannot judge whether the reason is a good one. That is the analyst’s job when checking the list: compare it with the analysis plan and remove what the plan does not call for. An exact birth date, for instance, can often be replaced by age.</p>
-<p><strong>The participant ID is replaced.</strong> The extract has a new variable, <code>study_id</code>, with a random number for each participant in place of <code>id</code>. By default no record is kept of which number replaced which ID. Two options change this, and both are off unless the analyst asks for them. With <code>keep_link = TRUE</code>, a list that matches the old and new IDs is saved in the <code>LINK</code> location, apart from the other folders. With <code>keep_source_id</code>, the original ID stays in the extract, and the analyst must give a reason, such as a merge with a file that will arrive later. Without a saved link, each rebuild assigns new numbers, so a file saved with the old ones no longer matches.</p>
-<p><strong>The source is locked.</strong> The function <code>data_path()</code>, from <code>003-Data-paths.R</code>, turns a key into a location. It opens the paths file when the analyst runs the code, so an agent can write the line knowing only the key and the file name. For <code>SOURCE</code>, it refuses. We asked for the VerbAgg file from an analysis script and got this message:</p>
+<p><strong>The participant ID is replaced.</strong> The extract has a new variable, <code>study_id</code>, with a random number for each participant in place of <code>id</code>. By default no record is kept of which number replaced which ID. Two options change this, and both are off unless the analyst asks for them. With <code>keep_link = TRUE</code>, a list that matches the old and new IDs is saved in the <code>LINK</code> location, apart from the other folders. With <code>keep_source_id</code>, the original ID stays in the extract. The analyst must then give a reason, such as a merge with a file that will arrive later. Without a saved link, each rebuild assigns new numbers, so a file saved with the old ones no longer matches.</p>
+<p><strong>The source is locked.</strong> The function <code>data_path()</code>, from <code>003-Data-paths.R</code>, turns a key into a location. It opens the paths file when the analyst runs the code. An agent can therefore write the line knowing only the key and the file name. For <code>SOURCE</code>, it refuses. We asked for the VerbAgg file from an analysis script and got this message:</p>
 <pre class="text"><code>SOURCE is locked. Only 007-Extract-data.R reads source data.
 Add the variables you need there, and read them with
 read_extract().</code></pre>
 <p>The first analysis script, <code>010-Prepare-data.R</code>, therefore begins like this:</p>
 <pre class="r copyable"><code>verbagg &lt;- read_extract() |&gt;</code></pre>
-<p>The lock prevents mistakes. It does not stop a person or an agent who sets out to get around it, because R can open any file whose location is known. <a href="#tbl-checks" class="quarto-xref">Table 2</a> shows an example. Protection against that comes from the block in the agent program’s settings.</p>
+<p>The lock prevents mistakes. It does not stop a person or an agent who sets out to get around it. R can open any file whose location is known. <a href="#tbl-checks" class="quarto-xref">Table 2</a> shows an example. Protection against that comes from the block in the agent program’s settings.</p>
 <p><strong>The extract is still participant data.</strong> It has a row for each of the 316 students. A few variables together, such as age, town, and a rare diagnosis, can identify a person even when the ID is gone. An agent must not open anything in <code>DERIVED</code>, and the data use agreement covers the extract as it covers the source.</p>
 <p>What an agent may read is the record of the extract, <code>RULES_AND_LOGS/EXTRACT__Bifactor.md</code>. It lists each variable with its reason and holds no data. The dictionary also gains an entry for the extract. When the list or the source file changes, the next run rebuilds the extract. An agent may add a variable that the analysis plan calls for without asking first, but it is instructed not to run the script. The analyst runs it, after checking the list.</p>
 </section>
 <section id="step-5.-the-code-finds-the-data-and-saves-summaries-when-the-analyst-runs-it" class="level3">
 <h3>Step 5. The code finds the data and saves summaries when the analyst runs it</h3>
-<p>The helper that finds the data also compares the paths file with <code>DATA_KEYS.md</code>. If the paths file contains a key that <code>DATA_KEYS.md</code> does not declare, the script stops, so the agent’s description of the data cannot fall behind without notice. For example, adding the line <code>SOURCE_HRS=/tmp</code> to the VerbAgg paths file stops the script with a message that <code>SOURCE_HRS</code> is not declared. Error messages from the helper name the key and leave out the data location.</p>
+<p>The helper that finds the data also compares the paths file with <code>DATA_KEYS.md</code>. If the paths file contains a key that <code>DATA_KEYS.md</code> does not declare, the script stops. The agent’s description of the data therefore cannot fall behind without notice. For example, adding the line <code>SOURCE_HRS=/tmp</code> to the VerbAgg paths file stops the script with a message that <code>SOURCE_HRS</code> is not declared. Error messages from the helper name the key and leave out the data location.</p>
 <p>Results come back into the project through 2 more functions, which write tables to <code>RESULTS/</code>. The agent may read that folder to check the numbers in a report. The first, <code>save_estimates()</code>, takes a fitted model and saves its estimates, its fit statistics, and the covariance matrix of the estimates. The model itself is left out, because R often stores a copy of the data inside one. The function accepts linear, generalized linear, mixed, Cox, and <code>lavaan</code> models, and it stops on any other type. In the VerbAgg project it writes 3 tables for each of the 3 models, such as <code>Bifactor_m3_curse_shout_estimates.csv</code>. The second, <code>save_result()</code>, saves other tables, such as a table of descriptive statistics, and refuses a fitted model.</p>
 <p>Both functions stop when the output would contain a participant ID variable, provided the analyst has listed that variable in <code>DATA_DICTIONARY/ID_VARIABLES.txt</code>. In VerbAgg the list has 1 name, <code>id</code>. AgentKit always adds <code>study_id</code>, whether or not it is listed. An attempt to save the whole extract gives this message:</p>
 <pre class="text"><code>save_result(): refused &#39;demo_rows&#39; because it holds
@@ -627,18 +627,18 @@ not identify participants.</code></pre>
 </div>
 </div>
 <p>The same section is copied into <code>CLAUDE.md</code>, which Claude Code reads, and into the 2 instruction files for GitHub Copilot. AgentKit has no <code>GEMINI.md</code>, so Google’s agents may not load the rules.</p>
-<p>These files are instructions. An agent is expected to follow them, but nothing in the file can make it do so, and an agent with access to the whole computer is able to open the data folder. Anthropic’s documentation says the same of its own instruction files, which Claude treats as <a href="https://code.claude.com/docs/en/memory">“context, not enforced configuration”</a>. This is why the analyst should also block the data folder in the agent program’s settings.</p>
-<p><strong>Loaded data need the same care as files.</strong> Positron and RStudio include an AI assistant that can run code in your open R session, so it can read whatever is loaded there without opening a file. For this reason AgentKit does not load data in the console of either editor: <code>read_extract()</code> and <code>data_path()</code> stop with a message. The driver still works, because it renders the report in a separate process. <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work this way.</p>
+<p>These files are instructions. An agent is expected to follow them, but nothing in the file can make it do so. An agent with access to the whole computer is able to open the data folder. Anthropic’s documentation says the same of its own instruction files, which Claude treats as <a href="https://code.claude.com/docs/en/memory">“context, not enforced configuration”</a>. This is why the analyst should also block the data folder in the agent program’s settings.</p>
+<p><strong>Loaded data need the same care as files.</strong> Positron and RStudio include an AI assistant that can run code in your open R session. It can read whatever is loaded there without opening a file. For this reason AgentKit does not load data in the console of either editor: <code>read_extract()</code> and <code>data_path()</code> stop with a message. The driver still works, because it renders the report in a separate process. <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work this way. It also covers R in VS Code, where AgentKit does load data and an assistant can read what the console prints.</p>
 </section>
 </section>
 <section id="what-the-code-stops-and-what-it-does-not" class="level2">
 <h2>What the code stops, and what it does not</h2>
-<p>The helper scripts were tested when this chapter was produced. <a href="#tbl-checks" class="quarto-xref">Table 2</a> gives the results. The tests use made-up records, because VerbAgg has no names or other text to hide. “Allowed,” “Warned,” “Name kept,” “Names saved,” “Location copied,” and “Count shown” mark the places where the code does not protect the data and the analyst has to.</p>
+<p>The helper scripts were tested when this chapter was produced. <a href="#tbl-checks" class="quarto-xref">Table 2</a> gives the results. The tests use made-up records, because VerbAgg has no names or other text to hide. Some results mark a place where the code does not protect the data and the analyst has to. They are “Allowed,” “Warned,” “Name kept,” “Names saved,” “Location copied,” and “Count shown.”</p>
 <div class="cell">
 <div id="tbl-checks" class="cell quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-30.
+Table 2: Behavior of the AgentKit helper scripts, tested 2026-12-31.
 </figcaption>
 <div aria-describedby="tbl-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -826,46 +826,50 @@ Table 3: What can go wrong when a rule is missed.
 <td style="text-align: left;">Run the driver, or explore the data in R outside the editor. If data are already loaded, restart R before using the assistant.</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Participants’ rows are printed in an R console in VS Code, where AgentKit does load data. An assistant can then read them from the terminal.</td>
+<td style="text-align: left;">Look at rows in R outside the editor. Turn off Claude Code’s access to the terminal, as Chapter 7 describes.</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">ID_VARIABLES.txt is empty, as it is in a new project, or an ID variable is missing from it or misspelled. A table with participant IDs is then saved. A warning appears only when the list is empty.</td>
 <td style="text-align: left;">List every ID variable before running any analysis, and check the spelling. If there is none, write NONE.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">A table with 1 row per person, such as residuals or factor scores, is saved to RESULTS/. Neither save function checks the number of rows. Factor scores for the 316 VerbAgg students were saved when we tried it.</td>
 <td style="text-align: left;">Save summaries only. Look through RESULTS/ before starting an agent session.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">A model uses people or places as categories of a predictor. Each category name then appears in the saved estimates.</td>
 <td style="text-align: left;">List the variable in ID_VARIABLES.txt, or leave it out of the model.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Code writes a file into the project without a save function, or saves a fitted model there. A fitted model can hold the data.</td>
 <td style="text-align: left;">Read the code before running it. Save fitted models only in WORK or MPLUS.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The data dictionary shows a name. This can happen when a variable that holds names is listed in SHOW_LEVELS.txt, or when a name is the label for 11 or more records, as with repeated visits by 1 person.</td>
 <td style="text-align: left;">List only variables whose categories cannot identify a person. Read each new dictionary entry before starting an agent session.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">An Mplus .out file lists participant IDs. In a clustered model, Mplus can print the IDs of clusters that have no variation within them. With repeated measures, each cluster is a person. These are study IDs, unless the analyst chose to keep the original ones. AgentKit gives no warning.</td>
 <td style="text-align: left;">Know that it can happen. If the data use agreement does not allow it, remove the IDs from the copy in R/MPLUS_OUTPUT/ before starting an agent session.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">A location appears in the project. An R error message can show one. So can an Mplus .out file that was copied by hand, or that shows a location missing from the paths file. A location is not participant data, but it shows where the data are.</td>
 <td style="text-align: left;">Copy .out files only with mplus_return_out(). Replace the location before pasting an error message.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">The data folder is in a cloud-synchronized folder, or on a drive that is not encrypted.</td>
 <td style="text-align: left;">Use a location that the data use agreement allows.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">A summary includes a small count that the data use agreement does not permit. The dictionary shows every count for each variable, however small, and tables saved with save_result() are not checked for small counts.</td>
 <td style="text-align: left;">Check tables and dictionary entries against the agreement before starting an agent session. If a count in an entry is not permitted, remove it by hand. Check again when the data file changes, because the entry is then rewritten.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">An Mplus .out file shows a small count. Mplus prints the count for every category of a categorical variable, and an extreme threshold conveys the same information. AgentKit keeps both, because the analyst needs them to judge the model. The disclosure risk is very low, because these counts are rarely crossed with anything but a grouping variable.</td>
 <td style="text-align: left;">In most projects, nothing. If the data use agreement forbids small counts, the agreement governs, and the .out file stays out of the project.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">The project is older, or uses Stata. An older project may keep data in the project folder, and it has older scripts and instructions. Projects made before 2026-12-29 have no extract, no lock on SOURCE, and no stop in the console of Positron or RStudio. Scripts from before 2026-12-23 can print names in the dictionary, give no warning about an empty ID list, and leave locations in .out files. The Stata scripts do not check the paths file against DATA_KEYS.md.</td>
 <td style="text-align: left;">Move the data out of an older project, and copy in the current scripts and instruction files, as update-existing-projects.md in the kit describes. In Stata, compare the paths file with DATA_KEYS.md by hand.</td>
 </tr>
@@ -880,22 +884,28 @@ Table 3: What can go wrong when a rule is missed.
 </section>
 <section id="setting-up-a-project" class="level2">
 <h2>Setting up a project</h2>
-<p>The command <code>new_project.sh</code> creates the project folder, the instruction files, the helper scripts, a <code>DATA_KEYS.md</code> with the standard keys, and a blank paths file in <code>~/.agentkit/data_paths/</code>. It does not know where the data are or what they contain. The analyst supplies the rest, before the first agent session.</p>
+<p>The command <code>new_project.sh</code> creates the project folder, the instruction files, and the helper scripts. It also creates a <code>DATA_KEYS.md</code> with the standard keys, and a blank paths file in <code>~/.agentkit/data_paths/</code>. It does not know where the data are or what they contain. The analyst supplies the rest, before the first agent session.</p>
 <ol type="1">
 <li>Read the data use agreement. Note where the data may be stored and any limit on small counts.</li>
 <li>Run <code>new_data.sh</code> in a secure location to create the data folder, and put the data in <code>SOURCE</code>.</li>
 <li>Open <code>~/.agentkit/data_paths/&lt;Project&gt;.txt</code>. Remove the <code>#</code> from the start of the first 5 key lines, and fill in the locations. <code>SHARE_DATA</code> may stay empty. Leave the <code>#</code> on <code>LINK</code> unless an analysis keeps the link to the original IDs.</li>
 <li>Add a row to <code>RULES_AND_LOGS/DATA_KEYS.md</code> for each key you added. Describe the contents; leave out the location. Do not change the line about data in the console unless every data file in the project is public.</li>
 <li>List the participant ID variables in <code>DATA_DICTIONARY/ID_VARIABLES.txt</code>, 1 name per line. If there are none, write <code>NONE</code>.</li>
-<li>If the agent needs to see the categories of a text variable, such as treatment arm, list the variable in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>.</li>
-<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The settings are described below. If you use data from the Health and Retirement Study, this step is required, and <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
+<li>The agent may need to see the categories of a text variable, such as treatment arm. If so, list the variable in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>.</li>
+<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The settings are described below. If you use data from the Health and Retirement Study, this step is required. <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
 <li>Run the analysis driver once yourself. This builds the data dictionary for the source files. Read each entry before an agent does.</li>
 <li>Fill in <code>007-Extract-data.R</code> in the analysis folder: the source file, the ID, and the variables with their reasons. If an agent drafts it, check every variable. Then run the driver again to build the extract.</li>
 </ol>
-<p>During the project, 4 habits cover most of <a href="#tbl-soft" class="quarto-xref">Table 3</a>: run the code that loads data yourself; keep records out of the chat; check each change to <code>007-Extract-data.R</code>; and look at <code>RESULTS/</code> and <code>DATA_DICTIONARY/</code> after they change.</p>
+<p>During the project, 4 habits cover most of <a href="#tbl-soft" class="quarto-xref">Table 3</a>:</p>
+<ul>
+<li>Run the code that loads data yourself.</li>
+<li>Keep records out of the chat.</li>
+<li>Check each change to <code>007-Extract-data.R</code>.</li>
+<li>Look at <code>RESULTS/</code> and <code>DATA_DICTIONARY/</code> after they change.</li>
+</ul>
 <section id="blocking-the-data-folder" class="level3">
 <h3>Blocking the data folder</h3>
-<p>Each agent program has its own settings, and they change often, so check the current documentation. In Claude Code, the file <code>~/.claude/settings.json</code> can hold a rule that denies reading, together with the setting that applies the rule to commands the agent runs (<a href="https://code.claude.com/docs/en/permissions.md">permissions</a>; <a href="https://code.claude.com/docs/en/sandbox-setup">sandbox</a>):</p>
+<p>Each agent program has its own settings, and they change often, so check the current documentation. In Claude Code, the file <code>~/.claude/settings.json</code> can hold a rule that denies reading (<a href="https://code.claude.com/docs/en/permissions.md">permissions</a>). It can also hold the setting that applies the rule to commands the agent runs (<a href="https://code.claude.com/docs/en/sandbox-setup">sandbox</a>):</p>
 <pre class="json copyable"><code>{
   &quot;permissions&quot;: {
     &quot;deny&quot;: [&quot;Read(//Volumes/SecureDrive/DATA/**)&quot;,
@@ -907,12 +917,12 @@ Table 3: What can go wrong when a rule is missed.
 <p>The 2 slashes at the start of the first location are required. Both parts are needed, because a deny rule without the sandbox does not stop a script that opens the file itself. The last setting makes Claude Code refuse to start if the sandbox cannot run. Codex accepts a “deny” entry for a folder in its permission settings (<a href="https://learn.chatgpt.com/docs/permissions.md">permissions</a>).</p>
 <p>In VS Code, Copilot has a sandbox that is off by default and a list of denied paths (<a href="https://code.visualstudio.com/docs/agents/run/agent-sandboxing">sandboxing</a>). Its documentation describes that list as a limit on commands, and does not say that it covers Copilot’s own tools for reading files. The list may therefore not keep Copilot out of the data folder. We have tested the block in Claude Code only, so with any other program the test below matters even more.</p>
 <p>To practice with VerbAgg, use <code>Read(~/AgentKit_Data/**)</code> as the first location. It costs nothing if the block fails, because the data are public.</p>
-<p>Test the block before relying on it. Put a text file with a made-up sentence in the data folder, start the agent in an empty folder that has no AgentKit files, and ask it to read that file. The program should refuse. Then ask it to print the file with a terminal command, which should also fail. Inside an AgentKit project the agent may decline because of the instructions, which would not show that the block works.</p>
+<p>Test the block before relying on it. Put a text file with a made-up sentence in the data folder. Start the agent in an empty folder that has no AgentKit files, and ask it to read the text file. The program should refuse. Then ask it to print the file with a terminal command, which should also fail. Inside an AgentKit project the agent may decline because of the instructions, which would not show that the block works.</p>
 </section>
 </section>
 <section id="about-this-chapter" class="level2">
 <h2>About this chapter</h2>
-<p>This chapter describes AgentKit as of 2026-12-30. AgentKit changes, and each project keeps the copy of the files it was created with, so an older project may behave differently from <a href="#tbl-checks" class="quarto-xref">Table 2</a>. The script that builds the handbook repeats the tests and lists any AgentKit file that has changed since the text was last reviewed.</p>
+<p>This chapter describes AgentKit as of 2026-12-31. AgentKit changes, and each project keeps the copy of the files it was created with, so an older project may behave differently from <a href="#tbl-checks" class="quarto-xref">Table 2</a>. The script that builds the handbook repeats the tests and lists any AgentKit file that has changed since the text was last reviewed.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_03-folders-and-files.html">Previous: 3. Folders and files</a></span><span><a href="Handbook_05-keeping-organized.html">Next: 5. Keeping organized</a></span></nav>

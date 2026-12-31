@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Keeping organized</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li aria-current="page">5. Keeping organized</li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -467,7 +467,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <blockquote>
 <p>Log this session.</p>
 </blockquote>
-<p>The rules in <code>AGENTS.md</code> tell the agent what to do next. It adds a dated entry to the end of <code>RULES_AND_LOGS/SESSION_LOGS.md</code>. The entry covers decisions and their reasons, choices about the data that the code does not explain, approaches that were tried and dropped, and open questions. It leaves out routine steps. Each entry ends with a short status. This is an example of what an entry for the VerbAgg project could look like:</p>
+<p>The rules in <code>AGENTS.md</code> tell the agent what to do next. It adds a dated entry to the end of <code>RULES_AND_LOGS/SESSION_LOGS.md</code>. The entry covers decisions and their reasons, and choices about the data that the code does not explain. It also covers approaches that were tried and dropped, and open questions. It leaves out routine steps. Each entry ends with a short status. This is an example of what an entry for the VerbAgg project could look like:</p>
 <pre class="text"><code>## 2026-12-28
 
 Decisions
@@ -542,17 +542,20 @@ links:
 </tr>
 </tbody>
 </table>
-<p>Two habits keep the file useful. Leave a field blank if you have nothing to put there. Do not add dates or progress notes, because those belong in the session log, where they will be kept up to date. <code>project.yml</code> must never contain the location of data.</p>
+<p>Two habits keep the file useful. Leave a field blank if you have nothing to put there. Do not add dates or progress notes. Those belong in the session log, where they will be kept up to date. <code>project.yml</code> must never contain the location of data.</p>
 <section id="is-it-worth-filling-in" class="level3">
 <h3>Is it worth filling in?</h3>
-<p>With 1 or 2 projects, it matters little. The benefit comes when you have many. A program can read every <code>project.yml</code> on your computer and make a list of your projects, with the latest status taken from each session log. AgentKit’s author uses a program like this. It is written for one computer and is not part of the public kit, but the fields are plain text, so you or an agent could write your own.</p>
+<p>With 1 or 2 projects, it matters little. The benefit comes when you have many. A program can read every <code>project.yml</code> on your computer and make a list of your projects, with the latest status taken from each session log. AgentKit’s author uses a program like this. It is written for one computer and is not part of the public kit. The fields are plain text, so you or an agent could write your own program.</p>
 </section>
 <section id="letting-an-agent-fill-it-in" class="level3">
 <h3>Letting an agent fill it in</h3>
-<p>AgentKit includes a skill for this task. A skill is a file of instructions that an agent loads when a particular task comes up. Install the skills once per computer:</p>
+<p>AgentKit includes a skill for this task, named <code>project-yml</code>. A skill is a file of instructions that an agent loads when a particular task comes up. Install it once per computer:</p>
 <pre class="zsh copyable"><code>install_skills.sh
 install_skills.sh --apply</code></pre>
-<p>The first command lists what would be installed and changes nothing. The second installs it, for Claude Code, Codex, and GitHub Copilot. The kit has 3 skills, and the other 2 describe how AgentKit’s author writes. If you do not want them, delete <code>my-writing-style</code> and <code>grant-proposal-writing</code> from the <code>skills</code> folder in your home folder’s <code>.claude</code>, <code>.codex</code>, and <code>.copilot</code> folders afterward.</p>
+<p>The first command lists what would change and writes nothing. The second installs <code>project-yml</code> for Claude Code, Codex, and GitHub Copilot.</p>
+<p>The kit has 2 more skills, <code>my-writing-style</code> and <code>grant-proposal-writing</code>. They describe how AgentKit’s author writes, so the script installs them only when you name them:</p>
+<pre class="zsh copyable"><code>install_skills.sh --apply my-writing-style grant-proposal-writing</code></pre>
+<p>Versions of the script from before December 31, 2026 installed all 3 skills. They also put the Codex copies in <code>~/.codex/skills</code>, and Codex now uses <code>~/.agents/skills</code>. If you used an older version, run the script again. It names each old Codex copy, and you delete those by hand.</p>
 <p>Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything. You can also skip the skill and edit <code>project.yml</code> yourself.</p>
 </section>
 </section>

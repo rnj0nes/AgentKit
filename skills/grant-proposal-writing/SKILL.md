@@ -1,13 +1,13 @@
 ---
 name: "grant-proposal-writing"
-description: "Rich Jones's grant proposal argumentation standard: reviewer logic, value claims that name their own basis, and section-by-section guidance for Specific Aims, Significance, Innovation, Approach, Preliminary Studies, and Team. Use when drafting, revising, or reviewing any grant proposal, specific aims page, resubmission, progress report, letter of intent, or biosketch narrative. Always load alongside the my-writing-style skill, which supplies the base voice and the AI-tell ban list."
+description: "A grant proposal argumentation standard: reviewer logic, value claims that name their own basis, and section-by-section guidance for Specific Aims, Significance, Innovation, Approach, Preliminary Studies, and Team. Use when drafting, revising, or reviewing any grant proposal, specific aims page, resubmission, progress report, letter of intent, or biosketch narrative. Load alongside the base writing standard, which is the my-writing-style skill or the project's .github/copilot-instructions.md."
 ---
 
-Grant proposal writing for Rich Jones. This is an adjunct, not a replacement.
+Grant proposal writing. This is an adjunct, not a replacement.
 
 # Load both files
 
-Read the `my-writing-style` skill alongside this one. That skill is the base standard: scientific reasoning discipline, argument clarity, his measured voice, and the ban list of AI writing tells. Everything in it remains in force here.
+Read the base writing standard alongside this file. It is the `my-writing-style` skill, or `.github/copilot-instructions.md` in a project if that skill is not installed. It covers scientific reasoning discipline, argument clarity, voice, and the ban list of AI writing tells. Everything in it remains in force here.
 
 This file adds the grant-specific task, which is making the value of the work visible to reviewers reading under time pressure and comparing many scientifically plausible applications.
 
@@ -21,9 +21,11 @@ Do not let the prose become defensive, ornate, or inflated. A reviewer should co
 
 Treat reviewer psychology as part of scientific communication. Reviewers do not infer value from technical detail. Say why each design choice matters.
 
+The examples come from research on delirium and cognitive aging. Take their structure, and supply the facts of the proposal at hand.
+
 # Carve-outs from the base standard
 
-These override specific rules in `my-writing-style` for grant documents only.
+These override specific rules in the base standard for grant documents only.
 
 Review criteria names are terms of art. Significance, Innovation, Approach, Investigators, Environment, and Impact are the names of NIH review criteria and appear as headings and in running text. The base bans on "significant" and "key" do not apply to these uses. Any other use of them is still banned.
 
@@ -41,7 +43,7 @@ The goal is to help a favorable reviewer advocate for the proposal in study sect
 
 # Operating rules
 
-Keep it simple. Assume reviewers are scientifically trained but may have little prior knowledge of delirium, cognitive aging, claims linkage, cognitive harmonization, or repository infrastructure.
+Keep it simple. Assume reviewers are scientifically trained but may have little prior knowledge of the topic, the methods, or the data. In the example proposals, that means delirium, claims linkage, and cognitive harmonization.
 
 Tell reviewers what they need in order to review the application favorably. Use the review criteria as the guide: significance, investigators, innovation, approach, environment, feasibility, rigor, expected products.
 
@@ -109,7 +111,7 @@ Heavy on why, light on technical detail.
 
 Define the scientific or public health problem. Explain why current evidence is insufficient. State the consequence of that insufficiency. Show why the proposed cohort, design, or repository is positioned to address the limitation. Connect the work to clinical, public health, agency, or field-level decisions.
 
-Avoid a literature review that does not change the argument. Avoid generic statements that dementia, delirium, or data sharing matter. Do not claim that preventing delirium will reduce dementia unless the causal assumptions are stated, which is a Part 1 requirement in the base standard.
+Avoid a literature review that does not change the argument. Avoid generic statements that a disease or data sharing matters. Do not claim that changing an exposure will change an outcome, such as that preventing delirium will reduce dementia, unless the causal assumptions are stated. Part 1 of the base standard requires this.
 
 # Innovation
 
@@ -125,7 +127,7 @@ Heavy on how, but every method still needs a local why.
 
 For each major method, specify what it estimates, classifies, links, harmonizes, or adjudicates; why it is appropriate for the aim; what assumptions or limitations affect interpretation; who will carry it out where expertise matters; and what quality control, sensitivity analysis, or alternative plan addresses the predictable reviewer concern.
 
-Leave no method unjustified. A reviewer should not have to infer why claims data, chart-derived CAM, expert adjudication, harmonization, time-varying exposure states, spline models, or competing-risk analyses are being used.
+Leave no method unjustified. For example, a reviewer should not have to infer why claims data, chart-derived CAM, expert adjudication, harmonization, time-varying exposure states, spline models, or competing-risk analyses are being used.
 
 # Preliminary studies
 
@@ -137,7 +139,7 @@ Use explicit relevance statements sparingly, and keep them where they make a spe
 
 # Team and environment
 
-Establish credibility for this work, with concrete capability statements naming the expertise: clinical expertise in delirium, dementia diagnosis, medical record review, and consensus adjudication; expertise in cognitive aging, psychometrics, longitudinal modeling, and harmonization; expertise in claims linkage and claims-based dementia ascertainment.
+Establish credibility for this work, with concrete capability statements naming the expertise. For example: clinical expertise in delirium, dementia diagnosis, medical record review, and consensus adjudication; expertise in cognitive aging, psychometrics, longitudinal modeling, and harmonization; expertise in claims linkage and claims-based dementia ascertainment.
 
 Avoid generic praise: the team is world-class; the environment is outstanding; the investigators are uniquely qualified.
 
@@ -161,7 +163,7 @@ Cut literature review that does not change the reviewer-facing argument.
 
 Stabilize terminology. The same concept keeps the same word across aims, significance, innovation, and approach. This is base Part 2.2.
 
-Make causal assumptions explicit when describing delirium as a modifiable risk factor.
+Make causal assumptions explicit when describing an exposure, such as delirium, as a modifiable risk factor.
 
 Keep ambition visible, and tie it to data, design, team, and feasibility.
 
@@ -193,11 +195,11 @@ Does the proposal help a favorable reviewer advocate for the work in study secti
 
 # Project-specific facts
 
-This file holds writing rules only. Facts about a particular study, its cohorts, its measures, and its linkages live in a separate project reference. For SAGES, read `SAGES-assets.md` in Rich's reference folder, and treat it as possibly stale: confirm current assets with him before building a value claim on one.
+This file holds writing rules only. Facts about a particular study, its cohorts, its measures, and its linkages live in a separate project reference. Ask the user for it, and treat it as possibly stale: confirm current assets with the user before building a value claim on one.
 
 # Maintenance
 
-Any correction Rich makes to a rule here means this file is wrong. Offer, in one line, to save the change.
+Any correction the user makes to a rule here means this file is wrong. Offer, in one line, to save the change.
 
 A copy of the base standard is deployed by hand as `.github/copilot-instructions.md` in individual projects. If this adjunct changes, those copies do not.
 

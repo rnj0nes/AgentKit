@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Quick start</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li aria-current="page">1. Quick start</li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -467,7 +467,7 @@ describes them in full.</span> The report fits a bifactor model to 24 questionna
 <h2>Before you begin: one rule</h2>
 <div class="rule">
 <p><strong>An AI agent must not read participant data.</strong> When an agent opens a file, the contents are sent to a company’s server. Reading is the same as uploading.</p>
-<p><strong>VerbAgg is an exception, because it is public.</strong> Anyone can download these data, so nothing is lost if an agent reads them. Do not carry the exception over to your own data. With participant data, keep the agent out of the data folder and run every script that loads data yourself.</p>
+<p><strong>VerbAgg is an exception, because it is public.</strong> Anyone can download these data, so nothing is lost if an agent reads them. Do not carry the exception over to your own data. With participant data, keep the agent out of the data folder and run every script that loads data yourself. AgentKit calls this rule the prime directive.</p>
 </div>
 <p>The steps below follow the rule even though VerbAgg does not require it. That way, the habits you practice here are the ones you need later. <a href="Handbook_04-protecting-data.html">Chapter 4</a> explains how the protection works and where it can fail.</p>
 </section>
@@ -477,10 +477,10 @@ describes them in full.</span> The report fits a bifactor model to 24 questionna
 <ol type="1">
 <li><strong>R</strong> runs the analysis. Download it from <a href="https://cran.r-project.org/bin/macosx/">CRAN</a>. Choose the version for your Mac’s processor, which is named under About This Mac in the Apple menu.</li>
 <li><strong>Quarto</strong> turns text and R code into a report. Download it from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</li>
-<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. RStudio and Positron also work, but they carry 1 added risk. Both offer an AI assistant that can run code in your open R session, so it can read any data loaded there. AgentKit’s own functions do not load data in the console of either editor, and <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in them. No editor is secure by itself. Whichever one you choose, block your agent program from the data folder before you use participant data (<a href="Handbook_04-protecting-data.html">Chapter 4</a>).</li>
+<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. RStudio and Positron also work, but they carry 1 added risk. Both offer an AI assistant that can run code in your open R session, so it can read any data loaded there. AgentKit’s own functions do not load data in the console of either editor, and <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in them. It also has 2 rules for running R line by line in VS Code. No editor is secure by itself. Whichever one you choose, block your agent program from the data folder before you use participant data (<a href="Handbook_04-protecting-data.html">Chapter 4</a>).</li>
 </ol>
 <p>You may also need <strong>Git</strong>, a program that copies code from GitHub and records changes to it. A new Mac does not include it. Git is part of Apple’s command line developer tools, which are free, and Step 2 shows how to check for it and install it. You need Git if you choose to fork AgentKit in Step 3, or to install <code>pdf2llm</code> in <a href="Handbook_06-other-programs.html">Chapter 6</a>. You do not need it if you download AgentKit as a ZIP file.</p>
-<p><strong>Mplus</strong> is a commercial program for latent variable models. AgentKit does not require it, but the full VerbAgg example does. The example fits 1 of its models in <a href="https://www.statmodel.com/">Mplus</a> as well as in R, and that part teaches a lesson about data. Mplus reads a text file with a row for each participant, and the example shows how to keep that file out of the project. If you do not have Mplus, you can still follow every step. Your report will have the results from R and leave out the Mplus sections. The free <a href="https://www.statmodel.com/demo.html">demo version</a> of Mplus is not enough, because it accepts at most 6 dependent variables and the example has 24.</p>
+<p><strong>Mplus</strong> is a commercial program for latent variable models. AgentKit works without it, but the full VerbAgg example needs it. The example fits 1 of its models in <a href="https://www.statmodel.com/">Mplus</a> as well as in R, and that part teaches a lesson about data. Mplus reads a text file with a row for each participant, and the example shows how to keep that file out of the project. If you do not have Mplus, you can still follow every step. Your report will have the results from R and leave out the Mplus sections. The free <a href="https://www.statmodel.com/demo.html">demo version</a> of Mplus is not enough, because it accepts at most 6 dependent variables and the example has 24.</p>
 <p><a href="https://www.libreoffice.org/download/">LibreOffice</a> is optional and free. AgentKit uses it to prevent a warning that Word can show when it opens a Quarto document.</p>
 <p>You also need an account with an AI agent to do Step 9, but not to do the steps before it.</p>
 </section>
@@ -564,7 +564,7 @@ MPLUS=~/AgentKit_Data/VerbAgg/MPLUS</code></pre>
 <h2>Step 7. Add the example analysis</h2>
 <p>A new project contains blank templates. For this example, the analysis has already been written, and it comes with AgentKit. Copy it into the project:</p>
 <pre class="zsh copyable"><code>cp -R ~/AgentKit/examples/VerbAgg/. ~/Projects/VerbAgg/</code></pre>
-<p>This adds a folder named <code>R/Bifactor</code>, which holds the scripts and the text of the report. Open 1 of the scripts, <code>007-Extract-data.R</code>, and read it before you go on. It lists the 24 questionnaire items that the analysis uses, and a reason for including them. Someone typed that list. The other scripts can use only the variables in it, so a data set with hundreds of variables is cut down to the few that an analysis needs. In your own project, you or your agent will write this list, and you will check it.</p>
+<p>This adds a folder named <code>R/Bifactor</code>, which holds the scripts and the text of the report. Open 1 of the scripts, <code>007-Extract-data.R</code>, and read it before you go on. It lists the 24 questionnaire items that the analysis uses, and a reason for including them. Someone typed that list. The other scripts can use only the variables in it. A data set with hundreds of variables is therefore cut down to the few that an analysis needs. In your own project, you or your agent will write this list, and you will check it.</p>
 <p>The copy also adds a second analysis, <code>ItemModel</code>, in the <code>R</code> and <code>Stata</code> folders. It is optional and needs Stata, and <a href="Handbook_06-other-programs.html#stata">Chapter 6</a> describes it. You can ignore it for now.</p>
 <p>The last files are the references and the name of the participant ID variable. The ID is listed so that AgentKit can stop a table of individual participants from being saved in the project.</p>
 </section>
@@ -577,10 +577,10 @@ MPLUS=~/AgentKit_Data/VerbAgg/MPLUS</code></pre>
 <p>Now run the driver, the script that builds the whole report:</p>
 <pre class="zsh copyable"><code>cd ~/Projects/VerbAgg
 Rscript R/Bifactor/manuscript_Driver.R</code></pre>
-<p>The first run installs more packages and can take 10 minutes or longer. Later runs are much faster. The driver copies the 24 items from the data file to a smaller file, called the extract. From that file it fits 3 models in R, fits the third again in Mplus if you have it, draws a figure, and writes the report. When it finishes, it prints a line that begins with <code>Built</code>. Open the folder that holds the finished report:</p>
+<p>The first run installs more packages and can take 10 minutes or longer. Later runs are much faster. The driver copies the 24 items from the data file to a smaller file, called the extract. From that file it fits 3 models in R, and it fits the third again in Mplus if you have it. Then it draws a figure and writes the report. When it finishes, it prints a line that begins with <code>Built</code>. Open the folder that holds the finished report:</p>
 <pre class="zsh copyable"><code>open REPORTS</code></pre>
 <p>The Word file has the analysis name and today’s date in its name. In the table of model fit, the row for the third model should show a CFI of .837 and an RMSEA of .092. If your numbers match, everything works.</p>
-<p>The report names Rich Jones as its author, because the example is Rich’s analysis. If you adapt it for your own work, open <code>R/Bifactor/manuscript_Control.qmd</code> and put your name on the <code>author</code> line near the top.</p>
+<p>The report names Rich Jones as its author, because the example is Rich’s analysis. If you adapt it for your own work, open <code>R/Bifactor/manuscript_Control.qmd</code>. Put your name on the <code>author</code> line near the top.</p>
 <p>Look in 3 more folders to see what the run left behind. <code>RESULTS/</code> has the numbers in the report, as small tables that an agent may read. <code>DATA_DICTIONARY/</code> describes the data file and the extract: variable names, labels, and summary statistics, with no individual’s answers. <code>RULES_AND_LOGS/</code> has a new file, <code>EXTRACT__Bifactor.md</code>, which lists each variable in the extract and why it is there.</p>
 <p>The extract itself is with your data, in <code>~/AgentKit_Data/VerbAgg/DERIVED</code>. It has a row for each student, so with your own data the agent must not open it either.</p>
 <p>If you have Mplus, see where its files went:</p>
@@ -654,7 +654,7 @@ ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
 </tr>
 <tr class="even">
 <td><code>_AgentKit not found</code></td>
-<td>The folder is not at <code>~/AgentKit</code>. Move it there, or correct the <code>AGENT_KIT</code> line in <code>~/.zshrc</code>.</td>
+<td>The <code>AGENT_KIT</code> line in <code>~/.zshrc</code> names the wrong folder. The message shows an example of a correct line. Fix the line, then open a new Terminal window.</td>
 </tr>
 <tr class="odd">
 <td><code>already exists</code></td>

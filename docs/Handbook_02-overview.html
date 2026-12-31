@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Overview</h1>
-<p class="byline">Rich Jones · December 30, 2026</p>
+<p class="byline">Rich Jones · December 31, 2026</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li aria-current="page">2. Overview</li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -464,7 +464,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <h2>What an agent does</h2>
 <p>An AI agent is a program that can read files, write files, and run commands on your computer. It sends what it reads to a language model on a company’s server and acts on the reply. This is the difference between an agent and a chat window. In a chat, you copy text back and forth. An agent opens the project itself.</p>
 <p>That ability is useful, and it creates 2 problems. The first is privacy, because an agent that can open files can open a data file. The second is consistency. An agent does not remember how you like to work, so in each session it invents an answer to questions you have already settled. Ask it on Monday to save a table and it may choose one folder. Ask on Thursday and it may choose another.</p>
-<p>AgentKit addresses both problems with ordinary files. It keeps data away from the place where the agent works, and it puts your decisions in instruction files that the agent reads at the start of a session. There is no program running in the background. You can open and read every part of AgentKit.</p>
+<p>AgentKit addresses both problems with ordinary files. It keeps data away from the place where the agent works. It also puts your decisions in instruction files, which the agent reads at the start of a session. There is no program running in the background. You can open and read every part of AgentKit.</p>
 </section>
 <section id="three-places" class="level2">
 <h2>Three places</h2>
@@ -573,8 +573,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 <section id="what-agentkit-does-not-do" class="level2">
 <h2>What AgentKit does not do</h2>
 <p>AgentKit does not make an agent’s work correct. It can produce a clean report from a poorly chosen model. In the VerbAgg report, none of the 3 models fits well. The software produced the fit statistics, but judging them, and saying so in the report, was the analyst’s job.</p>
-<p>It also does not lock the data folder. The instructions tell the agent to stay out, and the block that enforces this is a setting in the agent program that you turn on yourself. <a href="Handbook_04-protecting-data.html">Chapter 4</a> covers that setting and lists other weak points.</p>
-<p>Finally, AgentKit reflects one person’s habits. It was written for research with R, Stata, and Mplus, and its writing guide describes how its author writes. You are free to change any of it. A sensible place to begin is <code>academic-writing-style.md</code>, which you can replace with a description of your own style.</p>
+<p>It also does not lock the data folder. The instructions tell the agent to stay out. The block that enforces this is a setting in the agent program, and you turn it on yourself. <a href="Handbook_04-protecting-data.html">Chapter 4</a> covers that setting and lists other weak points.</p>
+<p>Finally, AgentKit reflects one person’s habits. It was written for research with R, Stata, and Mplus, and its writing standard describes how its author writes. You are free to change any of it. A sensible place to begin is the writing standard, <code>academic-writing-style.md</code>, which you can replace with a description of your own style.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_01-quick-start.html">Previous: 1. Quick start</a></span><span><a href="Handbook_03-folders-and-files.html">Next: 3. Folders and files</a></span></nav>
