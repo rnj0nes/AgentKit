@@ -44,7 +44,6 @@ AgentKit/
 ├── CLAUDE.md                        tells Claude Code what to read when it maintains the kit
 ├── AgentKit_overview.md             background, for an agent maintaining the kit itself
 ├── AgentKit_instructions.md         operating rules, for an agent maintaining the kit itself
-├── VS-Code-workflow.md              day-to-day workflow, long form
 ├── update-existing-projects.md      how to update a project, or migrate one from before August 2026
 ├── new_project.sh                   creates a project
 ├── new_data.sh                      creates a folder for one data set, outside any project

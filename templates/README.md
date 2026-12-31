@@ -124,7 +124,8 @@ changes and you want the change here, copy it in by hand.
    `REFERENCES/`, give them short names such as
    `Jones-2003.pdf`, then run `pdf2llm` on them so the extracted text lands in
    `REFERENCES/LLM_OUT/`. The tool is at https://github.com/rnj0nes/pdf2llm,
-   and the kit workflow doc has the usage.
+   and its usage is in Chapter 6 of the handbook:
+   https://rnj0nes.github.io/AgentKit/Handbook_06-other-programs.html.
 3. Ask your agent to build `bibliography.bib` from `REFERENCES/`, in APA or AMA
    style, citing specific page numbers when needed.
 4. Optional: fill in `project.yml`. Paste the links to this project's Claude and ChatGPT

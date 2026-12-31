@@ -85,8 +85,6 @@ workspace before continuing.
 - `_AgentKit/RULES_AND_LOGS/R_Rules.md` and `_AgentKit/RULES_AND_LOGS/Mplus_Rules.md`:
   coding rule files copied into every project's `RULES_AND_LOGS/`. `AGENTS.md`
   names them and says when to read each one.
-- `_AgentKit/VS-Code-workflow.md`: the long-form workflow write-up, covering
-  one-time setup, folder layout, and the day-to-day cycle.
 - `_AgentKit/migrate_project.sh`: rebuilds a pre-restructure project in place.
   The folder is never renamed or replaced, because renaming a Dropbox-shared
   folder breaks the share. It backs the project up to a sibling, verifies the

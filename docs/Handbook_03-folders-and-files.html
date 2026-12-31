@@ -745,7 +745,26 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="folders-for-documents" class="level2">
 <h2>Folders for documents</h2>
-<p><code>REFERENCES/</code> is for articles, codebooks, and other sources that the agent may use. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to convert a PDF so that an agent can cite it by page. <code>ADMIN/</code> is for agreements, ethics board letters, and email. The agent is told not to use <code>ADMIN/</code> as a source or quote from it unless you ask. <code>TEMPLATES/</code> holds the Word files that set the fonts and margins of your reports, and <code>EXCALIDRAW/</code> is for diagrams.</p>
+<p><code>REFERENCES/</code> is for articles, codebooks, and other sources that the agent may use. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to convert a PDF so that an agent can cite it by page. <code>ADMIN/</code> is for agreements, ethics board letters, and email. The agent is told not to use <code>ADMIN/</code> as a source or quote from it unless you ask. Check this folder before you share a project or make it public. It can hold other people’s names, contact details, and confidential terms. <code>TEMPLATES/</code> holds the Word files that set the fonts and margins of your reports, and <code>EXCALIDRAW/</code> is for diagrams.</p>
+<section id="report-tips" class="level3">
+<h3>Drawings, comments, and footnotes in a report</h3>
+<p>These 3 tips are for text that you write in a control file, such as <code>manuscript_Control.qmd</code>.</p>
+<p><strong>Add a drawing.</strong> <a href="https://excalidraw.com/">Excalidraw</a> is a free drawing program. Its <a href="https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor">VS Code extension</a> lets you draw in the editor. Keep each drawing in <code>EXCALIDRAW/</code>, with a name that ends in <code>.excalidraw.svg</code>, so that you can edit it later. A new project has an empty one, named <code>figure-1.excalidraw.svg</code>. This line puts it in the report with a caption:</p>
+<pre class="text copy copyable"><code>![How the 24 items are arranged.](../../EXCALIDRAW/figure-1.excalidraw.svg){#fig-design width=&quot;66%&quot;}</code></pre>
+<p>Keep the <code>../../</code> at the start of the location, because the control file is 2 folders below the top of the project. To refer to the figure, type <code>@fig-design</code> in a sentence. Quarto fills in the number. The driver may warn that it could not convert the image. If the drawing is missing in Word, install LibreOffice, as <a href="Handbook_06-other-programs.html">Chapter 6</a> describes, and run the driver again.</p>
+<p><strong>Set off a comment.</strong> The <code>Commentary</code> style indents a paragraph and uses Excalifont, the handwriting font from Excalidraw. It suits a note to a colleague who is reading a draft:</p>
+<pre class="text copy copyable"><code>::: {custom-style=&quot;Commentary&quot;}
+**Anticipated problem.** The 24 items share 4 situations, so answers about the same situation may be related.
+:::</code></pre>
+<p>Only the proposal and report templates have this style. The control file in a new project uses the manuscript template. To change it, find the <code>reference-doc</code> line near the top, and replace <code>reference_manuscript.docx</code> with <code>reference_report.docx</code>. Excalifont is a <a href="https://plus.excalidraw.com/excalifont">free download</a>. Without it, Word shows the paragraph in another font.</p>
+<p><strong>Add a footnote.</strong> Type a caret, and put the text of the note in square brackets after it:</p>
+<pre class="text copy copyable"><code>This sentence has a footnote.^[This is the text of the footnote.]</code></pre>
+<p>For a long note, give it a label and put the text in a paragraph of its own:</p>
+<pre class="text copy copyable"><code>This sentence has a footnote.[^items]
+
+[^items]: This is the text of the footnote.</code></pre>
+<p>Quarto numbers the notes in the order in which they appear.</p>
+</section>
 </section>
 <section id="one-file-to-leave-alone" class="level2">
 <h2>One file to leave alone</h2>
