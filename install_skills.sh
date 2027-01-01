@@ -33,9 +33,9 @@
 #   install_skills.sh --apply                     build, then copy project-yml
 #   install_skills.sh --apply my-writing-style    build, then copy the skill named
 #
-# With no name, it copies project-yml only. The other two skills,
-# my-writing-style and grant-proposal-writing, set out the writing standard of
-# the kit's author, so they are copied only when named.
+# With no name, it copies project-yml only. The others are copied only when
+# named. my-writing-style and grant-proposal-writing set out the writing
+# standard of the kit's author, and balzac is an editor that applies it.
 #
 # An installed skill that differs from its master is replaced whole. Files the
 # master no longer has are left in the installed copy; remove them by hand.

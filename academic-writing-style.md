@@ -126,6 +126,20 @@ Do not frame a claim by what it is not. "GCP is not simply another risk factor. 
 
 Avoid important, critical, novel, unique, and transformative unless the text earns them. Avoid highly, very, substantial, and robust unless quantified. Mild evaluation that he uses himself is permitted: "our results hold promise", "these results are encouraging".
 
+## 2.5 Balzac's rule
+
+Every sentence must give readers something they need and do not already have. Cut the rest. A reader who finds a wall of text mostly empty stops reading.
+
+Open with the paragraph's main message. Then cut each sentence that repeats it, comments on the text, or defends a choice the reader has not questioned. Say a thing once, unless it is the message readers must not miss, such as keeping data off AI servers.
+
+Keep every important point, including cautions, limits on claims, steps the reader must take, and any example the point is unclear without. Give each as many words as it needs and no more.
+
+Do not save words by making readers look things up. Name a thing instead of pointing to its number or position.
+
+Cut whole sentences before trimming phrases, and leave Rich's phrasing alone (Part 6). Apply this rule before the targets for sentence length and density (Parts 3.5 and 3.6). Never add words to meet a target.
+
+Named for Jean-Louis Guez de Balzac, an earlier writer than the novelist Honoré. In *Socrate Chrestien* (1652, p. 127) he repeats a Paris remark about a man who "a fait un grand livre parce qu'il n'a pas eu le loisir d'en faire un petit" (wrote a long book because he did not have the leisure to write a short one).
+
 # Part 3. Sound like Rich
 
 ## 3.1 Who he is
@@ -614,4 +628,4 @@ Part 1 and the rest of Part 5 still apply. Leave a passage that states Rich's ow
 
 ## 16.3 Check
 
-Run `check_prose.py --docs` on the file. Fix each sentence it lists, or say why the sentence should stay. Show Rich the final output.
+Apply Balzac's rule (Part 2.5) before running the script, because the script cannot tell whether a sentence is needed. Then run `check_prose.py --docs` on the file. Fix each sentence it lists, or say why the sentence should stay. Show Rich the final output.

@@ -114,8 +114,8 @@ workspace before continuing.
   the one that stopped the render when LibreOffice was missing. It reports
   whether LibreOffice is installed but never requires it. This is a one-shot script for one change, so it does not
   reverse the freeze-at-creation model.
-- `_AgentKit/README.md`: entry point for the public GitHub repo. Explains the
-  method and the reasoning rather than restating the contracts.
+- `_AgentKit/README.md`: entry point for the public GitHub repo. Keep it
+  short. Link to a handbook chapter instead of repeating it.
 - `_AgentKit/.gitignore`: keeps `REFERENCES/Jones_Writing_Samples/` out of the
   repo. That folder holds published articles, unpublished grant text, and a
   study asset inventory, all of which stay local. Anything added there is
@@ -221,6 +221,8 @@ workspace before continuing.
   is an upload of the same master. `skills/project-yml/` creates or fills in a
   project's `project.yml`. Its format rules must agree with the template in
   `new_project.sh` and the reader in `project_index/project_index.py`.
+  `skills/balzac/` is an editor that shortens prose. It applies Balzac's rule, Part 2.5
+  of the writing standard, so change the two together.
 - The console stop, in `_AgentKit/templates/R/003-Data-paths.R`: `data_path()` and
   `read_extract()` stop in the R console of Positron and RStudio. They also stop in
   code that Posit Assistant starts. An assistant there can read what is loaded, so
@@ -240,8 +242,8 @@ workspace before continuing.
   up to date. `README.md` there covers commands, sources, and settings.
 - `_AgentKit/install_skills.sh`: builds `skills/my-writing-style/SKILL.md` and
   `templates/copilot-instructions-proposals.md` from their masters, then copies
-  `project-yml` to the installed folders. It copies the other two skills only when
-  you name them, because they set out Rich's own writing standard. Without
+  `project-yml` to the installed folders. It copies the other skills only when
+  you name them. Without
   `--apply` it lists what is out of date and writes nothing. It stops if a master lacks the line its build starts
   from.
 
@@ -334,7 +336,7 @@ current starter files. Since the model is copies rather than symlinks, there is
 no link to resolve.
 
 For skills and writing style, run `install_skills.sh project-yml my-writing-style
-grant-proposal-writing`. It lists every built file and installed skill that is
+grant-proposal-writing balzac`. It lists every built file and installed skill that is
 out of date. It cannot see
 claude.ai, so compare the uploaded skills with `skills/` by hand.
 

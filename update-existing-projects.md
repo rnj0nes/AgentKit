@@ -46,7 +46,9 @@ the 2 versions and keep your changes.
   analysis needs. Without it, any script that calls `data_path("SOURCE")` now stops.
   Change those scripts to use `read_extract()`.
 - `<Project>.Rproj`, if you use RStudio: set `RestoreWorkspace` and `SaveWorkspace` to
-  `No`.
+  `No`. If the project has no such file, create the RStudio Project in the project's top
+  folder, beside `.here` and `AGENTS.md`, and not in `R/`. The paths then agree with the
+  `here::here()` calls in the scripts.
 
 Leave `project.yml`, the logs, the other files in `DATA_DICTIONARY/`, and the paths
 file as they are.
@@ -100,7 +102,8 @@ migrate_project.sh MyOldProject
 ```
 
 Use the folder that holds the project in place of `~/Projects`. If the terminal
-cannot find the command, set `AGENT_KIT` and `PATH` first, as the README describes.
+cannot find the command, set `AGENT_KIT` and `PATH` first, as Step 4 of the
+[Quick start](https://rnj0nes.github.io/AgentKit/Handbook_01-quick-start.html) describes.
 
 It lists the control files it finds, proposes an analysis name from the first,
 and waits. Then it copies the project to a backup, reports the file count and

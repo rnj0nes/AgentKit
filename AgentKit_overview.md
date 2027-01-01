@@ -113,7 +113,7 @@ It lives in one folder, `_AgentKit` on Rich's Mac, and currently holds:
   skill. `project-yml` walks the user through creating or filling in a project's
   `project.yml`, which is optional. `my-writing-style` is the writing standard, built from
   `academic-writing-style.md`. `grant-proposal-writing` is the master of the
-  grant standard.
+  grant standard. `balzac` is an editor that cuts words that carry no information.
 - `install_skills.sh`: builds the `my-writing-style` skill and the grant file for
   Copilot from their masters. It then copies `project-yml`, or the skills you name,
   to `~/.claude/skills/` (Claude Code), `~/.agents/skills/` (Codex), and
