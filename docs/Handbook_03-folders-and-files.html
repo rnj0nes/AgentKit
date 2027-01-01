@@ -455,11 +455,11 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Folders and files</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li aria-current="page">3. Folders and files</li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>This chapter describes what <code>new_project.sh</code> and <code>new_data.sh</code> create. The examples use the names from the <a href="Handbook_01-quick-start.html">Quick start</a>, where both the project and the data set are called VerbAgg. The files are grouped by who uses them, because that tells you which ones need your attention.</p>
+<p>This chapter describes what <code>new_project.sh</code> and <code>new_data.sh</code> create. The examples come from the <a href="Handbook_01-quick-start.html">Quick start</a>, where both the project and the data set are called VerbAgg. The files are grouped by who uses them.</p>
 <section id="the-project-folder" class="level2">
 <h2>The project folder</h2>
 <p>This is a new project, just after <code>new_project.sh VerbAgg</code>:</p>
@@ -482,19 +482,19 @@ nav.front dd { margin: 0.1rem 0 0; }
 ├── TEMPLATES/
 ├── .here
 ├── AGENTS.md
-├── CLAUDE.md
-├── README.md
-├── VerbAgg.Rproj
 ├── bibliography.bib
-└── project.yml</code></pre>
+├── CLAUDE.md
+├── project.yml
+├── README.md
+└── VerbAgg.Rproj</code></pre>
 </div>
 </div>
-<p>Most of these folders are empty at first. You do not need to learn them all. Four matter in the first week: <code>R/</code>, <code>DATA_DICTIONARY/</code>, <code>RESULTS/</code>, and <code>REPORTS/</code>.</p>
+<p>Four folders matter in the first week: <code>R/</code>, <code>DATA_DICTIONARY/</code>, <code>RESULTS/</code>, and <code>REPORTS/</code>.</p>
 <p>If you use RStudio, open the project with the file that ends in <code>.Rproj</code>. Its settings keep RStudio from saving loaded data in the project folder.</p>
 </section>
 <section id="files-you-fill-in" class="level2">
 <h2>Files you fill in</h2>
-<p>AgentKit cannot know where your data are or what they mean. These files wait for you to supply that. The first 3 are needed before an analysis can run.</p>
+<p>These files wait for information that only you have. The first 3 are needed before an analysis can run.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -542,9 +542,9 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tbody>
 </table>
 </section>
-<section id="files-the-agent-reads" class="level2">
+<section id="agent-files" class="level2">
 <h2>Files the agent reads</h2>
-<p>These are the instructions. You can read and change them, and it is worth reading <code>AGENTS.md</code> once from beginning to end.</p>
+<p>You can change these instructions. Read <code>AGENTS.md</code> once from beginning to end.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -559,7 +559,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <tbody>
 <tr class="odd">
 <td><code>AGENTS.md</code></td>
-<td>The main rules: how data are protected, how analyses are organized, when a task is finished</td>
+<td>The main rules: how data are protected, how analyses are organized, when a task is finished. Codex, Copilot, and Posit Assistant load it.</td>
 </tr>
 <tr class="even">
 <td><code>CLAUDE.md</code></td>
@@ -579,12 +579,12 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="even">
 <td><code>RULES_AND_LOGS/DATA_BLOCK.md</code></td>
-<td>Whether Claude Code is blocked from the data. It appears after you run the check described below.</td>
+<td>Whether Claude Code is blocked from the data. It appears after you run <code>check_data_block.R</code>.</td>
 </tr>
 </tbody>
 </table>
-<p>The agent also reads files that your code writes when you run it. <code>DATA_DICTIONARY/</code> describes each data file, and <code>RESULTS/</code> holds estimates and summary tables. <code>RULES_AND_LOGS/</code> has a file for each analysis, such as <code>EXTRACT__Bifactor.md</code>, that lists the variables in its extract and the reason for each.</p>
-<p><code>RULES_AND_LOGS/check_data_block.R</code> is a script for you to run, not the agent. It is for projects with data from the Health and Retirement Study (HRS), where the agent program must be blocked from the data. It says nothing in other projects. <a href="Handbook_09-hrs-data.html">Chapter 9</a> explains it.</p>
+<p>The agent also reads what your code writes. <code>DATA_DICTIONARY/</code> describes each data file, and <code>RESULTS/</code> holds estimates and summary tables. For each analysis, a file in <code>RULES_AND_LOGS/</code>, such as <code>EXTRACT__Bifactor.md</code>, lists the variables in the extract and the reason for each.</p>
+<p>You run <code>RULES_AND_LOGS/check_data_block.R</code>, not the agent. It is for projects with data from the Health and Retirement Study (HRS), where the agent program must be blocked from the data (<a href="Handbook_09-hrs-data.html">Chapter 9</a>). It says nothing in other projects.</p>
 </section>
 <section id="the-analysis-folder" class="level2">
 <h2>The analysis folder</h2>
@@ -609,103 +609,26 @@ nav.front dd { margin: 0.1rem 0 0; }
 └── slides_Driver.R</code></pre>
 </div>
 </div>
-<p>Rename the folder to describe the analysis. Then open each driver and control file. Near the top, find the line <code>analysis &lt;- &quot;Analysis1&quot;</code>, and replace <code>Analysis1</code> with the new name. In each control file, also put your name in place of <code>AUTHOR HERE</code>. In the VerbAgg project the folder is <code>Bifactor</code>. A second analysis would be a second folder beside it, with its own driver.</p>
-<p>The numbers show the order in which the scripts run. Those in the table below come with AgentKit. You edit 2 of them: <code>000-Libraries.R</code>, where you list the R packages your analysis needs, and <code>007-Extract-data.R</code>, where you list the variables. Leave the others as they are. The other 3 numbered scripts are for Stata and are described at the end of this section.</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Script</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>000-Libraries.R</code></td>
-<td>Installs and loads R packages</td>
-</tr>
-<tr class="even">
-<td><code>001-Environment-settings.R</code></td>
-<td>Sets the project’s folders and loads scripts 003 to 006</td>
-</tr>
-<tr class="odd">
-<td><code>002-Word-safe-docx.R</code></td>
-<td>Saves the Word file again through LibreOffice, so that Word opens it without a warning</td>
-</tr>
-<tr class="even">
-<td><code>003-Data-paths.R</code></td>
-<td>Provides <code>data_path()</code>, which finds the data. It stops in the console of Positron or RStudio.</td>
-</tr>
-<tr class="odd">
-<td><code>004-Save-result.R</code></td>
-<td>Provides <code>save_result()</code> and <code>save_estimates()</code>, which write to <code>RESULTS/</code></td>
-</tr>
-<tr class="even">
-<td><code>005-Data-dictionary.R</code></td>
-<td>Writes the data dictionary</td>
-</tr>
-<tr class="odd">
-<td><code>006-Source-extract.R</code></td>
-<td>Provides <code>extract_source()</code>, which builds the extract, and <code>read_extract()</code>, which reads it</td>
-</tr>
-<tr class="even">
-<td><code>007-Extract-data.R</code></td>
-<td>Names the source file, the participant ID, and the variables to keep</td>
-</tr>
-</tbody>
-</table>
-<p>The control file runs <code>007</code> before your own scripts. It builds the extract the first time, and again only when the list or the source file has changed. <a href="Handbook_04-protecting-data.html">Chapter 4</a> shows the VerbAgg list and explains what the extract does for privacy.</p>
+<p>Rename the folder to describe the analysis, as in <code>Bifactor</code>. Then open each driver and control file. Near the top, find the line <code>analysis &lt;- &quot;Analysis1&quot;</code>, and replace <code>Analysis1</code> with the new name. In each control file, also put your name in place of <code>AUTHOR HERE</code>.</p>
+<p>The numbers show the order in which the scripts run, and the <a href="Handbook_A1-programs-and-functions.html#r-scripts">appendix</a> says what each one does. You edit 2 of them: <code>000-Libraries.R</code>, where you list the R packages your analysis needs, and <code>007-Extract-data.R</code>, where you list the variables. Leave the others as they are. Three are only for Stata: <code>006-Run-from-Stata.R</code>, <code>030-Save-results.R</code>, and <code>050-Build-report.R</code>.</p>
+<p>The control file runs <code>007</code> before your own scripts. It builds the extract the first time, and again only when the list or the source file has changed. <a href="Handbook_04-protecting-data.html#extract">Chapter 4</a> shows the VerbAgg list and explains what the extract does for privacy.</p>
 <p>Your own scripts begin at <code>010</code>. The Bifactor folder has 4: <code>010-Prepare-data.R</code>, <code>020-Fit-lavaan.R</code>, <code>030-Fit-mplus.R</code>, and <code>040-Figure.R</code>. Counting by tens leaves room to add a step later without renaming the others.</p>
 <p>The remaining files come in pairs. <code>manuscript_Driver.R</code> and <code>manuscript_Control.qmd</code> produce a Word document. <code>slides_Driver.R</code> and <code>slides_Control.qmd</code> produce a slide deck that opens in a web browser.</p>
 <section id="if-you-use-stata" class="level3">
 <h3>If you use Stata</h3>
-<p>A Stata analysis has a folder in <code>Stata/</code> as well as one in <code>R/</code>, because R does some of the work. Give both the same name. The Stata folder starts with these files:</p>
+<p>A Stata analysis has a folder in <code>Stata/</code> as well as one in <code>R/</code>, because R does some of the work. Give both the same name. The <a href="Handbook_A1-programs-and-functions.html#stata">appendix</a> says what each file does.</p>
+<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver, <code>manuscript_Driver.do</code>, needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Then, once the data are ready and your do-files are written, remove the star at the start of the lines in steps 1 to 3. A star switches a line off, so a new project can build an empty report before it has any data.</p>
+<p><a href="Handbook_06-other-programs.html#stata">Chapter 6</a> has a complete example, and says which versions of Stata have been tested.</p>
+</section>
+</section>
+<section id="folders-the-code-writes" class="level2">
+<h2>Folders the code writes</h2>
+<p>Do not edit the files in these folders by hand, because the next run replaces them.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
 <col style="width: 50%">
 </colgroup>
-<thead>
-<tr class="header">
-<th>File in <code>Stata/Analysis1</code></th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>manuscript_Driver.do</code></td>
-<td>Runs the analysis and builds the Word report</td>
-</tr>
-<tr class="even">
-<td><code>manuscript_Control.domd</code></td>
-<td>Holds the text of the report, with places for Stata to fill in numbers</td>
-</tr>
-<tr class="odd">
-<td><code>001-Run-R.do</code></td>
-<td>Runs 1 R script, and stops if the script fails</td>
-</tr>
-<tr class="even">
-<td><code>003-Data-paths.do</code></td>
-<td>Finds the data and locks <code>SOURCE</code></td>
-</tr>
-<tr class="odd">
-<td><code>006-Source-extract.do</code></td>
-<td>Builds the extract by running R</td>
-</tr>
-</tbody>
-</table>
-<p>Three files in <code>R/Analysis1</code> are there only for Stata. <code>006-Run-from-Stata.R</code> builds the extract, <code>030-Save-results.R</code> copies summary tables to <code>RESULTS/</code>, and <code>050-Build-report.R</code> makes the Word file. You can ignore all of them if you do not use Stata.</p>
-<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Wait until the data are ready and your do-files are written. Then remove the star at the start of the lines in steps 1 to 3. A star switches a line off, so a new project can build an empty report before it has any data.</p>
-<p>The Stata files were tested in StataNow 19.5 on a Mac. They have not been tested in earlier versions or on Windows. <a href="Handbook_06-other-programs.html#stata">Chapter 6</a> has a complete example.</p>
-</section>
-</section>
-<section id="folders-the-code-writes" class="level2">
-<h2>Folders the code writes</h2>
-<p>Your code puts its output in these folders. Do not edit the files by hand, because the next run replaces them.</p>
-<table class="caption-top">
 <thead>
 <tr class="header">
 <th>Folder</th>
@@ -735,44 +658,48 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="even">
 <td><code>REPORTS/</code></td>
-<td>A dated copy of each report</td>
+<td>A copy of each report for each day you run its driver, with the date in its name</td>
 </tr>
 </tbody>
 </table>
-<p><code>RENDER/</code> and <code>REPORTS/</code> are easy to confuse. <code>RENDER/</code> holds 1 working copy, which every run replaces. <code>REPORTS/</code> keeps a copy for each day. Suppose you run the VerbAgg driver on Monday and again on Friday. <code>RENDER/</code> then has 1 file and <code>REPORTS/</code> has 2, so you can see what changed. When old copies pile up, this command moves all but the newest to <code>REPORTS/Archive/</code>:</p>
+<p>When old copies pile up, this command moves all but the newest to <code>REPORTS/Archive/</code>:</p>
 <pre class="zsh copyable"><code>Rscript REPORTS/archive_reports.R</code></pre>
-<p>These folders are shared by every analysis in the project. For that reason, each file name begins with the name of its analysis, as in <code>Bifactor_model_fit.csv</code>.</p>
+<p>Every analysis in the project shares these folders, so each file name begins with the name of its analysis, as in <code>Bifactor_model_fit.csv</code>.</p>
 </section>
 <section id="folders-for-documents" class="level2">
 <h2>Folders for documents</h2>
-<p><code>REFERENCES/</code> is for articles, codebooks, and other sources that the agent may use. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to convert a PDF so that an agent can cite it by page. <code>ADMIN/</code> is for agreements, ethics board letters, and email. The agent is told not to use <code>ADMIN/</code> as a source or quote from it unless you ask. Check this folder before you share a project or make it public. It can hold other people’s names, contact details, and confidential terms. <code>TEMPLATES/</code> holds the Word files that set the fonts and margins of your reports, and <code>EXCALIDRAW/</code> is for diagrams.</p>
+<ul>
+<li><code>REFERENCES/</code> is for articles, codebooks, and other sources that the agent may use. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to convert a PDF so that an agent can cite it by page.</li>
+<li><code>ADMIN/</code> is for agreements, ethics board letters, and email. The agent is told not to use it as a source or quote from it unless you ask. Check this folder before you share a project or make it public. It can hold other people’s names, contact details, and confidential terms.</li>
+<li><code>TEMPLATES/</code> holds the Word files that set the fonts and margins of your reports.</li>
+<li><code>EXCALIDRAW/</code> is for diagrams.</li>
+</ul>
 <section id="report-tips" class="level3">
 <h3>Drawings, comments, and footnotes in a report</h3>
-<p>These 3 tips are for text that you write in a control file, such as <code>manuscript_Control.qmd</code>.</p>
+<p>These tips are for text that you write in a control file, such as <code>manuscript_Control.qmd</code>.</p>
 <p><strong>Add a drawing.</strong> <a href="https://excalidraw.com/">Excalidraw</a> is a free drawing program. Its <a href="https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor">VS Code extension</a> lets you draw in the editor. Keep each drawing in <code>EXCALIDRAW/</code>, with a name that ends in <code>.excalidraw.svg</code>, so that you can edit it later. A new project has an empty one, named <code>figure-1.excalidraw.svg</code>. This line puts it in the report with a caption:</p>
 <pre class="text copy copyable"><code>![How the 24 items are arranged.](../../EXCALIDRAW/figure-1.excalidraw.svg){#fig-design width=&quot;66%&quot;}</code></pre>
-<p>Keep the <code>../../</code> at the start of the location, because the control file is 2 folders below the top of the project. To refer to the figure, type <code>@fig-design</code> in a sentence. Quarto fills in the number. The driver may warn that it could not convert the image. If the drawing is missing in Word, install LibreOffice, as <a href="Handbook_06-other-programs.html">Chapter 6</a> describes, and run the driver again.</p>
-<p><strong>Set off a comment.</strong> The <code>Commentary</code> style indents a paragraph and uses Excalifont, the handwriting font from Excalidraw. It suits a note to a colleague who is reading a draft:</p>
+<p>Keep the <code>../../</code> at the start of the location, because the control file is 2 folders below the top of the project. To refer to the figure, type <code>@fig-design</code> in a sentence. Quarto fills in the number. The driver may warn that it could not convert the image. If the drawing is missing in Word, install <a href="https://www.libreoffice.org/download/">LibreOffice</a> and run the driver again.</p>
+<p><strong>Set off a comment.</strong> The <code>Commentary</code> style indents a paragraph and uses Excalifont, a handwriting font. It suits a note to a colleague who is reading a draft:</p>
 <pre class="text copy copyable"><code>::: {custom-style=&quot;Commentary&quot;}
 **Anticipated problem.** The 24 items share 4 situations, so answers about the same situation may be related.
 :::</code></pre>
 <p>Only the proposal and report templates have this style. The control file in a new project uses the manuscript template. To change it, find the <code>reference-doc</code> line near the top, and replace <code>reference_manuscript.docx</code> with <code>reference_report.docx</code>. Excalifont is a <a href="https://plus.excalidraw.com/excalifont">free download</a>. Without it, Word shows the paragraph in another font.</p>
-<p><strong>Add a footnote.</strong> Type a caret, and put the text of the note in square brackets after it:</p>
+<p><strong>Add a footnote.</strong> Type a caret, and put the text of the note in square brackets after it. Quarto numbers the notes.</p>
 <pre class="text copy copyable"><code>This sentence has a footnote.^[This is the text of the footnote.]</code></pre>
 <p>For a long note, give it a label and put the text in a paragraph of its own:</p>
 <pre class="text copy copyable"><code>This sentence has a footnote.[^items]
 
 [^items]: This is the text of the footnote.</code></pre>
-<p>Quarto numbers the notes in the order in which they appear.</p>
 </section>
 </section>
 <section id="one-file-to-leave-alone" class="level2">
 <h2>One file to leave alone</h2>
 <p><code>.here</code> is an empty file that marks the top of the project. R uses it to find every other folder. If it is deleted, scripts may read and write in the wrong place. Files whose names begin with a dot are hidden on a Mac. Press Command, Shift, and the period key in Finder to see them.</p>
 </section>
-<section id="the-data-folder" class="level2">
+<section id="data-folder" class="level2">
 <h2>The data folder</h2>
-<p>The data folder is created by <code>new_data.sh</code>, and it is kept outside the project:</p>
+<p><code>new_data.sh</code> creates the data folder, which is kept outside the project:</p>
 <div class="cell">
 <div class="cell-output-display">
 <pre class="tree"><code>VerbAgg/
@@ -815,7 +742,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="even">
 <td><code>MPLUS</code></td>
-<td>Mplus input, data, and output files</td>
+<td>Mplus input, data, and output files. The data file has a row for each participant.</td>
 <td>Your code</td>
 </tr>
 <tr class="odd">
@@ -825,9 +752,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
-<p>The paths file can name a sixth location, <code>LINK</code>, which <code>new_data.sh</code> does not create. The extract replaces each participant’s ID with a new number. <code>LINK</code> is where AgentKit saves a list that matches the old and new numbers. Most analyses do not need that list. If yours does, make a folder for it apart from the other 5 and fill in the <code>LINK</code> line.</p>
-<p>The VerbAgg analysis shows why <code>MPLUS</code> is here and not in the project. Mplus cannot read a Stata file, so the script writes the responses to a text file named <code>verbagg_bifactor.dat</code>, with a row for each student. That is participant data in another form. The file stays in the data folder, and only the output file, which has estimates and no individual records, is copied to the project. This part of the example runs only if you have Mplus.</p>
-<p>The <code>README.md</code> in this folder has headings for you to complete. They ask where the data came from, who may use them, and what each variable means. They also ask for a few totals to check against. The <a href="https://github.com/rnj0nes/VerbAgg">VerbAgg README</a> is a finished example.</p>
+<p>The paths file can name a sixth location, <code>LINK</code>, which <code>new_data.sh</code> does not create. The extract replaces each participant’s ID with a new number. <code>LINK</code> is where AgentKit can save a list that matches the old and new numbers. Most analyses do not need that list. If yours does, make a folder for it apart from the other 5 and fill in the <code>LINK</code> line.</p>
+<p>The <code>README.md</code> in this folder has headings for you to complete. They ask where the data came from, who may use them, what each variable means, and a few totals to check against. The <a href="https://github.com/rnj0nes/VerbAgg">VerbAgg README</a> is a finished example.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_02-overview.html">Previous: 2. Overview</a></span><span><a href="Handbook_04-protecting-data.html">Next: 4. Protecting data</a></span></nav>

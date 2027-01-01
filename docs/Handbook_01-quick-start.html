@@ -455,11 +455,11 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Quick start</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li aria-current="page">1. Quick start</li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>AgentKit is a set of files that prepares a folder for data analysis with an AI agent. This chapter installs it on a Mac and uses it once, from beginning to end. You will create a place for data, create a project, and produce a short report in Word. Windows users should read <a href="Handbook_08-windows.html">Chapter 8</a> first, because the setup differs.</p>
+<p>AgentKit is a set of files that prepares a folder for data analysis with an AI agent. This chapter installs it on a Mac and uses it once, to produce a short report in Word. Windows users should read <a href="Handbook_08-windows.html">Chapter 8</a> first.</p>
 <p>The example uses the VerbAgg data, in which 316 psychology students said how they would react to 4 frustrating situations.<label for="mn-1" class="margin-toggle">⊕</label><input type="checkbox" id="mn-1" class="margin-toggle"><span class="marginnote">The data come from Vansteelandt (2000) and are used throughout De Boeck
 and Wilson (2004), <em>Explanatory Item Response Models</em>. The <a href="https://github.com/rnj0nes/VerbAgg">VerbAgg repository</a>
 describes them in full.</span> The report fits a bifactor model to 24 questionnaire items. You do not need to understand the model to follow the steps.</p>
@@ -467,9 +467,9 @@ describes them in full.</span> The report fits a bifactor model to 24 questionna
 <h2>Before you begin: one rule</h2>
 <div class="rule">
 <p><strong>An AI agent must not read participant data.</strong> When an agent opens a file, the contents are sent to a company’s server. Reading is the same as uploading.</p>
-<p><strong>VerbAgg is an exception, because it is public.</strong> Anyone can download these data, so nothing is lost if an agent reads them. Do not carry the exception over to your own data. With participant data, keep the agent out of the data folder and run every script that loads data yourself. AgentKit calls this rule the prime directive.</p>
+<p><strong>VerbAgg is an exception, because it is public.</strong> Do not carry the exception over to your own data. With participant data, keep the agent out of the data folder and run every script that loads data yourself. AgentKit calls this rule the prime directive.</p>
 </div>
-<p>The steps below follow the rule even though VerbAgg does not require it. That way, the habits you practice here are the ones you need later. <a href="Handbook_04-protecting-data.html">Chapter 4</a> explains how the protection works and where it can fail.</p>
+<p>The steps follow the rule anyway, so that you practice the habits you need later. <a href="Handbook_04-protecting-data.html">Chapter 4</a> explains how the protection works and where it can fail.</p>
 </section>
 <section id="step-1.-install-the-programs" class="level2">
 <h2>Step 1. Install the programs</h2>
@@ -477,17 +477,20 @@ describes them in full.</span> The report fits a bifactor model to 24 questionna
 <ol type="1">
 <li><strong>R</strong> runs the analysis. Download it from <a href="https://cran.r-project.org/bin/macosx/">CRAN</a>. Choose the version for your Mac’s processor, which is named under About This Mac in the Apple menu.</li>
 <li><strong>Quarto</strong> turns text and R code into a report. Download it from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</li>
-<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>. RStudio and Positron also work, but they carry 1 added risk. Both offer an AI assistant that can run code in your open R session, so it can read any data loaded there. AgentKit’s own functions do not load data in the console of either editor, and <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in them. It also has 2 rules for running R line by line in VS Code. No editor is secure by itself. Whichever one you choose, block your agent program from the data folder before you use participant data (<a href="Handbook_04-protecting-data.html">Chapter 4</a>).</li>
+<li><strong>Visual Studio Code</strong> (VS Code) is an editor in which you can read the project files and work with an agent. Download it from <a href="https://code.visualstudio.com/">code.visualstudio.com</a>.</li>
 </ol>
-<p>You may also need <strong>Git</strong>, a program that copies code from GitHub and records changes to it. A new Mac does not include it. Git is part of Apple’s command line developer tools, which are free, and Step 2 shows how to check for it and install it. You need Git if you choose to fork AgentKit in Step 3, or to install <code>pdf2llm</code> in <a href="Handbook_06-other-programs.html">Chapter 6</a>. You do not need it if you download AgentKit as a ZIP file.</p>
-<p><strong>Mplus</strong> is a commercial program for latent variable models. AgentKit works without it, but the full VerbAgg example needs it. The example fits 1 of its models in <a href="https://www.statmodel.com/">Mplus</a> as well as in R, and that part teaches a lesson about data. Mplus reads a text file with a row for each participant, and the example shows how to keep that file out of the project. If you do not have Mplus, you can still follow every step. Your report will have the results from R and leave out the Mplus sections. The free <a href="https://www.statmodel.com/demo.html">demo version</a> of Mplus is not enough, because it accepts at most 6 dependent variables and the example has 24.</p>
-<p><a href="https://www.libreoffice.org/download/">LibreOffice</a> is optional and free. AgentKit uses it to prevent a warning that Word can show when it opens a Quarto document.</p>
-<p>You also need an account with an AI agent to do Step 9, but not to do the steps before it.</p>
+<p>RStudio and Positron also work, but their AI assistant can run code in your open R session, so it can read any data loaded there. Read <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> before you use either one, or before you run R line by line in VS Code. No editor is secure by itself. Whichever one you choose, block your agent program from the data folder before you use participant data (<a href="Handbook_04-protecting-data.html">Chapter 4</a>).</p>
+<p>These are optional:</p>
+<ul>
+<li><strong>Git</strong> copies code from GitHub and records changes to it. You need it to fork AgentKit in Step 3, or to install <code>pdf2llm</code> in <a href="Handbook_06-other-programs.html">Chapter 6</a>. Step 2 shows how to install it.</li>
+<li><strong><a href="https://www.statmodel.com/">Mplus</a></strong> is a commercial program for latent variable models. The example fits 1 of its models in Mplus as well as in R. Without Mplus, you can still follow every step, and your report leaves out the Mplus sections. The free demo version is not enough, because it accepts at most 6 dependent variables and the example has 24.</li>
+<li><strong><a href="https://www.libreoffice.org/download/">LibreOffice</a></strong> is free. AgentKit uses it to prevent a warning that Word can show when it opens a report.</li>
+</ul>
+<p>Step 9 also needs an account with an AI agent.</p>
 </section>
 <section id="step-2.-open-the-terminal" class="level2">
 <h2>Step 2. Open the Terminal</h2>
-<p>The Terminal is a Mac program in which you type commands. Press Command and the space bar, type <code>Terminal</code>, and press Return. A window opens with a line that ends in <code>%</code>. Type or paste a command after it, then press Return to run it.</p>
-<p>Three facts cover most of what you need:</p>
+<p>You type commands in the Terminal. To open it, press Command and the space bar, type <code>Terminal</code>, and press Return. A window opens with a line that ends in <code>%</code>. Type or paste a command after it, then press Return to run it.</p>
 <ul>
 <li><code>cd</code> changes the folder you are working in. For example, <code>cd ~/Projects</code> moves to a folder named Projects.</li>
 <li><code>~</code> stands for your home folder, which is the folder with your user name.</li>
@@ -499,48 +502,46 @@ quarto --version</code></pre>
 <p>If the Terminal says <code>command not found</code>, close the window, open a new one, and try again.</p>
 <p>If you want Git, check for it the same way:</p>
 <pre class="zsh copyable"><code>git --version</code></pre>
-<p>If it is installed, you see a version number. If it is not, a window opens and offers to install the command line developer tools. Click <strong>Install</strong>, accept the license, and wait for it to finish. Then run the command again. If no window opens, <code>xcode-select --install</code> asks for the same tools.</p>
+<p>If Git is missing, a window offers to install Apple’s command line developer tools, which include it and are free. Click <strong>Install</strong>, accept the license, and wait for it to finish. Then run the command again. If no window opens, <code>xcode-select --install</code> asks for the same tools.</p>
 </section>
 <section id="step-3.-download-agentkit" class="level2">
 <h2>Step 3. Download AgentKit</h2>
-<p>AgentKit is kept on <a href="https://github.com/rnj0nes/AgentKit">GitHub</a>, a website for sharing code. There are 2 ways to get a copy. Choose one.</p>
-<p><strong>Download it.</strong> This is the simpler way, and it needs no account. On the <a href="https://github.com/rnj0nes/AgentKit">AgentKit page</a>, click the button named <strong>Code</strong>, then <strong>Download ZIP</strong>. Open the ZIP file if your browser has not already done so. You now have a folder named <code>AgentKit-main</code> in Downloads. Move it to your home folder and rename it:</p>
+<p>AgentKit is on <a href="https://github.com/rnj0nes/AgentKit">GitHub</a>, a website for sharing code. Get a copy in 1 of 2 ways.</p>
+<p><strong>Download it.</strong> This is simpler, and it needs no account. On the <a href="https://github.com/rnj0nes/AgentKit">AgentKit page</a>, click the button named <strong>Code</strong>, then <strong>Download ZIP</strong>. Open the ZIP file if your browser has not already done so. Move the folder from Downloads to your home folder and rename it:</p>
 <pre class="zsh copyable"><code>mv ~/Downloads/AgentKit-main ~/AgentKit</code></pre>
-<p><strong>Fork it.</strong> A fork is your own copy on GitHub. Choose this if you plan to change AgentKit and want a record of your changes. It needs a free GitHub account and Git (Step 2). On the AgentKit page, click <strong>Fork</strong>, then <strong>Create fork</strong>. Then copy your fork to your Mac, with your GitHub user name in place of <code>yourname</code>:</p>
+<p><strong>Fork it.</strong> A fork is your own copy on GitHub. Choose this if you plan to change AgentKit and want a record of your changes. It needs a free GitHub account and Git. On the AgentKit page, click <strong>Fork</strong>, then <strong>Create fork</strong>. Then copy your fork to your Mac, with your GitHub user name in place of <code>yourname</code>:</p>
 <pre class="zsh copyable"><code>git clone https://github.com/yourname/AgentKit.git ~/AgentKit</code></pre>
-<p>Either way, the folder <code>~/AgentKit</code> now holds the kit. Check that it is there:</p>
+<p>Either way, check that the folder is there. The list should include <code>new_project.sh</code> and <code>new_data.sh</code>.</p>
 <pre class="zsh copyable"><code>ls ~/AgentKit</code></pre>
-<p>The list should include <code>new_project.sh</code> and <code>new_data.sh</code>.</p>
 </section>
 <section id="step-4.-tell-the-mac-where-agentkit-is" class="level2">
 <h2>Step 4. Tell the Mac where AgentKit is</h2>
-<p>The names that end in <code>.sh</code> are commands. Your Mac can run them from any folder once it knows where they are. Paste these 4 lines together. The first makes the files runnable, and the next 2 add the location to <code>~/.zshrc</code>, a file that the Terminal reads each time it opens. The last applies the change now.</p>
+<p>The names that end in <code>.sh</code> are commands. Paste these 4 lines together, once only. They let you run the commands from any folder, by adding their location to <code>~/.zshrc</code>, a file that the Terminal reads each time it opens.</p>
 <pre class="zsh copyable"><code>chmod +x ~/AgentKit/*.sh
 echo &#39;export AGENT_KIT=&quot;$HOME/AgentKit&quot;&#39; &gt;&gt; ~/.zshrc
 echo &#39;export PATH=&quot;$AGENT_KIT:$PATH&quot;&#39; &gt;&gt; ~/.zshrc
 source ~/.zshrc</code></pre>
-<p>Run them once only. To check the result, type:</p>
+<p>To check the result, type:</p>
 <pre class="zsh copyable"><code>which new_project.sh</code></pre>
 <p>It should print a path that ends in <code>AgentKit/new_project.sh</code>.</p>
 </section>
 <section id="step-5.-create-the-data-folder" class="level2">
 <h2>Step 5. Create the data folder</h2>
-<p>Data and analysis are kept in 2 separate places. This is the most important habit in AgentKit. An agent works inside the project folder, so data must be somewhere else.</p>
-<p>First make a folder that will hold all of your data sets, and move into it. Then run <code>new_data.sh</code> with the name of this data set. When it asks about a <code>project.yml</code>, press Return to answer no.</p>
+<p>The most important habit in AgentKit is to keep data and analysis in 2 separate places. An agent works inside the project folder, so data must be somewhere else.</p>
+<p>Make a folder that will hold all of your data sets, and move into it. Then run <code>new_data.sh</code> with the name of this data set. When it asks about a <code>project.yml</code>, press Return to answer no.</p>
 <pre class="zsh copyable"><code>mkdir -p ~/AgentKit_Data
 cd ~/AgentKit_Data
 new_data.sh VerbAgg</code></pre>
-<p>The command creates a folder named <code>VerbAgg</code> with 5 folders inside it and a <code>README.md</code> for notes about the data. It does not add any data. <label for="mn-2" class="margin-toggle">⊕</label><input type="checkbox" id="mn-2" class="margin-toggle"><span class="marginnote">Your home folder is fine for public data. For participant data, choose a
+<p>The command creates a folder named <code>VerbAgg</code> with 5 folders inside it and a <code>README.md</code> for notes about the data. <label for="mn-2" class="margin-toggle">⊕</label><input type="checkbox" id="mn-2" class="margin-toggle"><span class="marginnote">Your home folder is fine for public data. For participant data, choose a
 location that your data use agreement allows, such as an encrypted
 drive. Avoid Desktop, Documents, and Dropbox, which may be copied to a
 cloud service.</span></p>
-<p>Next, get the data. An R script on GitHub builds the file from 2 published R packages. These commands download the script to <code>SOURCE</code>, which holds data as received, and change the 1 line that names the folder:</p>
+<p>Next, get the data. With your own data, you would copy your files into <code>SOURCE</code>, which holds data as received. For VerbAgg, an R script on GitHub builds the file from 2 published R packages. These commands download the script to <code>SOURCE</code>, change the line that names the folder, and run it:</p>
 <pre class="zsh copyable"><code>cd ~/AgentKit_Data/VerbAgg/SOURCE
 curl -LO https://raw.githubusercontent.com/rnj0nes/VerbAgg/main/SOURCE/get_verbagg.R
 sed -i &#39;&#39; &#39;s|^source_dir &lt;- .*|source_dir &lt;- &quot;~/AgentKit_Data/VerbAgg/SOURCE&quot;|&#39; get_verbagg.R
 Rscript get_verbagg.R</code></pre>
 <p>The last command installs any missing packages, which can take several minutes. When it finishes, look for a line that says it saved <code>verbagg_wide.dta</code> with 316 rows and 27 columns.</p>
-<p>With your own data, you would skip the script and copy your files into <code>SOURCE</code>.</p>
 </section>
 <section id="step-6.-create-the-project" class="level2">
 <h2>Step 6. Create the project</h2>
@@ -548,80 +549,50 @@ Rscript get_verbagg.R</code></pre>
 <pre class="zsh copyable"><code>mkdir -p ~/Projects
 cd ~/Projects
 new_project.sh VerbAgg</code></pre>
-<p>The command creates <code>~/Projects/VerbAgg</code> and lists what it copied. It may also open the folder in VS Code. <a href="Handbook_03-folders-and-files.html">Chapter 3</a> describes each part.</p>
-<p>The command also creates a small text file outside the project, called the paths file. It tells your code where the data are. Every line in it is switched off with a <code>#</code> until you fill it in. Open it in TextEdit:</p>
+<p>The command creates <code>~/Projects/VerbAgg</code>, and may open it in VS Code. <a href="Handbook_03-folders-and-files.html">Chapter 3</a> describes each part.</p>
+<p>It also creates the paths file, a small text file outside the project that tells your code where the data are. Open it in TextEdit:</p>
 <pre class="zsh copyable"><code>open -e ~/.agentkit/data_paths/VerbAgg.txt</code></pre>
-<p>Near the end are 5 lines that begin with <code># SOURCE=</code> and end with <code># MPLUS=</code>. Replace those 5 lines with these, and save the file. There must be no <code>#</code> at the start of a line and no space around the <code>=</code>.</p>
+<p>Near the end are 5 lines that begin with <code># SOURCE=</code> and end with <code># MPLUS=</code>. The <code>#</code> switches a line off. Replace those 5 lines with these, and save the file. There must be no <code>#</code> at the start of a line and no space around the <code>=</code>.</p>
 <pre class="text copy copyable"><code>SOURCE=~/AgentKit_Data/VerbAgg/SOURCE
 DERIVED=~/AgentKit_Data/VerbAgg/DERIVED
 WORK=~/AgentKit_Data/VerbAgg/WORK
 SHARE_DATA=~/AgentKit_Data/VerbAgg/SHARE_DATA
 MPLUS=~/AgentKit_Data/VerbAgg/MPLUS</code></pre>
-<p>Leave the lines below them as they are. They concern an optional location named <code>LINK</code>, which this example does not use, so its <code>#</code> stays.</p>
+<p>Leave the lines below them as they are. They concern an optional location named <code>LINK</code>, which this example does not use.</p>
 <p>The project and its paths file must have the same name. If you rename the project folder later, rename the paths file too.</p>
 </section>
 <section id="step-7.-add-the-example-analysis" class="level2">
 <h2>Step 7. Add the example analysis</h2>
-<p>A new project contains blank templates. For this example, the analysis has already been written, and it comes with AgentKit. Copy it into the project:</p>
+<p>The analysis for this example comes with AgentKit. Copy it into the project:</p>
 <pre class="zsh copyable"><code>cp -R ~/AgentKit/examples/VerbAgg/. ~/Projects/VerbAgg/</code></pre>
-<p>This adds a folder named <code>R/Bifactor</code>, which holds the scripts and the text of the report. Open 1 of the scripts, <code>007-Extract-data.R</code>, and read it before you go on. It lists the 24 questionnaire items that the analysis uses, and a reason for including them. Someone typed that list. The other scripts can use only the variables in it. A data set with hundreds of variables is therefore cut down to the few that an analysis needs. In your own project, you or your agent will write this list, and you will check it.</p>
-<p>The copy also adds a second analysis, <code>ItemModel</code>, in the <code>R</code> and <code>Stata</code> folders. It is optional and needs Stata, and <a href="Handbook_06-other-programs.html#stata">Chapter 6</a> describes it. You can ignore it for now.</p>
-<p>The last files are the references and the name of the participant ID variable. The ID is listed so that AgentKit can stop a table of individual participants from being saved in the project.</p>
+<p>This adds a folder named <code>R/Bifactor</code>, which holds the scripts and the text of the report. Open <code>007-Extract-data.R</code> in that folder and read it before you go on. It lists the 24 questionnaire items that the analysis uses, and a reason for including them. The other scripts can use only the variables in this list. In your own project, you or your agent will write the list, and you will check it.</p>
+<p>The copy also adds a second analysis, <code>ItemModel</code>, which needs Stata. Ignore it unless you use Stata (<a href="Handbook_06-other-programs.html#stata">Chapter 6</a>).</p>
 </section>
 <section id="step-8.-produce-the-report" class="level2">
 <h2>Step 8. Produce the report</h2>
 <p>Install 2 R packages that the report needs before it can start. You do this once per computer.</p>
 <pre class="zsh copyable"><code>Rscript -e &#39;install.packages(c(&quot;here&quot;, &quot;quarto&quot;), repos = &quot;https://cloud.r-project.org&quot;)&#39;</code></pre>
-<p>If you have Mplus, install the package that lets R run it. Without this package, the example stops with an error.</p>
+<p>If you have Mplus, install the package that lets R run it. If Mplus is installed and this package is not, the example stops with an error.</p>
 <pre class="zsh copyable"><code>Rscript -e &#39;install.packages(&quot;MplusAutomation&quot;, repos = &quot;https://cloud.r-project.org&quot;)&#39;</code></pre>
 <p>Now run the driver, the script that builds the whole report:</p>
 <pre class="zsh copyable"><code>cd ~/Projects/VerbAgg
 Rscript R/Bifactor/manuscript_Driver.R</code></pre>
-<p>The first run installs more packages and can take 10 minutes or longer. Later runs are much faster. The driver copies the 24 items from the data file to a smaller file, called the extract. From that file it fits 3 models in R, and it fits the third again in Mplus if you have it. Then it draws a figure and writes the report. When it finishes, it prints a line that begins with <code>Built</code>. Open the folder that holds the finished report:</p>
+<p>The first run installs more packages and can take 10 minutes or longer. Later runs are much faster. The driver copies the 24 items from the data file to a smaller file, called the extract. From that file it fits 3 models, draws a figure, and writes the report. When it finishes, it prints a line that begins with <code>Built</code>. Open the folder that holds the report:</p>
 <pre class="zsh copyable"><code>open REPORTS</code></pre>
-<p>The Word file has the analysis name and today’s date in its name. In the table of model fit, the row for the third model should show a CFI of .837 and an RMSEA of .092. If your numbers match, everything works.</p>
-<p>The report names Rich Jones as its author, because the example is Rich’s analysis. If you adapt it for your own work, open <code>R/Bifactor/manuscript_Control.qmd</code>. Put your name on the <code>author</code> line near the top.</p>
-<p>Look in 3 more folders to see what the run left behind. <code>RESULTS/</code> has the numbers in the report, as small tables that an agent may read. <code>DATA_DICTIONARY/</code> describes the data file and the extract: variable names, labels, and summary statistics, with no individual’s answers. <code>RULES_AND_LOGS/</code> has a new file, <code>EXTRACT__Bifactor.md</code>, which lists each variable in the extract and why it is there.</p>
+<p>The Word file has the analysis name and today’s date in its name. In the table of model fit, the row for the third model should show a CFI of .837 and an RMSEA of .092. If you have Mplus, the table that compares the 2 programs should show a CFI of .837 for both. If your numbers match, everything works.</p>
+<p>The report names Rich Jones as its author. If you adapt it for your own work, put your name on the <code>author</code> line near the top of <code>R/Bifactor/manuscript_Control.qmd</code>.</p>
+<p>See what else the run left in the project. An agent may read all of it:</p>
+<ul>
+<li><code>RESULTS/</code> has the numbers in the report, as small tables.</li>
+<li><code>DATA_DICTIONARY/</code> describes the data file and the extract: variable names, labels, and summary statistics, with no individual’s answers.</li>
+<li><code>RULES_AND_LOGS/EXTRACT__Bifactor.md</code> lists each variable in the extract and why it is there.</li>
+</ul>
 <p>The extract itself is with your data, in <code>~/AgentKit_Data/VerbAgg/DERIVED</code>. It has a row for each student, so with your own data the agent must not open it either.</p>
-<p>If you have Mplus, see where its files went:</p>
-<pre class="zsh copyable"><code>ls ~/AgentKit_Data/VerbAgg/MPLUS/Bifactor
-ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
-<p>The first folder is with your data. It has 3 files, and one of them, <code>verbagg_bifactor.dat</code>, has a row of answers for each student. The second folder is in the project. It has only <code>verbagg_bifactor.out</code>, the printed results. An agent can read the results there, and the answers stay where the agent does not go. In the report, the table that compares the 2 programs should show a CFI of .837 for both.</p>
+<p>If you have Mplus, its data file also has a row for each student, so it stays with your data, in <code>~/AgentKit_Data/VerbAgg/MPLUS/Bifactor</code>. Only the printed results, <code>verbagg_bifactor.out</code>, are copied to the project, in <code>R/MPLUS_OUTPUT/Bifactor</code>.</p>
 </section>
 <section id="step-9.-work-with-an-agent" class="level2">
 <h2>Step 9. Work with an agent</h2>
-<p>Open the project folder in your agent program, and open only that folder. The agent finds its instructions there. These programs read them:</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Program</th>
-<th>File it reads</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>GitHub Copilot in VS Code</td>
-<td><code>.github/copilot-instructions.md</code> and <code>AGENTS.md</code></td>
-</tr>
-<tr class="even">
-<td>Claude Code</td>
-<td><code>CLAUDE.md</code>, which points to the others</td>
-</tr>
-<tr class="odd">
-<td>OpenAI Codex</td>
-<td><code>AGENTS.md</code></td>
-</tr>
-<tr class="even">
-<td>Posit Assistant in Positron or RStudio</td>
-<td><code>AGENTS.md</code>, when you trust the folder</td>
-</tr>
-</tbody>
-</table>
-<p>If you use Posit Assistant, follow the setup in <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> first.</p>
+<p>Open the project folder in your agent program, and open only that folder. The agent finds its <a href="Handbook_03-folders-and-files.html#agent-files">instructions</a> there. If you use Posit Assistant in Positron or RStudio, follow the setup in <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> first.</p>
 <p>Begin with a request that shows whether the instructions were read:</p>
 <blockquote>
 <p>Read the instruction files in this project. Then tell me where the data are kept, and what you may not do with them.</p>
@@ -630,9 +601,8 @@ ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
 <blockquote>
 <p>Using the files in RESULTS, explain in plain language why the report does not interpret Model 2.</p>
 </blockquote>
-<p>The agent can answer from the summaries, without the data. This is how most of the work goes. The agent reads descriptions and results, and writes code. You run the code.</p>
-<p>Before you use AgentKit with participant data, complete the checklist in <a href="Handbook_04-protecting-data.html">Chapter 4</a>. It includes a step that VerbAgg does not need: blocking the data folder in the settings of your agent program.</p>
-<p>If you use Stata, <a href="Handbook_06-other-programs.html#stata">Chapter 6</a> has a second example with the same data, written in Stata.</p>
+<p>The agent can answer from the summaries, without the data. Most of the work goes this way: the agent reads descriptions and results, and writes code. You run the code.</p>
+<p>Before you use AgentKit with participant data, complete the checklist in <a href="Handbook_04-protecting-data.html#setup">Chapter 4</a>. It includes a step that VerbAgg does not need: blocking the data folder in the settings of your agent program.</p>
 </section>
 <section id="if-something-goes-wrong" class="level2">
 <h2>If something goes wrong</h2>
@@ -650,7 +620,7 @@ ls ~/Projects/VerbAgg/R/MPLUS_OUTPUT/Bifactor</code></pre>
 <tbody>
 <tr class="odd">
 <td><code>command not found: new_project.sh</code></td>
-<td>Repeat the check at the end of Step 4. Open a new Terminal window first.</td>
+<td>Open a new Terminal window, and repeat the check at the end of Step 4.</td>
 </tr>
 <tr class="even">
 <td><code>_AgentKit not found</code></td>

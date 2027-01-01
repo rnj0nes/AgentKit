@@ -455,22 +455,22 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Other programs</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li aria-current="page">6. Other programs</li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>Three programs outside AgentKit are useful with it. <code>pdf2llm</code> prepares articles so that an agent can cite them by page. LibreOffice prevents a warning in Word. Both are free. Stata is a commercial statistics program, and the last section is for readers who already use it. AgentKit works without any of the three.</p>
+<p>Three programs outside AgentKit are useful with it, and none is required. <code>pdf2llm</code> prepares articles so that an agent can cite them by page. LibreOffice prevents a warning in Word. Both are free. The last section is for readers who already use Stata, a commercial statistics program.</p>
 <section id="pdf2llm-citing-articles-by-page" class="level2">
 <h2>pdf2llm: citing articles by page</h2>
-<p>An agent asked about an article may answer from what its model learned in training. The answer can sound right and be wrong, and you cannot tell which page to check. AgentKit’s rules require the agent to use the text of the article and to give a page number for each claim. For that, it needs the text with the pages marked. A PDF does not always provide this in a usable form.</p>
+<p>An agent asked about an article may answer from what its model learned in training. The answer can sound right and be wrong, and you cannot tell which page to check. AgentKit’s rules therefore require the agent to use the text of the article and to give a page number for each claim.</p>
 <p><code>pdf2llm</code> reads a PDF and writes text files with a marker at the start of each page. If the PDF is a scanned image, it first runs optical character recognition (OCR), which turns a picture of text into text.</p>
 <section id="install-it" class="level3">
 <h3>Install it</h3>
-<p>The program needs other tools, which are easiest to install with <a href="https://brew.sh/">Homebrew</a>, a free installer for Mac command line programs. Follow the instructions on the Homebrew page first. If your Mac does not have Git, which the second command below uses, the Homebrew installer adds it with Apple’s command line developer tools. Then run:</p>
+<p>The program needs other tools, which are easiest to install with <a href="https://brew.sh/">Homebrew</a>, a free installer for Mac command line programs. Follow the instructions on the Homebrew page first. They also install Git if your Mac does not have it. Then run:</p>
 <pre class="zsh copyable"><code>brew install poppler ocrmypdf
 git clone https://github.com/rnj0nes/pdf2llm.git ~/pdf2llm
 chmod +x ~/pdf2llm/*.sh</code></pre>
-<p>Next, make a shortcut so that you can type <code>pdf2llm</code> in any folder. The shortcut goes in <code>~/bin</code>, a folder for your own commands. A new Mac does not have this folder and does not look for commands there. These lines create it and add its location to <code>~/.zshrc</code>:</p>
+<p>Next, make a shortcut so that you can type <code>pdf2llm</code> in any folder. These lines create <code>~/bin</code>, a folder for your own commands, put the shortcut there, and add the folder’s location to <code>~/.zshrc</code>:</p>
 <pre class="zsh copyable"><code>mkdir -p ~/bin
 ln -sf ~/pdf2llm/pdf2llm.sh ~/bin/pdf2llm
 echo &#39;export PATH=&quot;$HOME/bin:$PATH&quot;&#39; &gt;&gt; ~/.zshrc
@@ -482,9 +482,9 @@ source ~/.zshrc</code></pre>
 <p>Put a PDF in the <code>REFERENCES</code> folder of your project. Give it a short name with the author and year. For example, the VerbAgg report cites an article by Reise (2012), so you might save it as <code>Reise2012.pdf</code>. Then run:</p>
 <pre class="zsh copyable"><code>cd ~/Projects/VerbAgg/REFERENCES
 pdf2llm Reise2012.pdf</code></pre>
-<p>The program puts its files in a folder named <code>LLM_OUT</code>, inside the folder you are working in. That is why the first line moves to <code>REFERENCES</code>: the agent looks in <code>REFERENCES/LLM_OUT</code>. To convert every PDF in the folder, use:</p>
+<p>To convert every PDF in the folder, use:</p>
 <pre class="zsh copyable"><code>for f in *.pdf; do pdf2llm &quot;$f&quot;; done</code></pre>
-<p>The program writes these files to <code>REFERENCES/LLM_OUT/</code>:</p>
+<p>The program puts its files in a folder named <code>LLM_OUT</code>, inside the folder you are working in. Run it from <code>REFERENCES</code>, because the agent looks in <code>REFERENCES/LLM_OUT</code>.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -524,37 +524,37 @@ pdf2llm Reise2012.pdf</code></pre>
 <blockquote>
 <p>Using the extracted text in REFERENCES/LLM_OUT, what does Reise (2012) say about when a bifactor model is useful? Give page numbers.</p>
 </blockquote>
-<p>If the answer is not in the text, the rules tell the agent to say so and not to guess. Check the pages it cites. The page numbers count from the first page of the PDF, so they may differ from the numbers printed in the journal.</p>
+<p>Check the pages it cites. The page numbers count from the first page of the PDF, so they may differ from the numbers printed in the journal.</p>
 </section>
 <section id="what-not-to-convert" class="level3">
 <h3>What not to convert</h3>
-<p>The converted text is meant for an agent, so it goes to a server when the agent reads it. Do not convert a document that contains participant data, such as scanned questionnaires or clinical notes. For copyrighted articles, follow your library’s rules on using them with AI services.</p>
+<p>The converted text goes to a server when the agent reads it. Do not convert a document that contains participant data, such as scanned questionnaires or clinical notes. For copyrighted articles, follow your library’s rules on using them with AI services.</p>
 </section>
 </section>
-<section id="libreoffice-word-files-that-open-cleanly" class="level2">
+<section id="libreoffice" class="level2">
 <h2>LibreOffice: Word files that open cleanly</h2>
-<p>Word sometimes reports that a document made by Quarto is damaged. It then opens a repaired copy without the original name. The document is not damaged. Word reads some parts of the file more strictly than other programs do, and this happens most often when the report has tables.</p>
-<p>LibreOffice is a free office program that solves this. When it is installed, the driver uses it to save the finished report again in a form that Word accepts. You do not need to open it or change any setting. Download it from <a href="https://www.libreoffice.org/download/">libreoffice.org</a>, install it, and run your driver again.</p>
+<p>Word sometimes reports that a document made by Quarto is damaged, and opens a repaired copy without the original name. The document is not damaged. Word reads some parts of the file more strictly than other programs do, most often when the report has tables.</p>
+<p>LibreOffice is a free office program that solves this. Download it from <a href="https://www.libreoffice.org/download/">libreoffice.org</a>, install it, and run your driver again. The driver then uses it to save the finished report in a form that Word accepts. You do not need to open it or change any setting.</p>
 <p>Without LibreOffice, the driver still writes the report. It prints a note to say that the extra step was skipped.</p>
 </section>
 <section id="stata" class="level2">
 <h2>Stata: a second example</h2>
-<p>This section is optional. It needs a Stata license and the VerbAgg project from the <a href="Handbook_01-quick-start.html">Quick start</a>, completed through Step 8. It does not need Mplus.</p>
-<p>An analysis can be written in Stata and still follow the AgentKit rules. Stata prepares the data, fits the models, and draws the figure. R does 3 smaller jobs: it builds the extract, saves the summary tables, and makes the Word file. The jobs stay in R so that the same safeguards apply. For example, only R’s <code>save_result()</code> writes to <code>RESULTS/</code>, because it refuses a table that holds a participant ID.</p>
+<p>This section needs a Stata license and the VerbAgg project from the <a href="Handbook_01-quick-start.html">Quick start</a>, completed through Step 8. It does not need Mplus.</p>
+<p>Stata prepares the data, fits the models, and draws the figure. R does 3 smaller jobs, so that the same safeguards apply: it builds the extract, saves the summary tables, and makes the Word file. The <a href="Handbook_A1-programs-and-functions.html#stata">appendix</a> says what each file does.</p>
 <section id="the-question-it-asks" class="level3">
 <h3>The question it asks</h3>
-<p>The example is called <code>ItemModel</code>. The Quick start report asks how the 24 items group together. This one asks why a student answers No, Perhaps, or Yes. It fits an explanatory item response model with the Stata command <code>meologit</code>.<label for="mn-1" class="margin-toggle">⊕</label><input type="checkbox" id="mn-1" class="margin-toggle"><span class="marginnote">De Boeck and Wilson (2004) analyze these data in a similar way. The
+<p>The Quick start report asks how the 24 items group together. This example, <code>ItemModel</code>, asks why a student answers No, Perhaps, or Yes. It fits an explanatory item response model with the Stata command <code>meologit</code>.<label for="mn-1" class="margin-toggle">⊕</label><input type="checkbox" id="mn-1" class="margin-toggle"><span class="marginnote">De Boeck and Wilson (2004) analyze these data in a similar way. The
 report compares 4 models and gives most attention to the third.</span> The predictors describe the item (want to or would do; curse, scold, or shout; who is to blame) and the person (trait anger and gender).</p>
-<p>A different question needs different variables. This extract keeps the anger score and gender, which the Quick start extract left out. Compare the 2 lists, <code>R/ItemModel/007-Extract-data.R</code> and <code>R/Bifactor/007-Extract-data.R</code>, to see how each analysis takes only what it uses.</p>
+<p>A different question needs different variables. This extract keeps the anger score and gender, which the Quick start extract left out. To see the difference, compare <code>007-Extract-data.R</code> in <code>R/ItemModel</code> and in <code>R/Bifactor</code>.</p>
 </section>
 <section id="run-it" class="level3">
 <h3>Run it</h3>
-<p>The files came with the example in Step 7 of the Quick start. The Stata code is in <code>Stata/ItemModel</code>, and the R scripts it calls are in <code>R/ItemModel</code>. Open Stata and type these 2 lines in the Command window:</p>
+<p>Step 7 of the Quick start put the files in your project. Open Stata and type these 2 lines in the Command window:</p>
 <pre class="text copy copyable"><code>cd &quot;~/Projects/VerbAgg&quot;
 do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
-<p>The driver is the only file you need to run. It took about 9 seconds on the Mac where it was tested. On the first run, one line says <code>Extract: wrote ItemModel_extract.dta to DERIVED</code>. Later runs say <code>Extract: up to date</code>. The last line should be:</p>
+<p>It took about 9 seconds on the Mac where it was tested. The last line should be:</p>
 <pre class="text"><code>Finished. The report is in REPORTS.</code></pre>
-<p>If you do not see that line, the run stopped early, and the message above the stopping point says why. This matters most if you run Stata from the Terminal in batch mode. Stata then reports success even after an error, so look for <code>Finished</code> at the end of the log.</p>
+<p>If you do not see that line, the run stopped early, and the message above the stopping point says why. This matters most if you run Stata from the Terminal in batch mode, where Stata reports success even after an error. Look for <code>Finished</code> at the end of the log.</p>
 <p>The report is a 4-page Word file named <code>ItemModel_manuscript_</code>, followed by the date. Compare it with these values:</p>
 <table class="caption-top">
 <thead>
@@ -579,11 +579,11 @@ do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
 </tbody>
 </table>
 <p>The odds ratio means that women gave less aggressive answers about what they would do than about what they would want to do. For men, the report finds no clear difference.</p>
-<p>As in the Quick start, the report names Rich Jones as author. If you adapt it, change the <code>author</code> line in <code>Stata/ItemModel/manuscript_Control.domd</code> to your own name.</p>
+<p>The report names Rich Jones as author. If you adapt it, change the <code>author</code> line in <code>Stata/ItemModel/manuscript_Control.domd</code> to your own name.</p>
 </section>
 <section id="protection-in-stata" class="level3">
 <h3>Protection in Stata</h3>
-<p>After the driver reads the paths file, Stata refers to each data folder by a name, such as <code>$DERIVED</code>. The name <code>$SOURCE</code> is locked in the same sense as in R. It holds only a message, so a line such as <code>use &quot;$SOURCE/verbagg_wide.dta&quot;</code> fails, and the error says that the source is locked. The limits described in <a href="Handbook_04-protecting-data.html">Chapter 4</a> apply here too. The lock prevents mistakes and is easy to undo, the extract is still participant data, and you run the code yourself.</p>
+<p>Stata refers to each data folder by a name, such as <code>$DERIVED</code>. The name <code>$SOURCE</code> is locked, as it is in R, so a line such as <code>use &quot;$SOURCE/verbagg_wide.dta&quot;</code> fails. The limits described in <a href="Handbook_04-protecting-data.html">Chapter 4</a> apply here too. The lock prevents mistakes and is easy to undo, the extract is still participant data, and you run the code yourself.</p>
 <p>One risk is specific to Stata. Its Results window and log files show whatever the code prints, and <code>list</code> or <code>browse</code> shows individual records. Do not paste such output into a chat, and keep log files out of the project.</p>
 </section>
 <section id="if-it-does-not-run" class="level3">
@@ -618,7 +618,7 @@ do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
 </tr>
 </tbody>
 </table>
-<p>The example was tested in StataNow 19.5 on a Mac. The code is written for Stata 16 or later, but it has not been tried in versions 16 to 18 or on Windows.</p>
+<p>AgentKit’s Stata files were tested in StataNow 19.5 on a Mac. They are written for Stata 16 or later, but have not been tried in versions 16 to 18 or on Windows.</p>
 </section>
 </section>
 </main>

@@ -187,3 +187,5 @@ holds that session's decisions in prose.
 - 2027-01-01: Allow repetition only for the message readers must not miss, such as keeping data off AI servers. Rationale: Rich's call.
 - 2027-01-01: Shorten the README from 3,426 words to 2,043, remove "How it is put together", and link to the handbook where the README repeated it. Rationale: Rich approved the deep edit; a reader who meets a wall of text stops reading.
 - 2027-01-01: Advise readers to ask an agent for critique and settle the final wording themselves, in place of critique "without offering rewrite suggestions". Rationale: Rich's call; the kit's own editor offers new wording.
+- 2027-01-01: Shorten all 9 handbook chapters and the appendix by about 16%, giving each topic that repeated across chapters one home, and leave repetition on data security and privacy in place. Rationale: Rich asked for a deep edit without approving it first; he will read the result and restore text if it is missed.
+- 2027-01-01: Describe each starter script only in the appendix, and link to it from Chapter 3. Rationale: the 2 tables in Chapter 3 repeated the appendix, which the driver checks against the kit.

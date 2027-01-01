@@ -455,14 +455,14 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Appendix: Programs and functions</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li aria-current="page">Appendix: Programs and functions</li></ul></nav>
 </header>
 <main>
-<p>This appendix lists the programs and functions you can use in your own projects. It also lists the programs that work behind the scenes, so that you can see what they do with your files. You do not need to read it from beginning to end. Use it to look up a name you do not know, or to find out where something on your computer came from.</p>
+<p>Use this appendix to look up a program or function, or to find out where something on your computer came from. It lists the ones you can use in your own projects, and the ones that work behind the scenes.</p>
 <section id="moves" class="level2">
 <h2>Where data and results go</h2>
-<p>Most of what AgentKit does is move files between a few folders. Names in capitals without a slash, such as <code>SOURCE</code>, are data folders, which are outside the project. Names with a slash, such as <code>RESULTS/</code>, are folders inside it, where an agent can read them. Where the table says R, the information is in R’s memory while your script runs.</p>
+<p>Names in capitals without a slash, such as <code>SOURCE</code>, are data folders, which are outside the project. Names with a slash, such as <code>RESULTS/</code>, are folders inside it, where an agent can read them. Where the table says R, the information is in R’s memory while your script runs.</p>
 <div class="fullwidth catalog">
 <table class="caption-top">
 <colgroup>
@@ -537,7 +537,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tbody>
 </table>
 </div>
-<p>Four of the rows carry information from the data into the project. These are the descriptions, the estimates and summary tables, the tables from Stata, and the Mplus output. AgentKit checks or limits what goes through each, but it cannot catch every mistake. <a href="Handbook_04-protecting-data.html">Chapter 4</a> explains the limits. No program in this appendix sends your data to another computer, but a folder that syncs with a cloud service such as Dropbox does. Keep the data folders out of such places.</p>
+<p>The descriptions, the estimates and summary tables, the tables from Stata, and the Mplus output carry information from the data into the project. AgentKit checks or limits what goes through each, but it cannot catch every mistake. <a href="Handbook_04-protecting-data.html">Chapter 4</a> explains the limits. No program in this appendix sends your data to another computer, but a folder that syncs with a cloud service such as Dropbox does. Keep the data folders out of such places.</p>
 </section>
 <section id="key" class="level2">
 <h2>How to read the tables</h2>
@@ -545,7 +545,6 @@ nav.front dd { margin: 0.1rem 0 0; }
 <li><strong>Where a program is installed.</strong> <code>~/AgentKit/</code> is the folder where the <a href="Handbook_01-quick-start.html">Quick start</a> puts AgentKit. Any other location is a folder inside your project.</li>
 <li><strong>Where a program is on GitHub.</strong> The last column names a folder in the <a href="https://github.com/rnj0nes/AgentKit">AgentKit repository</a>. The link opens the program itself.</li>
 <li><strong><code>&lt;Analysis&gt;</code></strong> stands for the name of your analysis folder. A new project calls it <code>Analysis1</code>.</li>
-<li><strong>Copies do not update themselves.</strong> A project keeps the scripts it was created with. If a script changes on GitHub, your existing projects keep the old one until you replace it.</li>
 </ul>
 </section>
 <section id="terminal" class="level2">
@@ -714,7 +713,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="stata" class="level2">
 <h2>Scripts for Stata</h2>
-<p>These are also copied into every project, and you can ignore them if you do not use Stata. The first 4 are Stata do-files. The others are R scripts that Stata runs, because R does part of the work.</p>
+<p>These are also copied into every project. The first 4 are Stata do-files. The others are R scripts that Stata runs, because R does part of the work.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">
@@ -778,7 +777,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="other" class="level2">
 <h2>A program from another repository</h2>
-<p><code>pdf2llm</code> is a separate program from AgentKit. It is useful in any project that cites articles. <a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to install and use it.</p>
+<p><a href="Handbook_06-other-programs.html">Chapter 6</a> shows how to install and use <code>pdf2llm</code>.</p>
 <div class="fullwidth catalog">
 <table class="caption-top">
 <thead>
@@ -802,7 +801,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="call" class="level2">
 <h2>R functions you call</h2>
-<p>A function is a named piece of code that does 1 job. AgentKit’s R scripts define many of them, but your own scripts need only these 6. They are ready to use in any script that your control file runs.</p>
+<p>Your own scripts need only these 6 functions. They are ready to use in any script that your control file runs.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">
@@ -850,7 +849,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </div>
 </div>
 </div>
-<p>A short script shows most of them at work. It reads the extract, fits a regression, and saves the estimates where an agent can read them. The fitted model holds a copy of the data, so it goes to <code>WORK</code>, outside the project.</p>
+<p>This script reads the extract, fits a regression, and saves the estimates where an agent can read them. The fitted model holds a copy of the data, so it goes to <code>WORK</code>, outside the project.</p>
 <pre class="r copyable"><code>d   &lt;- read_extract()
 fit &lt;- lm(memory ~ age + educ, data = d)
 save_estimates(fit, paste0(analysis, &quot;_memory&quot;))

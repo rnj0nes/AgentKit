@@ -455,18 +455,18 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Windows</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li aria-current="page">8. Windows</li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
 <div class="rule">
 <p><strong>These steps have not been tested on a Windows computer.</strong> They follow the documentation of each program. If a step fails or the wording has changed, please report it on the <a href="https://github.com/rnj0nes/AgentKit/issues">AgentKit page</a>.</p>
 </div>
-<p>AgentKit’s commands are written for the shell used on Mac and Linux, and they do not run in the Windows Command Prompt or PowerShell. The solution is Windows Subsystem for Linux (WSL), which Microsoft provides. It runs a Linux system, called Ubuntu, inside Windows. After it is set up, you can follow the <a href="Handbook_01-quick-start.html">Quick start</a> with a few changes.</p>
+<p>AgentKit’s commands do not run in the Windows Command Prompt or PowerShell. They need Windows Subsystem for Linux (WSL), which Microsoft provides. It runs a Linux system, called Ubuntu, inside Windows. After it is set up, you can follow the <a href="Handbook_01-quick-start.html">Quick start</a> with a few changes.</p>
 <section id="keep-everything-inside-wsl" class="level2">
 <h2>Keep everything inside WSL</h2>
 <p>WSL has its own files and its own home folder, separate from those in Windows. Install R and Quarto in WSL, even if you already have them in Windows. Keep the kit, the project, and the public example data there too.</p>
-<p>The reason is the paths file. AgentKit writes it to the home folder, <code>~/.agentkit/data_paths/</code>. In WSL, <code>~</code> is your Linux home folder. In R for Windows, <code>~</code> is usually your Documents folder. Suppose you create a project in WSL and then run its driver in R for Windows. R looks for the paths file in the wrong place and does not find it.</p>
+<p>If you mix the two, R cannot find the data. AgentKit writes the paths file to the WSL home folder, and R for Windows looks for it in a different folder, usually Documents.</p>
 </section>
 <section id="step-1.-install-wsl" class="level2">
 <h2>Step 1. Install WSL</h2>
@@ -477,7 +477,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </ol>
 <pre class="powershell copyable"><code>wsl --install</code></pre>
 <ol start="3" type="1">
-<li>Open <strong>Ubuntu</strong> from the Start menu. The first time, it asks you to create a user name and a password. Nothing appears on the screen while you type the password. That is normal.</li>
+<li>Open <strong>Ubuntu</strong> from the Start menu. The first time, it asks you to create a user name and a password. Nothing appears on the screen while you type the password.</li>
 </ol>
 <p>The Ubuntu window is your terminal. Type every command in the rest of this handbook there, not in PowerShell. Microsoft’s <a href="https://learn.microsoft.com/windows/wsl/setup/environment">setup guide</a> has more detail.</p>
 </section>
@@ -492,11 +492,11 @@ sudo apt install zsh git curl unzip build-essential cmake \
 <p>Then install the programs from Step 1 of the Quick start:</p>
 <ul>
 <li><strong>R.</strong> Follow CRAN’s instructions for <a href="https://cran.r-project.org/bin/linux/ubuntu/">Ubuntu</a>. The version that Ubuntu offers by default can be too old for the example report.</li>
-<li><strong>Quarto.</strong> Download the Linux file that ends in <code>amd64.deb</code> from <a href="https://quarto.org/docs/download/">quarto.org</a>. In Ubuntu, your Windows Downloads folder is <code>/mnt/c/Users/yourname/Downloads</code>, with your Windows user name in place of <code>yourname</code>. Install the file with <code>sudo apt install</code> followed by its full path. If your computer has an Arm processor, choose the <code>arm64</code> file.</li>
+<li><strong>Quarto.</strong> Download the Linux file that ends in <code>amd64.deb</code> from <a href="https://quarto.org/docs/download/">quarto.org</a>. If your computer has an Arm processor, choose the <code>arm64</code> file. In Ubuntu, your Windows Downloads folder is <code>/mnt/c/Users/yourname/Downloads</code>, with your Windows user name in place of <code>yourname</code>. Install the file with <code>sudo apt install</code> followed by its full path.</li>
 <li><strong>VS Code.</strong> Install this one in Windows, not in Ubuntu. Keep the option <strong>Add to PATH</strong> selected. Then open VS Code and install the extension named <strong>WSL</strong>, from Microsoft.</li>
 <li><strong>LibreOffice</strong>, if you want it: <code>sudo apt install libreoffice-writer</code>.</li>
+<li><strong>Mplus</strong>, if you have it, must be the Linux version, installed in Ubuntu. WSL cannot find Mplus for Windows.</li>
 </ul>
-<p>The full VerbAgg example needs Mplus, and Mplus for Windows cannot be found from WSL. To run the Mplus part, you need the Linux version of Mplus, installed in Ubuntu. Without it, the example still runs, and the report has the results from R only.</p>
 </section>
 <section id="step-3.-follow-the-quick-start-with-these-changes" class="level2">
 <h2>Step 3. Follow the Quick start, with these changes</h2>
@@ -536,7 +536,7 @@ sudo apt install zsh git curl unzip build-essential cmake \
 </table>
 <p>The steps for <code>pdf2llm</code> in <a href="Handbook_06-other-programs.html">Chapter 6</a> also change in 2 places. Homebrew is not needed. In place of the <code>brew install</code> line, use:</p>
 <pre class="bash copyable"><code>sudo apt install poppler-utils python3 ocrmypdf</code></pre>
-<p>When you make the shortcut, use <code>~/.bashrc</code> in both places where the chapter has <code>~/.zshrc</code>. The other lines are the same.</p>
+<p>When you make the shortcut, use <code>~/.bashrc</code> in both places where the commands have <code>~/.zshrc</code>.</p>
 <p>To work with an agent, move to the project folder in Ubuntu and open it in VS Code:</p>
 <pre class="bash copyable"><code>cd ~/Projects/VerbAgg
 code .</code></pre>

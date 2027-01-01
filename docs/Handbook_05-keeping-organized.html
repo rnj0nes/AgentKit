@@ -455,19 +455,18 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Keeping organized</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li aria-current="page">5. Keeping organized</li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>A project can stop for weeks and then start again. This chapter covers 3 files that make it easier to return. <code>project.yml</code> says what the project is. The session log says what happened and what comes next. The decision log says why the analysis looks the way it does.</p>
+<p>A project can stop for weeks and then start again. This chapter covers 3 files that make it easier to return. The session log says what happened and what comes next. The decision log says why the analysis looks the way it does. <code>project.yml</code> says what the project is.</p>
 <section id="the-session-log" class="level2">
 <h2>The session log</h2>
-<p>An agent does not remember earlier sessions. When you open a project after a break, a new session knows only what is written in the project’s files. The session log fills this gap, for the agent and for you.</p>
-<p>At the end of a working session, type this to the agent:</p>
+<p>An agent does not remember earlier sessions. A new session knows only what is written in the project’s files, and the session log fills this gap. At the end of a working session, type this to the agent:</p>
 <blockquote>
 <p>Log this session.</p>
 </blockquote>
-<p>The rules in <code>AGENTS.md</code> tell the agent what to do next. It adds a dated entry to the end of <code>RULES_AND_LOGS/SESSION_LOGS.md</code>. The entry covers decisions and their reasons, and choices about the data that the code does not explain. It also covers approaches that were tried and dropped, and open questions. It leaves out routine steps. Each entry ends with a short status. This is an example of what an entry for the VerbAgg project could look like:</p>
+<p>Following the rules in <code>AGENTS.md</code>, the agent adds a dated entry to the end of <code>RULES_AND_LOGS/SESSION_LOGS.md</code>. The entry covers decisions and their reasons, and choices about the data that the code does not explain. It also covers approaches that were tried and dropped, and open questions. It ends with a short status. An entry for the VerbAgg project could look like this:</p>
 <pre class="text"><code>## 2026-12-28
 
 Decisions
@@ -480,19 +479,20 @@ Tried and dropped
 ### Status
 Current state: Three models are fitted and the report is drafted.
 Next steps: Revise the discussion of poor fit.</code></pre>
-<p>The next session can begin with one request: “Read the session log and tell me where we stopped.” Read the entry before you close the session. The agent wrote it, so it may have a mistake or miss the reason that mattered most to you.</p>
+<p>Read the entry before you close the session. The agent wrote it, so it may have a mistake or miss the reason that mattered most to you. Begin the next session with one request: “Read the session log and tell me where we stopped.”</p>
 </section>
 <section id="the-decision-log" class="level2">
 <h2>The decision log</h2>
-<p><code>RULES_AND_LOGS/DECISIONS.md</code> holds the same decisions in a shorter form, with 1 line for each. The agent creates the file the first time you log a session. A line gives the date, the decision, and the rationale:</p>
+<p><code>RULES_AND_LOGS/DECISIONS.md</code> holds the same decisions, with 1 line for each. The agent creates the file the first time you log a session. A line gives the date, the decision, and the rationale:</p>
 <pre class="text"><code>- 2026-12-28: Leave out the scold factor. Rationale: the model with all
   three factors gave a negative residual variance.</code></pre>
-<p>This file is most useful when you write the methods section or answer a reviewer. Suppose a reviewer asks why scold has no factor of its own. The session log has the full story, but you would have to search for it. The decision log answers in 1 line.</p>
+<p>This file is most useful when you write the methods section or answer a reviewer. Suppose a reviewer asks why scold has no factor of its own. The decision log answers in 1 line.</p>
 <p>Neither log should contain participant data. Write “2 participants were excluded for missing consent forms,” not their names or ID numbers.</p>
 </section>
 <section id="project.yml" class="level2">
 <h2>project.yml</h2>
-<p><code>project.yml</code> is a short description of the project, written in a form that both people and programs can read. <code>new_project.sh</code> creates it with only the name filled in. This is a completed version:</p>
+<p><code>project.yml</code> is a short description of the project that both people and programs can read. It matters little with 1 or 2 projects. With many, a program can read every <code>project.yml</code> on your computer and list your projects, with the latest status from each session log. AgentKit does not include such a program, but you or an agent could write one.</p>
+<p><code>new_project.sh</code> creates the file with only the name filled in. This is a completed version:</p>
 <pre class="text"><code>name: &quot;VerbAgg&quot;
 aliases: [&quot;verbal aggression&quot;, &quot;bifactor example&quot;]
 summary: &quot;A bifactor model of 24 verbal aggression items.&quot;
@@ -542,22 +542,18 @@ links:
 </tr>
 </tbody>
 </table>
-<p>Two habits keep the file useful. Leave a field blank if you have nothing to put there. Do not add dates or progress notes. Those belong in the session log, where they will be kept up to date. <code>project.yml</code> must never contain the location of data.</p>
-<section id="is-it-worth-filling-in" class="level3">
-<h3>Is it worth filling in?</h3>
-<p>With 1 or 2 projects, it matters little. The benefit comes when you have many. A program can read every <code>project.yml</code> on your computer and make a list of your projects, with the latest status taken from each session log. AgentKit’s author uses a program like this. It is written for one computer and is not part of the public kit. The fields are plain text, so you or an agent could write your own program.</p>
+<p>Leave a field blank if you have nothing to put there. Keep dates and progress notes in the session log. <code>project.yml</code> must never contain the location of data.</p>
 </section>
-<section id="letting-an-agent-fill-it-in" class="level3">
-<h3>Letting an agent fill it in</h3>
-<p>AgentKit includes a skill for this task, named <code>project-yml</code>. A skill is a file of instructions that an agent loads when a particular task comes up. Install it once per computer:</p>
+<section id="skills" class="level2">
+<h2>Skills</h2>
+<p>A skill is a file of instructions that an agent loads when a particular task comes up. <code>project-yml</code> is a skill that fills in <code>project.yml</code> with you. Install it once per computer:</p>
 <pre class="zsh copyable"><code>install_skills.sh
 install_skills.sh --apply</code></pre>
-<p>The first command lists what would change and writes nothing. The second installs <code>project-yml</code> for Claude Code, Codex, and GitHub Copilot.</p>
-<p>The kit has 2 more skills, <code>my-writing-style</code> and <code>grant-proposal-writing</code>. They describe how AgentKit’s author writes, so the script installs them only when you name them:</p>
-<pre class="zsh copyable"><code>install_skills.sh --apply my-writing-style grant-proposal-writing</code></pre>
-<p>Versions of the script from before December 31, 2026 installed all 3 skills. They also put the Codex copies in <code>~/.codex/skills</code>, and Codex now uses <code>~/.agents/skills</code>. If you used an older version, run the script again. It names each old Codex copy, and you delete those by hand.</p>
-<p>Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything. You can also skip the skill and edit <code>project.yml</code> yourself.</p>
-</section>
+<p>The first command lists what would change and writes nothing. The second installs the skill for Claude Code, Codex, and GitHub Copilot. Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything.</p>
+<p>The kit has 3 more skills, which the script installs only when you name them:</p>
+<pre class="zsh copyable"><code>install_skills.sh --apply my-writing-style grant-proposal-writing balzac</code></pre>
+<p><code>my-writing-style</code> and <code>grant-proposal-writing</code> describe how AgentKit’s author writes. <code>balzac</code> is an editor that makes a text shorter by cutting words that carry no information. Name a file and a level (light, standard, or deep), as in <code>/balzac deep README.md</code>. It saves a copy of the file before changing it, and it reports what it cut.</p>
+<p>If the script names an old copy in <code>~/.codex/skills</code>, delete that copy by hand.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_04-protecting-data.html">Previous: 4. Protecting data</a></span><span><a href="Handbook_06-other-programs.html">Next: 6. Other programs</a></span></nav>

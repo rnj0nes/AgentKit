@@ -455,20 +455,20 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Overview</h1>
-<p class="byline">Rich Jones · December 31, 2026</p>
+<p class="byline">Rich Jones · January 1, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li aria-current="page">2. Overview</li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>This chapter explains what AgentKit is for and how its parts fit together. It has no commands to run. If you prefer to see the system work before reading about it, begin with the <a href="Handbook_01-quick-start.html">Quick start</a>.</p>
+<p>AgentKit keeps participant data away from AI agents, and keeps an agent’s work consistent from one session to the next. To see it work before you read about it, begin with the <a href="Handbook_01-quick-start.html">Quick start</a>.</p>
 <section id="what-an-agent-does" class="level2">
 <h2>What an agent does</h2>
-<p>An AI agent is a program that can read files, write files, and run commands on your computer. It sends what it reads to a language model on a company’s server and acts on the reply. This is the difference between an agent and a chat window. In a chat, you copy text back and forth. An agent opens the project itself.</p>
-<p>That ability is useful, and it creates 2 problems. The first is privacy, because an agent that can open files can open a data file. The second is consistency. An agent does not remember how you like to work, so in each session it invents an answer to questions you have already settled. Ask it on Monday to save a table and it may choose one folder. Ask on Thursday and it may choose another.</p>
-<p>AgentKit addresses both problems with ordinary files. It keeps data away from the place where the agent works. It also puts your decisions in instruction files, which the agent reads at the start of a session. There is no program running in the background. You can open and read every part of AgentKit.</p>
+<p>An AI agent is a program that can read files, write files, and run commands on your computer. It sends what it reads to a language model on a company’s server and acts on the reply. In a chat window, you choose what to paste. An agent opens the project itself.</p>
+<p>That ability creates 2 problems. The first is privacy, because an agent that can open files can open a data file. The second is consistency. An agent does not remember how you like to work, so in each session it answers again the questions you have already settled. It may save a table in one folder on Monday and in another on Thursday.</p>
+<p>AgentKit addresses both problems with ordinary files that you can open and read. It keeps data away from the place where the agent works. It also puts your decisions in instruction files, which the agent reads at the start of a session.</p>
 </section>
 <section id="three-places" class="level2">
 <h2>Three places</h2>
-<p>The work is divided among 3 places on your computer. Most of AgentKit follows from this division.</p>
+<p>AgentKit divides the work among 3 places on your computer.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -500,12 +500,12 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
-<p>The paths file connects the other 2. Code in the project never says where the data are. It asks for data by a short name, called a key, and the paths file supplies the location when you run the code. In the VerbAgg project, for example, a script names the file <code>verbagg_wide.dta</code> and the key <code>SOURCE</code>. The script gives no folder, so an agent can write it, and a colleague with the data in another location can run it.</p>
-<p>Within the data folder, there is a further division. Only 1 script in each analysis reads the original data, in <code>SOURCE</code>. It copies the variables that the analysis needs to a new file, called the extract, and every other script reads the extract. The VerbAgg file has 27 variables, and the extract has the 24 questionnaire items and a new study ID. The extract still has a row for each participant, so it stays in the data folder and the agent may not open it.</p>
+<p>The paths file connects the other 2. Code in the project asks for data by a short name, called a key. The paths file supplies the location when you run the code. In the VerbAgg project, for example, a script names the file <code>verbagg_wide.dta</code> and the key <code>SOURCE</code>. The script gives no folder, so an agent can write it, and a colleague with the data in another location can run it.</p>
+<p>Only 1 script in each analysis reads the original data, in <code>SOURCE</code>. It copies the variables that the analysis needs to a new file, called the extract, and every other script reads the extract. The extract still has a row for each participant, so it stays in the data folder and the agent may not open it. <a href="Handbook_04-protecting-data.html#extract">Chapter 4</a> explains it.</p>
 </section>
 <section id="who-does-what" class="level2">
 <h2>Who does what</h2>
-<p>You and the agent have different jobs. The agent writes code from a description of the data. You run the code that loads the data, and you decide what the results mean. The table shows the usual order.</p>
+<p>The agent writes code from a description of the data. You run the code that loads the data, and you decide what the results mean. The table shows the usual order.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -557,24 +557,22 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
-<p>AgentKit does not choose the variables in Step 3. Someone has to decide what the analysis needs and type the names.</p>
-<p>Step 5 is the one that keeps the data off the server. If the agent ran the code, whatever the code printed would go to the server. A line that prints the first few rows of a data set is common in analysis code, and it would be enough to disclose them.</p>
+<p>Running the code yourself is what keeps the data off the server. If the agent ran the code, whatever the code printed would go to the server. A line that prints the first few rows of a data set is common in analysis code, and it would be enough to disclose them.</p>
 </section>
 <section id="drivers-and-control-files" class="level2">
 <h2>Drivers and control files</h2>
 <p>Each analysis has 2 main files. The <strong>control file</strong> is a Quarto document, with a name that ends in <code>.qmd</code>. It holds the text of the report and calls the analysis scripts. The <strong>driver</strong> is a short R script that turns the control file into a finished document and puts it in the right folder.</p>
-<p>The purpose is to make every report reproducible with 1 command. When a data file changes, you run the driver, and every number, table, and figure is rebuilt. No number is typed by hand. In the VerbAgg report, the fit statistics in the text are read from <code>RESULTS/</code> each time, so the text and the tables cannot disagree.</p>
+<p>With these, 1 command reproduces the whole report. When a data file changes, you run the driver, and every number, table, and figure is rebuilt. No number is typed by hand, so the text and the tables cannot disagree.</p>
 </section>
 <section id="the-kit-and-your-projects" class="level2">
 <h2>The kit and your projects</h2>
-<p>AgentKit itself stays in one folder, such as <code>~/AgentKit</code>. When you create a project, <code>new_project.sh</code> copies files from the kit into it. The copies belong to the project from then on.</p>
-<p>This means that a later change to the kit does not reach projects you already have. The advantage is that a finished project keeps working as it did. The cost is that you must copy an improvement into an older project by hand. If a data protection script is updated, for instance, each older project keeps the previous version until you replace it. The file <code>update-existing-projects.md</code> in the kit describes how.</p>
+<p>When you create a project, <code>new_project.sh</code> copies files from the kit into it, and the copies belong to the project from then on. A finished project therefore keeps working as it did. The cost is that an improvement to the kit, even to a data protection script, does not reach older projects until you copy it in. The file <code>update-existing-projects.md</code> in the kit describes how.</p>
 </section>
 <section id="what-agentkit-does-not-do" class="level2">
 <h2>What AgentKit does not do</h2>
-<p>AgentKit does not make an agent’s work correct. It can produce a clean report from a poorly chosen model. In the VerbAgg report, none of the 3 models fits well. The software produced the fit statistics, but judging them, and saying so in the report, was the analyst’s job.</p>
-<p>It also does not lock the data folder. The instructions tell the agent to stay out. The block that enforces this is a setting in the agent program, and you turn it on yourself. <a href="Handbook_04-protecting-data.html">Chapter 4</a> covers that setting and lists other weak points.</p>
-<p>Finally, AgentKit reflects one person’s habits. It was written for research with R, Stata, and Mplus, and its writing standard describes how its author writes. You are free to change any of it. A sensible place to begin is the writing standard, <code>academic-writing-style.md</code>, which you can replace with a description of your own style.</p>
+<p>AgentKit does not make an agent’s work correct. It can produce a clean report from a poorly chosen model. In the VerbAgg report, none of the 3 models fits well. Judging the fit, and saying so in the report, was the analyst’s job.</p>
+<p>It also does not lock the data folder. The instructions tell the agent to stay out. The block that enforces this is a setting in the agent program, and you turn it on yourself. <a href="Handbook_04-protecting-data.html#block">Chapter 4</a> covers that setting and lists other weak points.</p>
+<p>Finally, AgentKit reflects one person’s habits. You are free to change any of it. Begin with the writing standard, <code>academic-writing-style.md</code>, which describes how its author writes. Replace it with a description of your own style.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_01-quick-start.html">Previous: 1. Quick start</a></span><span><a href="Handbook_03-folders-and-files.html">Next: 3. Folders and files</a></span></nav>
