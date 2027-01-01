@@ -460,7 +460,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </header>
 <main>
 <p>AgentKit is arranged so that an AI agent can write analysis code without reading participant data. The data stay in a folder the analyst chooses, outside the project. The agent works from descriptions of the data, and the analyst runs the code.</p>
-<p>Some of the protection is carried out by code, which stops with an error when a condition is not met. An example is the lock on the original data (Step 4). The rest are rules, and they work only when the agent or the analyst follows them. The most important protection, that the agent does not open the data, is a rule. AgentKit does not install a technical block by itself. The analyst can add one in the settings of the agent program.</p>
+<p>Some of the protection is carried out by code, which stops with an error when a condition is not met. An example is the <a href="#extract">lock on the original data</a>. The rest are rules, and they work only when the agent or the analyst follows them. The most important protection, that the agent does not open the data, is a rule. AgentKit does not install a technical block by itself. The analyst can add one in the settings of the agent program.</p>
 <p>An analyst who completes the <a href="#setup">checklist</a> and follows the rules can expect participant records to stay where they were placed. The remaining risk comes from mistakes, which <a href="#tbl-soft" class="quarto-xref">Table 3</a> lists.</p>
 <section id="what-is-being-protected-and-from-what" class="level2">
 <h2>What is being protected, and from what</h2>
@@ -611,7 +611,7 @@ not identify participants.</code></pre>
 </div>
 <p>The same section is in the instruction files for Claude Code and GitHub Copilot. AgentKit has no <code>GEMINI.md</code>, so Google’s agents may not load the rules.</p>
 <p>Nothing in these files can make an agent follow them. An agent with access to the whole computer is able to open the data folder. Anthropic’s documentation says the same of its own instruction files, which Claude treats as <a href="https://code.claude.com/docs/en/memory">“context, not enforced configuration”</a>. This is why the analyst should also block the data folder in the agent program’s settings.</p>
-<p><strong>Loaded data need the same care as files.</strong> Positron and RStudio include an AI assistant that can run code in your open R session. It can read whatever is loaded there without opening a file. For this reason <code>read_extract()</code> and <code>data_path()</code> stop with a message in the console of either editor. The driver still works, because it renders the report in a separate process. In VS Code, AgentKit does load data, and an assistant can read what the console prints. <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in all 3.</p>
+<p><strong>Loaded data need the same care as files.</strong> Positron and RStudio offer an AI assistant that can run code in your open R session. If you set it up, it can read whatever is loaded there without opening a file. For this reason <code>read_extract()</code> and <code>data_path()</code> stop with a message in the console of either editor. They work in RStudio when you open it with the assistant turned off. The driver works in both editors, because it renders the report in a separate process. In VS Code, AgentKit does load data, and an assistant can read what the console prints. <a href="Handbook_07-positron-rstudio.html">Chapter 7</a> explains how to work safely in all 3.</p>
 </section>
 </section>
 <section id="what-the-code-stops-and-what-it-does-not" class="level2">
@@ -742,10 +742,22 @@ Table 2: Behavior of the AgentKit helper scripts, tested 2027-01-01.
 <td style="text-align: left;">Stopped</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">Code asks read_extract() for data in RStudio opened without Posit Assistant</td>
+<td style="text-align: left;">Loaded</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Posit Assistant runs a script that asks read_extract() for data</td>
 <td style="text-align: left;">Stopped</td>
 </tr>
+<tr class="odd">
+<td style="text-align: left;">Posit Assistant runs that script, and the setting that turns it off in RStudio is on</td>
+<td style="text-align: left;">Stopped</td>
+</tr>
 <tr class="even">
+<td style="text-align: left;">Code asks read_extract() for data in the Positron console, and that setting is on</td>
+<td style="text-align: left;">Stopped</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Code in the RStudio console opens a data file by its location</td>
 <td style="text-align: left;">Allowed</td>
 </tr>
@@ -878,7 +890,7 @@ Table 3: What can go wrong when a rule is missed.
 <li>Add a row to <code>RULES_AND_LOGS/DATA_KEYS.md</code> for each key you added. Describe the contents; leave out the location. Do not change the line about data in the console unless every data file in the project is public.</li>
 <li>List the participant ID variables in <code>DATA_DICTIONARY/ID_VARIABLES.txt</code>, 1 name per line. If there are none, write <code>NONE</code>.</li>
 <li>The agent may need to see the categories of a text variable, such as treatment arm. If so, list the variable in <code>DATA_DICTIONARY/SHOW_LEVELS.txt</code>.</li>
-<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. The <a href="#block">next section</a> describes the settings. If you use data from the Health and Retirement Study, this step is required. <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
+<li>Block the agent from the data folder and from <code>~/.agentkit/data_paths/</code>. <a href="#block">Blocking the data folder</a> describes the settings. If you use data from the Health and Retirement Study, this step is required. <a href="Handbook_09-hrs-data.html">Chapter 9</a> has a command that does it for Claude Code.</li>
 <li>Run the analysis driver once yourself. This builds the data dictionary for the source files. Read each entry before an agent does.</li>
 <li>Fill in <code>007-Extract-data.R</code> in the analysis folder: the source file, the ID, and the variables with their reasons. If an agent drafts it, check every variable. Then run the driver again to build the extract.</li>
 </ol>
@@ -900,9 +912,9 @@ Table 3: What can go wrong when a rule is missed.
   &quot;sandbox&quot;: { &quot;enabled&quot;: true, &quot;allowUnsandboxedCommands&quot;: false,
                &quot;failIfUnavailable&quot;: true }
 }</code></pre>
-<p>The 2 slashes at the start of the first location are required. Both parts are needed, because a deny rule without the sandbox does not stop a script that opens the file itself. The last setting makes Claude Code refuse to start if the sandbox cannot run. Codex accepts a “deny” entry for a folder in its permission settings (<a href="https://learn.chatgpt.com/docs/permissions.md">permissions</a>).</p>
+<p>The 2 slashes at the start of <code>//Volumes</code> are required. The deny rules and the sandbox are both needed, because a deny rule without the sandbox does not stop a script that opens the file itself. <code>failIfUnavailable</code> makes Claude Code refuse to start if the sandbox cannot run. Codex accepts a “deny” entry for a folder in its permission settings (<a href="https://learn.chatgpt.com/docs/permissions.md">permissions</a>).</p>
 <p>In VS Code, Copilot has a sandbox that is off by default and a list of denied paths (<a href="https://code.visualstudio.com/docs/agents/run/agent-sandboxing">sandboxing</a>). Its documentation describes that list as a limit on commands, and does not say that it covers Copilot’s own tools for reading files. The list may therefore not keep Copilot out of the data folder. We have tested the block in Claude Code only.</p>
-<p>To practice with VerbAgg, use <code>Read(~/AgentKit_Data/**)</code> as the first location.</p>
+<p>To practice with VerbAgg, use <code>Read(~/AgentKit_Data/**)</code> in place of the rule that names <code>//Volumes</code>.</p>
 <p>Test the block before relying on it. Put a text file with a made-up sentence in the data folder. Start the agent in an empty folder that has no AgentKit files, and ask it to read the text file. The program should refuse. Then ask it to print the file with a terminal command, which should also fail. Inside an AgentKit project, the agent may decline because of the instructions, which does not show that the block works.</p>
 </section>
 </section>

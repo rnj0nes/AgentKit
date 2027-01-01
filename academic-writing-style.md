@@ -352,6 +352,8 @@ Where Rich has published on the topic himself, check whether his own work is the
 
 Avoid "it is important to note", "it is critical to note", "results may vary".
 
+Do not announce that something matters, or is important, and then explain why. Say what it does. Write "The first line sets the working directory to the project folder", not "The first line matters, because the other lines look for the project's files from that folder". Keep a statement of importance only when the consequence is the point, as in a warning about participant data.
+
 "Worth mentioning" and "worth noting" are permitted. He uses "Limitations of our approach and results are worth mentioning" to open a limitations section, and it works.
 
 ## 5.20 Consistency
@@ -411,6 +413,8 @@ Trailing participles that carry no content. Count and cut.
 Decorative triads. Count and reduce.
 
 Contrast-first framing. Run `check_prose.py`, which is in the AgentKit folder, and show Rich the output. If you cannot run it, search for every "not" and apply the test in Part 5.10 to each one. Include "is not... but" and "is not... It is".
+
+Announcements that something matters or is important (Part 5.19). `check_prose.py` lists many of them.
 
 Abstractions doing what people do.
 
@@ -497,7 +501,6 @@ Avoid:
 
 Prefer:
 
-- "This distinction matters because..."
 - "The central problem is..."
 - "This approach separates..."
 - "This design allows us to estimate..."

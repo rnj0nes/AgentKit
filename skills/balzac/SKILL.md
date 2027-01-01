@@ -30,6 +30,8 @@ reason, and wait for a yes before you remove it.
 
 - A sentence that repeats the main message, or repeats another passage.
 - A comment on the text itself, such as "this section explains".
+- An announcement that something matters or is important. Say what it does.
+  Keep the announcement in a warning, such as one about participant data.
 - A defense of a choice that the reader has not questioned.
 - History that the reader does not need in order to act.
 - A second example that shows the same thing as the first.

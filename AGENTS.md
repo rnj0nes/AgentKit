@@ -200,7 +200,9 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
   paths file fills in a key that `DATA_KEYS.md` does not declare.
 - Data are never loaded in the open R session of Positron or RStudio, because an
   assistant there can read them. `data_path()` stops in either console, and in code
-  that Posit Assistant starts. Code that loads data runs through the driver, which
+  that Posit Assistant starts. The exception is RStudio that the analyst opened with
+  Posit Assistant turned off, by setting `RSTUDIO_DISABLE_POSIT_ASSISTANT`. Never set
+  that variable yourself. Code that loads data runs through the driver, which
   renders in a separate process. Do not work around the stop, and do not open a data
   file by its location. A line in `DATA_KEYS.md` turns the stop off for public data.
   Only the analyst changes it.

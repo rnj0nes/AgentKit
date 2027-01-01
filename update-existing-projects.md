@@ -67,8 +67,8 @@ no `TEMPLATES/`, no `RENDER/`, no `ADMIN/`, and no `.here`. Its `AGENTS.md` and
 writing style are older masters.
 
 `migrate_project.sh` rebuilds such a project without ever renaming or replacing
-the folder. That matters because a project folder shared through Dropbox loses
-its share the moment it is renamed, and everyone it is shared with loses access.
+the folder. A project folder shared through Dropbox loses its share the moment it
+is renamed, and everyone it is shared with loses access.
 
 It runs once per project and then refuses to run again. It is not a way to keep a
 project up to date with the kit, and no script does that.

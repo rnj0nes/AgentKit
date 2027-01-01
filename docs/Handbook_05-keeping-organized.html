@@ -491,7 +491,7 @@ Next steps: Revise the discussion of poor fit.</code></pre>
 </section>
 <section id="project.yml" class="level2">
 <h2>project.yml</h2>
-<p><code>project.yml</code> is a short description of the project that both people and programs can read. It matters little with 1 or 2 projects. With many, a program can read every <code>project.yml</code> on your computer and list your projects, with the latest status from each session log. AgentKit does not include such a program, but you or an agent could write one.</p>
+<p><code>project.yml</code> is a short description of the project that both people and programs can read. You can skip it with 1 or 2 projects. With many, a program can read every <code>project.yml</code> on your computer and list your projects, with the latest status from each session log. AgentKit does not include such a program, but you or an agent could write one.</p>
 <p><code>new_project.sh</code> creates the file with only the name filled in. This is a completed version:</p>
 <pre class="text"><code>name: &quot;VerbAgg&quot;
 aliases: [&quot;verbal aggression&quot;, &quot;bifactor example&quot;]
@@ -549,7 +549,7 @@ links:
 <p>A skill is a file of instructions that an agent loads when a particular task comes up. <code>project-yml</code> is a skill that fills in <code>project.yml</code> with you. Install it once per computer:</p>
 <pre class="zsh copyable"><code>install_skills.sh
 install_skills.sh --apply</code></pre>
-<p>The first command lists what would change and writes nothing. The second installs the skill for Claude Code, Codex, and GitHub Copilot. Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything.</p>
+<p>Without <code>--apply</code>, the script lists what would change and writes nothing. With it, the script installs the skill for Claude Code, Codex, and GitHub Copilot. Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything.</p>
 <p>The kit has 3 more skills, which the script installs only when you name them:</p>
 <pre class="zsh copyable"><code>install_skills.sh --apply my-writing-style grant-proposal-writing balzac</code></pre>
 <p><code>my-writing-style</code> and <code>grant-proposal-writing</code> describe how AgentKit’s author writes. <code>balzac</code> is an editor that makes a text shorter by cutting words that carry no information. Name a file and a level (light, standard, or deep), as in <code>/balzac deep README.md</code>. It saves a copy of the file before changing it, and it reports what it cut.</p>

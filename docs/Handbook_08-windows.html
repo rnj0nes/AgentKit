@@ -489,7 +489,7 @@ sudo apt install zsh git curl unzip build-essential cmake \
   libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev \
   libfreetype6-dev libharfbuzz-dev libfribidi-dev \
   libpng-dev libtiff5-dev libjpeg-dev</code></pre>
-<p>Then install the programs from Step 1 of the Quick start:</p>
+<p>Then install the programs that the Quick start uses:</p>
 <ul>
 <li><strong>R.</strong> Follow CRAN’s instructions for <a href="https://cran.r-project.org/bin/linux/ubuntu/">Ubuntu</a>. The version that Ubuntu offers by default can be too old for the example report.</li>
 <li><strong>Quarto.</strong> Download the Linux file that ends in <code>amd64.deb</code> from <a href="https://quarto.org/docs/download/">quarto.org</a>. If your computer has an Arm processor, choose the <code>arm64</code> file. In Ubuntu, your Windows Downloads folder is <code>/mnt/c/Users/yourname/Downloads</code>, with your Windows user name in place of <code>yourname</code>. Install the file with <code>sudo apt install</code> followed by its full path.</li>
@@ -546,7 +546,7 @@ code .</code></pre>
 <h2>Participant data on Windows</h2>
 <p>The rules in <a href="Handbook_04-protecting-data.html">Chapter 4</a> apply without change. Two details differ.</p>
 <p>First, your data may be on a Windows drive. WSL shows drive <code>C:</code> as <code>/mnt/c</code> and drive <code>D:</code> as <code>/mnt/d</code>, so a folder at <code>D:\StudyData</code> is written in the paths file as <code>/mnt/d/StudyData</code>. A network drive may need extra setup before WSL can see it.</p>
-<p>Second, an agent that runs in WSL can reach your Windows drives through <code>/mnt</code>. When you block the data folder in the settings of the agent program, use the <code>/mnt</code> form of the location. If you also use an agent in Windows itself, block the Windows form there. Test both blocks as Chapter 4 describes.</p>
+<p>Second, an agent that runs in WSL can reach your Windows drives through <code>/mnt</code>. When you block the data folder in the settings of the agent program, use the <code>/mnt</code> form of the location. If you also use an agent in Windows itself, block the Windows form there. Test both blocks, as <a href="Handbook_04-protecting-data.html#block">Chapter 4</a> describes.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_07-positron-rstudio.html">Previous: 7. Positron and RStudio</a></span><span><a href="Handbook_09-hrs-data.html">Next: 9. Postscript: HRS data</a></span></nav>

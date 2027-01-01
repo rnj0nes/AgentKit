@@ -13,6 +13,8 @@ Every run looks for:
                 (Part 5.10 of academic-writing-style.md)
     word        a word from the list in Part 5.8
     em dash     an em dash
+    announce    a statement that something matters or is important, where the
+                sentence could say what it does (Part 5.19)
 
 --docs also looks for:
     length      a sentence over 25 words (Part 16)
@@ -48,6 +50,12 @@ CONTRAST = [
 # A denial, then a new sentence that asserts the replacement.
 DENIAL = re.compile(r"^(?:it|this|that|these|those|they|the [\w' -]{1,40}?) " + NEG + r"\b", re.I)
 REPLY = re.compile(r"^(?:(?:it|this|that|these|those|they) (?:is|are|was|were)\b(?! not)|rather,|instead,)", re.I)
+
+ANNOUNCE = re.compile(
+    r"(?<!these )(?<!those )(?<!it )\bmatters\b(?! of\b)|"
+    r"\bmatter (?:most|more|little|because|here|in|for|when|if)\b|"
+    r"\b(?:is|are) (?:important|essential|critical|vital|key) (?:because|to note|to remember|that)\b|"
+    r"\b(?:is|are) (?:important|essential|critical|vital|key), (?:because|since)\b", re.I)
 
 
 def blocks(text):
@@ -121,6 +129,8 @@ def check(path, docs):
                 found.append((line, "contrast", s))
             elif prev and DENIAL.match(prev[1]) and REPLY.match(s):
                 found.append((prev[0], "contrast", prev[1] + " " + s))
+            if ANNOUNCE.search(s):
+                found.append((line, "announce", s))
             for w in re.findall(r"\b(?:" + WORDS + r")\b", s, re.I):
                 found.append((line, "word: " + w, s))
             if "\u2014" in s:

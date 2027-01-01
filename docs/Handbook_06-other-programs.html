@@ -459,7 +459,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li aria-current="page">6. Other programs</li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>Three programs outside AgentKit are useful with it, and none is required. <code>pdf2llm</code> prepares articles so that an agent can cite them by page. LibreOffice prevents a warning in Word. Both are free. The last section is for readers who already use Stata, a commercial statistics program.</p>
+<p>Three programs outside AgentKit are useful with it, and none is required. <code>pdf2llm</code> prepares articles so that an agent can cite them by page. LibreOffice prevents a warning in Word. Both are free. The <a href="#stata">Stata example</a> is for readers who already use Stata, a commercial statistics program.</p>
 <section id="pdf2llm-citing-articles-by-page" class="level2">
 <h2>pdf2llm: citing articles by page</h2>
 <p>An agent asked about an article may answer from what its model learned in training. The answer can sound right and be wrong, and you cannot tell which page to check. AgentKit’s rules therefore require the agent to use the text of the article and to give a page number for each claim.</p>
@@ -539,7 +539,7 @@ pdf2llm Reise2012.pdf</code></pre>
 </section>
 <section id="stata" class="level2">
 <h2>Stata: a second example</h2>
-<p>This section needs a Stata license and the VerbAgg project from the <a href="Handbook_01-quick-start.html">Quick start</a>, completed through Step 8. It does not need Mplus.</p>
+<p>This section needs a Stata license and the VerbAgg project from the <a href="Handbook_01-quick-start.html">Quick start</a>, completed through Step 8, Produce the report. It does not need Mplus.</p>
 <p>Stata prepares the data, fits the models, and draws the figure. R does 3 smaller jobs, so that the same safeguards apply: it builds the extract, saves the summary tables, and makes the Word file. The <a href="Handbook_A1-programs-and-functions.html#stata">appendix</a> says what each file does.</p>
 <section id="the-question-it-asks" class="level3">
 <h3>The question it asks</h3>
@@ -549,12 +549,12 @@ report compares 4 models and gives most attention to the third.</span> The predi
 </section>
 <section id="run-it" class="level3">
 <h3>Run it</h3>
-<p>Step 7 of the Quick start put the files in your project. Open Stata and type these 2 lines in the Command window:</p>
+<p>You copied the files into your project in Step 7 of the Quick start, Add the example analysis. Open Stata and type these 2 lines in the Command window:</p>
 <pre class="text copy copyable"><code>cd &quot;~/Projects/VerbAgg&quot;
 do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
 <p>It took about 9 seconds on the Mac where it was tested. The last line should be:</p>
 <pre class="text"><code>Finished. The report is in REPORTS.</code></pre>
-<p>If you do not see that line, the run stopped early, and the message above the stopping point says why. This matters most if you run Stata from the Terminal in batch mode, where Stata reports success even after an error. Look for <code>Finished</code> at the end of the log.</p>
+<p>If you do not see that line, the run stopped early, and the message above the stopping point says why. If you run Stata from the Terminal in batch mode, always look for <code>Finished</code> at the end of the log, because Stata reports success there even after an error.</p>
 <p>The report is a 4-page Word file named <code>ItemModel_manuscript_</code>, followed by the date. Compare it with these values:</p>
 <table class="caption-top">
 <thead>
@@ -589,10 +589,6 @@ do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
 <section id="if-it-does-not-run" class="level3">
 <h3>If it does not run</h3>
 <table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Message or problem</th>
@@ -610,7 +606,7 @@ do &quot;Stata/ItemModel/manuscript_Driver.do&quot;</code></pre>
 </tr>
 <tr class="odd">
 <td><code>Quarto was not found</code></td>
-<td>Install Quarto, as in Step 1 of the Quick start.</td>
+<td>Install Quarto from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</td>
 </tr>
 <tr class="even">
 <td><code>Could not write</code> a report</td>

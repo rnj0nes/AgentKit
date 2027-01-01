@@ -70,10 +70,11 @@ forbids agents to read that file or the data.
   hand. `MPLUS` holds Mplus runs. Code reaches them with `data_path()` in R and
   globals such as `$DERIVED` in Stata.
 - Loading data: AgentKit does not load data in the console of Positron or
-  RStudio, because an AI assistant there can read what is loaded. Run the
-  driver, which renders the report in a separate process. To look at data
-  yourself, use R outside the editor. For public data, change `no` to `yes` in
-  the line about the console in `RULES_AND_LOGS/DATA_KEYS.md`.
+  RStudio, because an AI assistant there, if you have one, can read what is
+  loaded. Run the driver, which renders the report in a separate process. To
+  look at data yourself, use R outside the editor, or open RStudio without Posit
+  Assistant. `RULES_AND_LOGS/DATA_KEYS.md` gives the command. For public data,
+  change `no` to `yes` in the line about the console in `RULES_AND_LOGS/DATA_KEYS.md`.
 - The extract: only `007-Extract-data.R` reads `SOURCE`. It saves the variables
   you listed in `DERIVED`, with new study IDs, and every later script starts
   from `read_extract()`. Any other script that asks for `SOURCE` stops with an

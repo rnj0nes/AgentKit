@@ -21,7 +21,7 @@ Please see the [AgentKit handbook](https://rnj0nes.github.io/AgentKit/) for a lo
 
 ## Protecting participant data
 
-Using an AI agent (including Positron Assistant, VS Code Copilot, Claude Projects, and OpenAI Codex) to assist with a data analysis project can send your data to the AI company's servers unless special precautions are in place. Any data file the agent reads is sent. The AgentKit's first precaution is the rule in `PRIME_DIRECTIVE.md`: agents may not read or upload participant-level data. Used with thoughtful system configuration and responsible analyst behavior, the AgentKit lowers the risk of disclosing individual participant-level data.
+Using an AI agent (including Posit Assistant, VS Code Copilot, Claude Projects, and OpenAI Codex) to assist with a data analysis project can send your data to the AI company's servers unless special precautions are in place. Any data file the agent reads is sent. The AgentKit's first precaution is the rule in `PRIME_DIRECTIVE.md`: agents may not read or upload participant-level data. Used with thoughtful system configuration and responsible analyst behavior, the AgentKit lowers the risk of disclosing individual participant-level data.
 
 No agent follows every instruction every time, so the AgentKit does not rely on the rule alone. The data sits outside the project. Each analysis works from an extract, which has only the variables it needs and random study IDs in place of participant IDs. Agents see a generated description of the data and summary results. The analyst runs the code that loads data.
 

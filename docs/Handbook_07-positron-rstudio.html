@@ -459,7 +459,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li aria-current="page">7. Positron and RStudio</li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
-<p>Positron and RStudio are editors for data analysis, and both offer an AI assistant called Posit Assistant. You can use AgentKit in either one with the assistant on, if you follow the rule in this chapter. A <a href="#vscode">later section</a> covers R in VS Code, where more depends on you.</p>
+<p>Positron and RStudio are editors for data analysis, and both offer an AI assistant called Posit Assistant. You can use AgentKit in either one with the assistant on, if you follow the rule in this chapter. <a href="#vscode">R in VS Code</a> has its own section, because more depends on you there.</p>
 <section id="the-added-risk" class="level2">
 <h2>The added risk</h2>
 <p>Blocking the data folder does not protect data that are already loaded. Once you load data in the R console, the records are in the memory of that session. Posit Assistant can <a href="https://docs.posit.co/posit-ai/user/faq/index.html">run code in the same session</a>.</p>
@@ -467,13 +467,17 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="the-rule" class="level2">
 <h2>The rule</h2>
-<p><strong>Participant data are never loaded in the open R session.</strong> Code that loads data runs as a separate process. The data are gone from memory when it ends, and only summaries come back to the project. The driver already works this way, because Quarto starts its own copy of R to render the report.</p>
+<p><strong>Participant data are never loaded in an R session that Posit Assistant can reach.</strong> Code that loads data runs as a separate process. The data are gone from memory when it ends, and only summaries come back to the project. The driver already works this way, because Quarto starts its own copy of R to render the report.</p>
 <p>AgentKit enforces part of the rule. If you call <code>read_extract()</code> or <code>data_path()</code> in the console of either editor, it stops with this message:</p>
-<pre class="text"><code>Data are not loaded in the RStudio console, because an AI assistant
-can read what is loaded there. To run the analysis, render the
-report with its driver. To look at the data yourself, use R outside
-the editor. See RULES_AND_LOGS/DATA_KEYS.md, Data in the console.</code></pre>
-<p>It also stops when Posit Assistant starts the code, even in a separate process.</p>
+<pre class="text"><code>Data are not loaded in the RStudio console, because an AI
+assistant, if you have one there, could read them.
+AgentKit cannot tell whether you do. To run the analysis,
+render the report with its driver. To look at the data
+yourself, use R outside the editor, or RStudio opened
+without Posit Assistant. See RULES_AND_LOGS/DATA_KEYS.md,
+Data in the console.</code></pre>
+<p><strong>You may see this message even if you never set up Posit Assistant.</strong> In RStudio, the assistant does nothing until you set it up with an AI service. If you have not done that, it cannot read your data. AgentKit stops anyway, because Posit documents no way for R to tell. Open RStudio <a href="#outside">without the assistant</a>, and <code>read_extract()</code> works. Your data then stay protected if the assistant is added later.</p>
+<p>AgentKit also stops when Posit Assistant starts the code, even in a separate process.</p>
 <p><strong>The stop has a limit.</strong> It covers code that uses AgentKit’s functions. If you type <code>read.csv()</code> with the location of a file, or import a file from a menu, the data load and nothing warns you. The assistant is instructed not to look at data that someone has loaded, but an instruction can fail. In our tests, the assistant refused at first in both editors. In Positron, though, it printed the rows once we said they were made up and gave permission. In RStudio it refused even then. Never give that permission for participant data.</p>
 <p><strong>What appears in a chat stays there.</strong> Posit Assistant <a href="https://assistant.posit.co/docs/features/conversations/index.html">saves every conversation</a>. In our test, it printed a made-up name and score in Positron. Later, in RStudio, with no data loaded, it repeated both. Never ask it to print participant rows. Never paste them into the chat yourself, even if it suggests that, as it did twice in our test. If rows do appear, delete the conversation. That cannot recall what was already sent.</p>
 <p><strong>HRS data are an exception.</strong> In a project with data from the Health and Retirement Study, turn Posit Assistant off. <a href="Handbook_09-hrs-data.html">Chapter 9</a> explains why and how.</p>
@@ -514,24 +518,28 @@ the editor. See RULES_AND_LOGS/DATA_KEYS.md, Data in the console.</code></pre>
 </tr>
 <tr class="even">
 <td>Run code line by line on participant data</td>
-<td>R outside the editor</td>
+<td>Plain R, or RStudio opened without the assistant</td>
 </tr>
 <tr class="odd">
 <td>Look at rows, or plot individual records</td>
-<td>R outside the editor</td>
+<td>Plain R, or RStudio opened without the assistant</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="exploring-data-outside-the-editor" class="level2">
-<h2>Exploring data outside the editor</h2>
-<p>R has a plain window of its own, with no assistant. On a Mac, open the application named <strong>R</strong> in the Applications folder. Type these lines, with your own project and analysis names:</p>
+<section id="outside" class="level2">
+<h2>Exploring data without the assistant</h2>
+<p><strong>Use plain R.</strong> R has a plain window of its own, with no assistant. On a Mac, open the application named <strong>R</strong> in the Applications folder. Type these lines, with your own project and analysis names:</p>
 <pre class="r copy copyable"><code>setwd(&quot;~/Projects/VerbAgg&quot;)
 analysis &lt;- &quot;Bifactor&quot;
 source(here::here(&quot;R&quot;, analysis, &quot;000-Libraries.R&quot;))
 source(here::here(&quot;R&quot;, analysis, &quot;001-Environment-settings.R&quot;))
 verbagg &lt;- read_extract()</code></pre>
 <p>You can now print, plot, and test as usual. When you find something worth keeping, put the code in a script in the editor and run the driver. If R asks to save the workspace when you quit, answer no, because the saved file would hold the data.</p>
+<p><strong>Or open RStudio without the assistant.</strong> <code>read_extract()</code> also works in RStudio when Posit Assistant is turned off as RStudio opens. On a Mac, quit RStudio, and then run this command in Terminal:</p>
+<pre class="zsh copyable"><code>open --env RSTUDIO_DISABLE_POSIT_ASSISTANT=1 -a RStudio</code></pre>
+<p>Check that the Posit Assistant button is gone from the toolbar before you load data. AgentKit trusts <a href="https://docs.posit.co/ide/user/ide/guide/tools/posit-ai.html">this setting</a>, and cannot confirm that the assistant is off. The setting lasts until you quit RStudio. On Windows, set the variable as Posit describes before you start RStudio. Positron has no such command, so use plain R.</p>
+<p>The command does not turn off GitHub Copilot, which RStudio can use to suggest code from the files you have open. Do not open a data file or paste participant rows in the editor. To turn Copilot off, open Tools, then Global Options, then Assistant.</p>
 <p>If you want the assistant’s help with code that fails on real data, describe the error in words. You can also make up a few rows with the same variable names and work on those together.</p>
 </section>
 <section id="setting-up" class="level2">
@@ -558,7 +566,7 @@ verbagg &lt;- read_extract()</code></pre>
 <section id="vscode" class="level2">
 <h2>R in VS Code</h2>
 <p>AgentKit does load data in an R console in VS Code, because many analysts run code there line by line. Nothing stops you if you print a record. With participant data, follow 2 rules.</p>
-<p><strong>Do not print participants’ rows in the console.</strong> An R console in VS Code runs in a terminal, and an assistant can read what a terminal shows. The Claude Code extension can <a href="https://code.claude.com/docs/en/vs-code-guide">look up recent commands and the end of their output</a>, and in some modes it may not ask you first. GitHub Copilot can be given terminal text when you <a href="https://code.visualstudio.com/docs/terminal/basics">attach it to a chat</a> or paste it. Blocking the data folder does not prevent any of this. To look at rows, use R outside the editor, as described above. The agent can write the code that loads the data, and you run it there.</p>
+<p><strong>Do not print participants’ rows in the console.</strong> An R console in VS Code runs in a terminal, and an assistant can read what a terminal shows. The Claude Code extension can <a href="https://code.claude.com/docs/en/vs-code-guide">look up recent commands and the end of their output</a>, and in some modes it may not ask you first. GitHub Copilot can be given terminal text when you <a href="https://code.visualstudio.com/docs/terminal/basics">attach it to a chat</a> or paste it. Blocking the data folder does not prevent any of this. To look at rows, use R outside the editor, as <a href="#outside">Exploring data without the assistant</a> describes. The agent can write the code that loads the data, and you run it there.</p>
 <p>If you use the Claude Code extension, turn off its access to the terminal. Add this rule to the <code>deny</code> list in <code>~/.claude/settings.json</code>, beside the rules from <a href="Handbook_04-protecting-data.html">Chapter 4</a>:</p>
 <pre class="json copyable"><code>&quot;mcp__claude-vscode__getTerminalCommands&quot;</code></pre>
 <p><strong>Do not connect an assistant to the open R session.</strong> Some R packages make this connection. With <a href="https://posit-dev.github.io/mcptools/"><code>mcptools</code></a>, for example, an assistant can use the data in any session where you have run <code>mcptools::mcp_session()</code>. If that line is in your <code>.Rprofile</code>, a file that R reads when it starts, every session is connected. Remove the line.</p>
@@ -567,7 +575,7 @@ verbagg &lt;- read_extract()</code></pre>
 <section id="stata-and-other-programs" class="level2">
 <h2>Stata and other programs</h2>
 <p>The stop is in AgentKit’s R scripts. Stata has no Posit Assistant, and its do-files work as before. If you open data in another program that has an AI assistant, the same rule applies, but AgentKit does not check for it.</p>
-<p>These editors change often. This chapter describes Positron 2026.12, RStudio 2026.12.1, and Posit Assistant 1.17.0. We tested AgentKit’s stop and the assistant’s behavior in both editors, with made-up data. In Positron, the assistant was connected through GitHub Copilot. The rest comes from the documentation.</p>
+<p>These editors change often. This chapter describes Positron 2026.12, RStudio 2026.12.1, and Posit Assistant 1.17.0. We tested AgentKit’s stop and the assistant’s behavior in both editors, with made-up data. We also tested RStudio on a Mac with the public VerbAgg data: <code>read_extract()</code> worked when RStudio was opened without the assistant, and stopped when it was opened as usual. In Positron, the assistant was connected through GitHub Copilot. The rest comes from the documentation.</p>
 </section>
 </main>
 <nav class="pager" aria-label="Previous and next chapter"><span><a href="Handbook_06-other-programs.html">Previous: 6. Other programs</a></span><span><a href="Handbook_08-windows.html">Next: 8. Windows</a></span></nav>

@@ -489,12 +489,12 @@ nav.front dd { margin: 0.1rem 0 0; }
 └── VerbAgg.Rproj</code></pre>
 </div>
 </div>
-<p>Four folders matter in the first week: <code>R/</code>, <code>DATA_DICTIONARY/</code>, <code>RESULTS/</code>, and <code>REPORTS/</code>.</p>
+<p>In the first week, you will use 4 folders: <code>R/</code>, <code>DATA_DICTIONARY/</code>, <code>RESULTS/</code>, and <code>REPORTS/</code>.</p>
 <p>If you use RStudio, open the project with the file that ends in <code>.Rproj</code>. Its settings keep RStudio from saving loaded data in the project folder.</p>
 </section>
 <section id="files-you-fill-in" class="level2">
 <h2>Files you fill in</h2>
-<p>These files wait for information that only you have. The first 3 are needed before an analysis can run.</p>
+<p>These files wait for information that only you have. An analysis cannot run until you fill in the paths file, <code>ID_VARIABLES.txt</code>, and <code>007-Extract-data.R</code>.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -507,7 +507,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <tr class="odd">
 <td style="text-align: left;"><code>~/.agentkit/data_paths/VerbAgg.txt</code></td>
 <td style="text-align: left;">The location of each data folder. This file is outside the project.</td>
-<td style="text-align: left;">The 5 lines in Step 6 of the <a href="Handbook_01-quick-start.html">Quick start</a></td>
+<td style="text-align: left;">The 5 lines you paste in Step 6 of the Quick start, <a href="Handbook_01-quick-start.html#step-6.-create-the-project">Create the project</a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>DATA_DICTIONARY/ID_VARIABLES.txt</code></td>
@@ -617,7 +617,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <section id="if-you-use-stata" class="level3">
 <h3>If you use Stata</h3>
 <p>A Stata analysis has a folder in <code>Stata/</code> as well as one in <code>R/</code>, because R does some of the work. Give both the same name. The <a href="Handbook_A1-programs-and-functions.html#stata">appendix</a> says what each file does.</p>
-<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver, <code>manuscript_Driver.do</code>, needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Then, once the data are ready and your do-files are written, remove the star at the start of the lines in steps 1 to 3. A star switches a line off, so a new project can build an empty report before it has any data.</p>
+<p>The variable list still goes in <code>R/Analysis1/007-Extract-data.R</code>, with <code>format = &quot;dta&quot;</code> added so that Stata can open the result. The Stata driver, <code>manuscript_Driver.do</code>, needs 2 changes. Set the analysis name on the line that begins <code>global analysis</code>. Then, once the data are ready and your do-files are written, remove the star at the start of the lines in steps 1 to 3 of the driver. A star switches a line off, so a new project can build an empty report before it has any data.</p>
 <p><a href="Handbook_06-other-programs.html#stata">Chapter 6</a> has a complete example, and says which versions of Stata have been tested.</p>
 </section>
 </section>

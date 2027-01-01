@@ -129,9 +129,16 @@ Delete a row only when its line is gone from every machine's paths file.
 
 ## Data in the console
 
-An AI assistant in Positron or RStudio can read what is loaded in the R console, so
-AgentKit does not load data there. The analyst changes `no` to `yes` below only when
-every data file in the project is public. Agents do not change it.
+If you have an AI assistant in Positron or RStudio, it can read what is loaded in the
+R console. AgentKit cannot tell whether you have one, so it does not load data there.
+It does load data in RStudio opened with Posit Assistant turned off. Open RStudio this
+way even if you never set up the assistant. On a Mac, quit RStudio first, and then run
+this in Terminal:
+
+    open --env RSTUDIO_DISABLE_POSIT_ASSISTANT=1 -a RStudio
+
+The analyst changes `no` to `yes` below only when every data file in the project is
+public. Agents do not change it, and do not set that variable.
 
 Allow data in the Positron or RStudio console: no
 KEYS

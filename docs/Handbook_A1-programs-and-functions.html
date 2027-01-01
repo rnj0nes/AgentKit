@@ -549,7 +549,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="terminal" class="level2">
 <h2>Programs you run from the Terminal</h2>
-<p>The first 8 work from any folder. Run the 2 Python programs with <code>python3</code> and their full location. The last 2 are copied into each project, and you run them there with <code>Rscript</code>.</p>
+<p>The programs that end in <code>.sh</code> work from any folder. So do those that end in <code>.py</code>, if you run them with <code>python3</code> and their full location. <code>archive_reports.R</code> and <code>check_data_block.R</code> are copied into each project, and you run them there with <code>Rscript</code>.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">
@@ -677,7 +677,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>003-Data-paths.R</code></td>
-<td style="text-align: left;">Finds the data. It reads the paths file, checks it against <code>DATA_KEYS.md</code>, and locks <code>SOURCE</code>. It stops data from loading in the console of Positron or RStudio. It also copies Mplus output from <code>MPLUS</code> into the project.</td>
+<td style="text-align: left;">Finds the data. It reads the paths file, checks it against <code>DATA_KEYS.md</code>, and locks <code>SOURCE</code>. It stops data from loading in the console of Positron or RStudio, unless RStudio was opened without Posit Assistant. It also copies Mplus output from <code>MPLUS</code> into the project.</td>
 <td style="text-align: left;"><code>R/&lt;Analysis&gt;/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/templates/R/003-Data-paths.R"><code>templates/R/</code></a></td>
 </tr>
@@ -713,7 +713,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="stata" class="level2">
 <h2>Scripts for Stata</h2>
-<p>These are also copied into every project. The first 4 are Stata do-files. The others are R scripts that Stata runs, because R does part of the work.</p>
+<p>These are also copied into every project. Those that end in <code>.do</code> are Stata do-files. The others are R scripts that Stata runs, because R does part of the work.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">

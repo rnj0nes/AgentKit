@@ -550,7 +550,13 @@ Rscript get_verbagg.R</code></pre>
 cd ~/Projects
 new_project.sh VerbAgg</code></pre>
 <p>The command creates <code>~/Projects/VerbAgg</code>, and may open it in VS Code. <a href="Handbook_03-folders-and-files.html">Chapter 3</a> describes each part.</p>
-<p>It also creates the paths file, a small text file outside the project that tells your code where the data are. Open it in TextEdit:</p>
+<p>It also creates the paths file, a small text file that tells your code where the data are. The file is outside the project, in a folder named <code>.agentkit</code> in your home folder.<label for="mn-3" class="margin-toggle">⊕</label><input type="checkbox" id="mn-3" class="margin-toggle"><span class="marginnote">The dot at the start of <code>.agentkit</code> makes it a hidden folder,
+which Finder and a plain <code>ls</code> do not show. Hiding it keeps
+the file that lists your data locations out of the way, so that nobody
+opens or changes it by accident. It does not stop an AI agent, which can
+open hidden folders. <a href="Handbook_04-protecting-data.html#block">Chapter 4</a> shows how to
+block the agent. To see hidden folders in Finder, press Command, Shift,
+and the period key.</span> Open it in TextEdit:</p>
 <pre class="zsh copyable"><code>open -e ~/.agentkit/data_paths/VerbAgg.txt</code></pre>
 <p>Near the end are 5 lines that begin with <code># SOURCE=</code> and end with <code># MPLUS=</code>. The <code>#</code> switches a line off. Replace those 5 lines with these, and save the file. There must be no <code>#</code> at the start of a line and no space around the <code>=</code>.</p>
 <pre class="text copy copyable"><code>SOURCE=~/AgentKit_Data/VerbAgg/SOURCE
@@ -558,7 +564,7 @@ DERIVED=~/AgentKit_Data/VerbAgg/DERIVED
 WORK=~/AgentKit_Data/VerbAgg/WORK
 SHARE_DATA=~/AgentKit_Data/VerbAgg/SHARE_DATA
 MPLUS=~/AgentKit_Data/VerbAgg/MPLUS</code></pre>
-<p>Leave the lines below them as they are. They concern an optional location named <code>LINK</code>, which this example does not use.</p>
+<p>Leave the lines about <code>LINK</code> as they are. <code>LINK</code> is an optional location, which this example does not use.</p>
 <p>The project and its paths file must have the same name. If you rename the project folder later, rename the paths file too.</p>
 </section>
 <section id="step-7.-add-the-example-analysis" class="level2">
@@ -620,7 +626,7 @@ Rscript R/Bifactor/manuscript_Driver.R</code></pre>
 <tbody>
 <tr class="odd">
 <td><code>command not found: new_project.sh</code></td>
-<td>Open a new Terminal window, and repeat the check at the end of Step 4.</td>
+<td>Open a new Terminal window, and type <code>which new_project.sh</code>. If it prints no path, repeat Step 4.</td>
 </tr>
 <tr class="even">
 <td><code>_AgentKit not found</code></td>
@@ -648,7 +654,7 @@ Rscript R/Bifactor/manuscript_Driver.R</code></pre>
 </tr>
 <tr class="even">
 <td>A message that names <code>MplusAutomation</code></td>
-<td>Run the second <code>install.packages</code> command in Step 8.</td>
+<td>Run <code>Rscript -e &#39;install.packages(&quot;MplusAutomation&quot;, repos = &quot;https://cloud.r-project.org&quot;)&#39;</code>.</td>
 </tr>
 <tr class="odd">
 <td>Word reports a problem with the file</td>

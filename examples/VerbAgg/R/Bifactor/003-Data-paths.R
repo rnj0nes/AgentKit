@@ -35,7 +35,8 @@
 # The session check. An assistant built into Positron or RStudio can run code in the
 # open R session, so data loaded there are within its reach. In the console of
 # either editor, and in code that Posit Assistant starts, data_path() stops and the
-# paths file is not read. A render, or Rscript, runs as a separate process and works
+# paths file is not read. RStudio opened with Posit Assistant turned off is the
+# exception: see .agentkit_open_session(). A render, or Rscript, runs as a separate process and works
 # as usual. The analyst can allow the console for public data, in DATA_KEYS.md. The
 # check covers only code that uses this file. It cannot stop code that opens a data
 # file by its location.
@@ -255,7 +256,23 @@
 # RStudio sets RSTUDIO and Positron sets POSITRON. Programs started from the editor
 # inherit both, so interactive() tells the console from a render. Posit Assistant
 # sets the option posit_assistant for code it runs in the session, and the variable
-# POSIT_ASSISTANT for commands it runs in a shell.
+# POSIT_ASSISTANT for commands it runs in a shell. Those 2 are checked first, so the
+# assistant is stopped whatever the next setting says.
+#
+# The analyst can open RStudio without Posit Assistant, for one launch. On a Mac:
+#
+#   open --env RSTUDIO_DISABLE_POSIT_ASSISTANT=1 -a RStudio
+#
+# RStudio treats any value that is not empty as off, and so does this check. RStudio
+# has had the setting since 2026.04.0, the first version with Posit Assistant.
+#
+# The check trusts the setting. It cannot confirm that the assistant is off, and it
+# does not cover other AI tools, such as GitHub Copilot. Set it only when RStudio
+# opens: setting it in a running session satisfies this check but may leave the
+# assistant on. Positron has no such setting, so its console is always stopped.
+#
+# An analyst who never set up Posit Assistant opens RStudio the same way. Posit
+# documents no sign that R could check, and the assistant can be added at any time.
 .agentkit_open_session <- function() {
   if (.agentkit_console_allowed()) return("")
   if (nzchar(Sys.getenv("POSIT_ASSISTANT")) || !is.null(getOption("posit_assistant"))) {
@@ -263,16 +280,20 @@
   }
   if (!interactive()) return("")
   if (Sys.getenv("POSITRON") == "1") return("the Positron console")
-  if (Sys.getenv("RSTUDIO") == "1") return("the RStudio console")
+  if (Sys.getenv("RSTUDIO") == "1" &&
+      !nzchar(Sys.getenv("RSTUDIO_DISABLE_POSIT_ASSISTANT"))) return("the RStudio console")
   ""
 }
 
 .agentkit_stop_if_open <- function() {
   where <- .agentkit_open_session()
   if (!nzchar(where)) return(invisible())
-  stop("Data are not loaded in ", where, ", because an AI assistant can read ",
-       "what is loaded there. To run the analysis, render the report with its ",
-       "driver. To look at the data yourself, use R outside the editor. See ",
+  why <- if (grepl("Posit Assistant", where)) "because an AI assistant can read what it loads. " else
+    paste0("because an AI assistant, if you have one there, could read them. ",
+           "AgentKit cannot tell whether you do. ")
+  stop("Data are not loaded in ", where, ", ", why, "To run the analysis, render the report with its ",
+       "driver. To look at the data yourself, use R outside the editor, or ",
+       "RStudio opened without Posit Assistant. See ",
        "RULES_AND_LOGS/DATA_KEYS.md, Data in the console.", call. = FALSE)
 }
 

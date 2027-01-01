@@ -226,7 +226,9 @@ workspace before continuing.
 - The console stop, in `_AgentKit/templates/R/003-Data-paths.R`: `data_path()` and
   `read_extract()` stop in the R console of Positron and RStudio. They also stop in
   code that Posit Assistant starts. An assistant there can read what is loaded, so
-  the user runs the driver instead. A project whose data files are all public can
+  the user runs the driver instead. RStudio opened with
+  `RSTUDIO_DISABLE_POSIT_ASSISTANT` set is allowed, because Posit Assistant is then
+  off. A project whose data files are all public can
   allow the console with one line in `RULES_AND_LOGS/DATA_KEYS.md`. `new_project.sh`
   writes that line, set to `no`. If you change its wording, change the check in
   `003-Data-paths.R` too.
