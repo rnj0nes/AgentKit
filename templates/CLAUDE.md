@@ -54,15 +54,15 @@ This project follows the AgentKit conventions. Before working, read these
 files in order:
 
 1. `AGENTS.md` (the coding and analysis contract)
-2. `.github/copilot-instructions.md` (academic writing style, always in force,
+2. `.github/copilot-instructions.md` (the writing standard, always in force,
    including narrative text inside `.qmd` files)
 3. The main session log and `RULES_AND_LOGS/DECISIONS.md` if they exist. The
    main log is the first entry under `session_logs` in `project.yml`, which is
    `RULES_AND_LOGS/SESSION_LOGS.md` unless someone has changed it
 
 For grant and proposal work, also read
-`.github/copilot-instructions-proposals.md`, which adds the grant-specific
-task and overrides a few base rules for grant documents only.
+`.github/copilot-instructions-proposals.md` if the project has it. It adds
+rules for grant documents only.
 
 Before writing code that uses data, read `DATA_DICTIONARY/`. Participant data
 is not in this project, and the dictionary is the only description of it an

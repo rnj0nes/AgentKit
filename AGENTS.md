@@ -60,7 +60,7 @@ Read and follow, in this order:
 1. This file.
 2. `.github/copilot-instructions.md` (academic writing style and tone. Always
    in force, including for narrative text inside `.qmd` and `.domd` files.)
-   In `_AgentKit` itself, read `academic-writing-style.md` instead.
+   In `_AgentKit` itself, read `CLAUDE.md` instead.
 3. The main session log (if it exists). See SESSION LOGGING for where it is.
 4. `./RULES_AND_LOGS/DECISIONS.md` (if it exists)
 
@@ -264,8 +264,8 @@ instead by pointing its YAML at one of the `TEMPLATES/reference_*.docx` files.
   real manuscript, it carries that manuscript's text, citation keys, and cited
   DOIs inside the `.docx`, where they are invisible in Word but present in the
   file. Pandoc ignores all of it, so nothing looks wrong. Before a project is
-  shared or made public, run `scrub_reference_docs.py` from `_AgentKit` over
-  each file in `TEMPLATES/`.
+  shared or made public, replace any such file with a clean copy from
+  `_AgentKit/templates/`, and restyle that copy.
 - Quarto builds into `RENDER/`. Treat it as scratch. Never put anything there
   by hand and never read from it as a stable location, because the next render
   empties it.

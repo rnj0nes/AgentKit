@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Appendix: Programs and functions</h1>
-<p class="byline">Rich Jones · January 1, 2027</p>
+<p class="byline">Rich Jones · January 2, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li aria-current="page">Appendix: Programs and functions</li></ul></nav>
 </header>
 <main>
@@ -549,7 +549,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 </section>
 <section id="terminal" class="level2">
 <h2>Programs you run from the Terminal</h2>
-<p>The programs that end in <code>.sh</code> work from any folder. So do those that end in <code>.py</code>, if you run them with <code>python3</code> and their full location. <code>archive_reports.R</code> and <code>check_data_block.R</code> are copied into each project, and you run them there with <code>Rscript</code>.</p>
+<p>The programs that end in <code>.sh</code> work from any folder. <code>archive_reports.R</code> and <code>check_data_block.R</code> are copied into each project, and you run them there with <code>Rscript</code>.</p>
 <div class="fullwidth catalog">
 <div class="cell">
 <div class="cell-output-display">
@@ -565,7 +565,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><code>new_project.sh</code></td>
-<td style="text-align: left;">Creates a project. It makes the folders and copies the rules, templates, and starter scripts from <code>~/AgentKit</code> into them. It also writes a blank paths file in <code>~/.agentkit/data_paths/</code>, outside the project. It moves no data, and it stops if a folder with that name exists.</td>
+<td style="text-align: left;">Creates a project. It makes the folders and copies the rules, templates, and starter scripts from <code>~/AgentKit</code> into them. If you keep your own writing standard elsewhere, it copies that one. It also writes a blank paths file in <code>~/.agentkit/data_paths/</code>, outside the project. It moves no data, and it stops if a folder with that name exists.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/new_project.sh"><code>top folder</code></a></td>
 </tr>
@@ -576,40 +576,16 @@ nav.front dd { margin: 0.1rem 0 0; }
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/new_data.sh"><code>top folder</code></a></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>migrate_project.sh</code></td>
-<td style="text-align: left;">Moves an AgentKit project made before the August 2026 change of layout to the current one. It copies the project to a backup beside it, checks the backup, and asks before it empties and rebuilds the folder. Data that were inside the project are put back there and listed, so that you can move them out.</td>
-<td style="text-align: left;"><code>~/AgentKit/</code></td>
-<td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/migrate_project.sh"><code>top folder</code></a></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>add_word_safe_docx.sh</code></td>
-<td style="text-align: left;">Adds the step that repairs Word files to an older project. It copies <code>002-Word-safe-docx.R</code> into each analysis folder and edits the drivers that make Word files, after backing them up. It reports any driver it does not recognize and leaves it alone.</td>
-<td style="text-align: left;"><code>~/AgentKit/</code></td>
-<td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/add_word_safe_docx.sh"><code>top folder</code></a></td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"><code>add_prime_directive.sh</code></td>
-<td style="text-align: left;">Puts the current prime directive at the top of every agent instruction file in the folders you name. You must name at least one folder. It only lists the changes unless you add <code>--apply</code>, and it backs up each file it changes. In a copy of the kit, it skips the 3 files that must not carry the directive.</td>
+<td style="text-align: left;">Puts the current prime directive at the top of every agent instruction file in the folders you name. You must name at least one folder. It only lists the changes unless you add <code>--apply</code>, and it backs up each file it changes. It leaves alone any folder that holds a file named <code>.no_prime_directive</code>.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/add_prime_directive.sh"><code>top folder</code></a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>install_skills.sh</code></td>
-<td style="text-align: left;">Installs the <code>project-yml</code> skill for Claude Code, Codex, and GitHub Copilot. To install a different skill, name it in the command. The script first rebuilds 2 files in the kit that are made from other files. It only lists the changes unless you add <code>--apply</code>.</td>
+<td style="text-align: left;">Installs the <code>project-yml</code> skill for Claude Code, Codex, and GitHub Copilot. To install a skill of your own, put it in <code>skills/</code> and name it in the command. The script only lists the changes unless you add <code>--apply</code>.</td>
 <td style="text-align: left;"><code>~/AgentKit/</code></td>
 <td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/install_skills.sh"><code>top folder</code></a></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><code>scrub_reference_docs.py</code></td>
-<td style="text-align: left;">Makes a copy of a Word template that is safe to share. It replaces the text with Lorem Ipsum, blanks PNG pictures, and removes names, links, and citation keys. The styles stay the same. It leaves footers and other kinds of picture alone, so check those yourself.</td>
-<td style="text-align: left;"><code>~/AgentKit/</code></td>
-<td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/scrub_reference_docs.py"><code>top folder</code></a></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><code>check_prose.py</code></td>
-<td style="text-align: left;">Lists sentences that may break the kit’s writing standard, with their line numbers. Add <code>--docs</code> for a README, a handbook, or instructions. It changes nothing.</td>
-<td style="text-align: left;"><code>~/AgentKit/</code></td>
-<td style="text-align: left;"><a href="https://github.com/rnj0nes/AgentKit/blob/main/check_prose.py"><code>top folder</code></a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>archive_reports.R</code></td>

@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Keeping organized</h1>
-<p class="byline">Rich Jones · January 1, 2027</p>
+<p class="byline">Rich Jones · January 2, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li><a href="Handbook_03-folders-and-files.html">3. Folders and files</a></li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li aria-current="page">5. Keeping organized</li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -550,9 +550,6 @@ links:
 <pre class="zsh copyable"><code>install_skills.sh
 install_skills.sh --apply</code></pre>
 <p>Without <code>--apply</code>, the script lists what would change and writes nothing. With it, the script installs the skill for Claude Code, Codex, and GitHub Copilot. Then open a project in your agent program and type <code>/project-yml</code>. The agent asks about 1 field at a time and shows you the file before it saves anything.</p>
-<p>The kit has 3 more skills, which the script installs only when you name them:</p>
-<pre class="zsh copyable"><code>install_skills.sh --apply my-writing-style grant-proposal-writing balzac</code></pre>
-<p><code>my-writing-style</code> and <code>grant-proposal-writing</code> describe how AgentKit’s author writes. <code>balzac</code> is an editor that makes a text shorter by cutting words that carry no information. Name a file and a level (light, standard, or deep), as in <code>/balzac deep README.md</code>. It saves a copy of the file before changing it, and it reports what it cut.</p>
 <p>If the script names an old copy in <code>~/.codex/skills</code>, delete that copy by hand.</p>
 </section>
 </main>

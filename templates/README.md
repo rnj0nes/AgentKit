@@ -7,8 +7,8 @@ analysis path (QMD to R to DOCX) uses the same structure and is ready when you
 are.
 
 Read `CLAUDE.md` and `AGENTS.md` before starting. They tell any agent how to
-behave in this project. `.github/copilot-instructions.md` holds your writing
-style and is always in force.
+behave in this project. `.github/copilot-instructions.md` holds the
+writing standard and is always in force.
 
 Participant data never sits in this project. Each data location has a key.
 `RULES_AND_LOGS/DATA_KEYS.md` says what each key holds, without paths, and
@@ -19,11 +19,11 @@ forbids agents to read that file or the data.
 ## What is where
 
 - `AGENTS.md`: the coding and analysis contract.
-- `.github/copilot-instructions.md`: your academic writing style.
-- `.github/copilot-instructions-proposals.md`: the grant adjunct. Copilot does
-  not load it on its own, so for a grant project either append it to
-  `copilot-instructions.md` or name it in chat when drafting proposal text.
-  Ignore it otherwise.
+- `.github/copilot-instructions.md`: the writing standard.
+- `.github/copilot-instructions-proposals.md`: extra rules for grant proposals.
+  The project has this file only if you keep one beside your writing standard.
+  Copilot does not load it on its own, so name it in chat when you draft
+  proposal text.
 - `CLAUDE.md`: a short pointer so Cowork and other agents load the two files
   above, which they do not read automatically the way VS Code Copilot does.
 - `R/<Analysis>/`: one folder per analysis, holding its driver, its control
@@ -38,8 +38,9 @@ forbids agents to read that file or the data.
 - `TEMPLATES/`: this project's pandoc reference docs, one per output type.
   They are working files, so restyle them in Word to suit the journal or
   sponsor. If you rebuild one starting from a real manuscript, it will carry
-  that manuscript's text and citations invisibly inside the file, so run
-  `scrub_reference_docs.py` from `_AgentKit` over it before sharing the project.
+  that manuscript's text and citations invisibly inside the file. Before you
+  share the project, replace that file with a clean copy from
+  `_AgentKit/templates/`, and restyle the copy.
 - `RENDER/`: driver output, flat and shared by every analysis. Nothing else
   writes here and a rerun replaces what is there.
 - `REPORTS/`: finished output, also flat and shared. The driver copies each

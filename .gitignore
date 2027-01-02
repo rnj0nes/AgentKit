@@ -1,7 +1,4 @@
-# Source material the writing standard was derived from. Published articles,
-# unpublished grant text, and a study asset inventory. The standard itself
-# quotes what a reader needs, so nothing here is required to understand the
-# method.
+# The author's writing samples, which are under copyright or unpublished.
 REFERENCES/Jones_Writing_Samples/
 
 # Scratch output from testing new_project.sh. Deleted after each test, ignored
@@ -11,7 +8,7 @@ _test_scaffold/
 # macOS
 .DS_Store
 
-# Backups written by add_prime_directive.sh and add_word_safe_docx.sh.
+# Backups written by add_prime_directive.sh.
 *.bak
 *.bak.*
 

@@ -20,7 +20,8 @@
 # Files it looks for, by name, ignoring case:
 #   AGENTS.md, CLAUDE.md, GEMINI.md, instructions.md, copilot-instructions.md,
 #   copilot-instructions-proposals.md, *.instructions.md,
-#   AgentKit_instructions.md, AgentKit_overview.md, SKILL.md
+#   SKILL.md, and 2 files that only the author of the kit has:
+#   AgentKit_instructions.md and AgentKit_overview.md
 #
 # Where the block goes:
 #   - a file with the markers: the block between them is replaced
@@ -30,13 +31,10 @@
 #   - any other file: the very top
 #
 # Folders it skips: .git, node_modules, *_premigration backups,
-# _test_scaffold, .Trash, and .dropbox.cache. In a copy of the kit, whatever
-# its folder is called, it also skips
-# templates/copilot-instructions-proposals.md, because new_project.sh adds the
-# block to that file when it copies it, and the my-writing-style and
-# grant-proposal-writing skills in skills/, because they are writing standards
-# and install_skills.sh builds from them. It knows the kit by its contents: a
-# folder that holds PRIME_DIRECTIVE.md, new_project.sh, and install_skills.sh.
+# _test_scaffold, .Trash, and .dropbox.cache. It also leaves alone every folder
+# that holds a file named .no_prime_directive, and the folders inside it, and
+# says so. Use that for the masters of writing standards and skills, because
+# new_project.sh adds the block when it copies a standard into a project.
 #
 # Changing an instruction file in a folder shared through Dropbox changes it
 # for every collaborator who shares that folder.
@@ -103,20 +101,18 @@ render() {
   fi
 }
 
-# True when file $1 is one of the three kit files that must not carry the block.
-is_kit_source() {
-  local dir kit
+# Prints the folder that holds a .no_prime_directive file, if file $1 is in one.
+exempt_folder() {
+  local dir
   dir="$(CDPATH= cd "$(dirname "$1")" && pwd)" || return 1
-  case "$dir/$(basename "$1")" in
-    */templates/copilot-instructions-proposals.md) kit="${dir%/templates}" ;;
-    */skills/my-writing-style/SKILL.md) kit="${dir%/skills/my-writing-style}" ;;
-    */skills/grant-proposal-writing/SKILL.md) kit="${dir%/skills/grant-proposal-writing}" ;;
-    *) return 1 ;;
-  esac
-  [[ -f "$kit/PRIME_DIRECTIVE.md" && -f "$kit/new_project.sh" && -f "$kit/install_skills.sh" ]]
+  while [[ "$dir" != "/" ]]; do
+    if [[ -e "$dir/.no_prime_directive" ]]; then echo "$dir"; return 0; fi
+    dir="$(dirname "$dir")"
+  done
+  return 1
 }
 
-n_new=0; n_upd=0; n_same=0; n_skip=0
+n_new=0; n_upd=0; n_same=0; n_skip=0; n_exempt=0
 
 for root in "${ROOTS[@]}"; do
   if [[ ! -d "$root" ]]; then
@@ -124,7 +120,10 @@ for root in "${ROOTS[@]}"; do
     continue
   fi
   while IFS= read -r -d '' f; do
-    is_kit_source "$f" && continue
+    if exempt="$(exempt_folder "$f")"; then
+      echo "LEAVE    $f  (.no_prime_directive in $exempt)"
+      n_exempt=$((n_exempt + 1)); continue
+    fi
 
     has_begin=0; has_end=0
     grep -q '<!-- PRIME-DIRECTIVE:BEGIN' "$f" && has_begin=1
@@ -167,7 +166,7 @@ for root in "${ROOTS[@]}"; do
 done
 
 echo ""
-echo "Insert: $n_new. Update: $n_upd. Already current: $n_same. Skipped: $n_skip."
+echo "Insert: $n_new. Update: $n_upd. Already current: $n_same. Skipped: $n_skip. Left alone: $n_exempt."
 if [[ $APPLY -eq 0 && $((n_new + n_upd)) -gt 0 ]]; then
   echo "Nothing was changed. Run again with --apply to make these changes."
 fi

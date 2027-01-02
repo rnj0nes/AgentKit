@@ -27,6 +27,13 @@
 #     export AGENT_KIT="$HOME/AgentKit"
 #     export PATH="$AGENT_KIT:$PATH"
 #   Without AGENT_KIT, the script uses the folder that it is in.
+#
+# Optional:
+#   Each project gets the writing standard in writing-style.md. To use a file
+#   kept somewhere else, name it in ~/.zshrc:
+#     export AGENTKIT_WRITING_STYLE="$HOME/path/to/my-style.md"
+#   If copilot-instructions-proposals.md is in the same folder as the standard,
+#   the project gets that file too. It can hold extra rules for grant proposals.
 
 set -euo pipefail
 setopt null_glob 2>/dev/null || true   # zsh; harmless no-op under bash
@@ -68,6 +75,19 @@ if [[ ! -d "$AGENT_KIT/templates" ]]; then
   echo "Then open a new terminal and try again." >&2
   exit 1
 fi
+
+# A wrong setting stops the script here. Without this check, the project would
+# get an empty standard, or one the user did not choose.
+WRITING_STYLE="${AGENTKIT_WRITING_STYLE:-$AGENT_KIT/writing-style.md}"
+if [[ ! -s "$WRITING_STYLE" ]]; then
+  echo "Error: no writing standard at $WRITING_STYLE" >&2
+  if [[ -n "${AGENTKIT_WRITING_STYLE:-}" ]]; then
+    echo "Correct AGENTKIT_WRITING_STYLE in ~/.zshrc, or remove it to use the" >&2
+    echo "standard in the kit. Then open a new terminal and try again." >&2
+  fi
+  exit 1
+fi
+PROPOSAL_STYLE="$(dirname "$WRITING_STYLE")/copilot-instructions-proposals.md"
 
 if [[ -e "$PROJECT_DIR" ]]; then
   echo "Error: $PROJECT_DIR already exists." >&2
@@ -212,7 +232,7 @@ mkdir -p "R/$ANALYSIS" "Stata/$ANALYSIS"
 # loads copilot-instructions.md on every request, but a user can turn off the
 # setting that loads AGENTS.md, so the Copilot file must carry the rule itself.
 cp "$AGENT_KIT/AGENTS.md" "AGENTS.md"
-{ cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$AGENT_KIT/academic-writing-style.md"; } \
+{ cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$WRITING_STYLE"; } \
   > ".github/copilot-instructions.md"
 
 # An RStudio project file, so RStudio opens at the project root. The "No" lines stop
@@ -245,13 +265,13 @@ done
 cp "$AGENT_KIT/templates/CLAUDE.md" "CLAUDE.md"
 cp "$AGENT_KIT/templates/README.md" "README.md"
 
-# The grant adjunct ships alongside the base writing standard but does not load
-# on its own, because Copilot auto-loads only copilot-instructions.md and
-# AGENTS.md. A project that turns out to involve grant writing appends this file
-# to copilot-instructions.md, or names it in chat. A project that never writes a
-# grant ignores it.
-{ cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$AGENT_KIT/templates/copilot-instructions-proposals.md"; } \
-  > ".github/copilot-instructions-proposals.md"
+# Optional rules for grant proposals, kept beside the writing standard. Copilot
+# loads only copilot-instructions.md and AGENTS.md by itself, so the user names
+# this file in chat when it is needed.
+if [[ -s "$PROPOSAL_STYLE" ]]; then
+  { cat "$AGENT_KIT/PRIME_DIRECTIVE.md"; echo; cat "$PROPOSAL_STYLE"; } \
+    > ".github/copilot-instructions-proposals.md"
+fi
 
 # Drivers, control files, and the R starters go inside the analysis subfolder,
 # not the project root.
@@ -344,6 +364,7 @@ else
   echo "  drop it there. The script globs and does not hardcode names."
 fi
 echo ""
+echo "Writing standard: $WRITING_STYLE"
 echo "$PATHS_NOTE"
 echo ""
 echo "Next steps (project specific, by design):"
