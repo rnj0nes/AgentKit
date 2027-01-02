@@ -455,7 +455,7 @@ nav.front dd { margin: 0.1rem 0 0; }
 <header>
 <p class="book">AgentKit handbook</p>
 <h1>Folders and files</h1>
-<p class="byline">Rich Jones · January 1, 2027</p>
+<p class="byline">Rich Jones · January 2, 2027</p>
 <nav class="contents" aria-label="Chapters"><ul><li><a href="Handbook_01-quick-start.html">1. Quick start</a></li><li><a href="Handbook_02-overview.html">2. Overview</a></li><li aria-current="page">3. Folders and files</li><li><a href="Handbook_04-protecting-data.html">4. Protecting data</a></li><li><a href="Handbook_05-keeping-organized.html">5. Keeping organized</a></li><li><a href="Handbook_06-other-programs.html">6. Other programs</a></li><li><a href="Handbook_07-positron-rstudio.html">7. Positron and RStudio</a></li><li><a href="Handbook_08-windows.html">8. Windows</a></li><li><a href="Handbook_09-hrs-data.html">9. Postscript: HRS data</a></li><li><a href="Handbook_A1-programs-and-functions.html">Appendix: Programs and functions</a></li></ul></nav>
 </header>
 <main>
@@ -583,6 +583,8 @@ nav.front dd { margin: 0.1rem 0 0; }
 </tr>
 </tbody>
 </table>
+<p>The writing standard starts as a copy of <code>writing-style.md</code> in the kit. To use your own standard in every new project, save it in a file outside the kit. Then add a line that names the file to <code>~/.zshrc</code>, and open a new Terminal window:</p>
+<pre class="zsh copyable"><code>export AGENTKIT_WRITING_STYLE=&quot;$HOME/my-style.md&quot;</code></pre>
 <p>The agent also reads what your code writes. <code>DATA_DICTIONARY/</code> describes each data file, and <code>RESULTS/</code> holds estimates and summary tables. For each analysis, a file in <code>RULES_AND_LOGS/</code>, such as <code>EXTRACT__Bifactor.md</code>, lists the variables in the extract and the reason for each.</p>
 <p>You run <code>RULES_AND_LOGS/check_data_block.R</code>, not the agent. It is for projects with data from the Health and Retirement Study (HRS), where the agent program must be blocked from the data (<a href="Handbook_09-hrs-data.html">Chapter 9</a>). It says nothing in other projects.</p>
 </section>
